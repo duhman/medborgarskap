@@ -89,7 +89,7 @@ Vissa typer av uppehållstillstånd räknas inte in
 Om du har haft tillfälligt uppehållstillstånd i Sverige som inte är bosättningsgrundande, till exempel uppehållstillstånd för besök, studier eller som au pair, räknas inte den tiden som hemvisttid. Detsamma gäller om du arbetar på ett annat lands ambassad eller konsulat i Sverige.
 Om du studerar eller har studerat på doktorandnivå kan du i vissa fall få räkna tiden med uppehållstillstånd för studier som hemvist. Du får räkna tiden om det framgår att du har haft för avsikt att stanna i Sverige efter avslutade studier.
 Om du har rest utomlands
-Kortare resor utomlands, till exempel besök eller semester, har ingen betydelse för hemvisttiden i Sverige. Men om du har varit i utlandet i mer än sex veckor under ett år ska hela den tid som du har varit utanför Sverige räknas av från hemvisttiden.
+Kortare resor utomlands, till exempel besök eller semester, har ingen betydelse för hemvisttiden i Sverige. Men om du har varit i utlandet i mer än sex veckor under en period på tolv månader ska hela den tid som du har varit utanför Sverige räknas av från hemvisttiden.
 Om du flyttar till ett annat land och bosätter dig där tar hemvisttiden i Sverige slut. Du kan börja om och räkna en ny hemvisttid i Sverige från den dag som du flyttar tillbaka hit.
 EU/EES-medborgare ska ha haft uppehållsrätt
 EU/EES-medborgare och deras familjemedlemmar ska ha uppfyllt kraven för uppehållsrätt för att ha hemvisttid i Sverige.
@@ -155,61 +155,64 @@ Du studerar heltid inom en utbildning som leder till en yrkeshögskoleexamen ell
 Du studerar på gymnasiet.
 Det kan inte rimligen begäras att du uppfyller kravet, till exempel på grund av att du har en funktionsnedsättning.
 Du ska ha haft ett skötsamt och hederligt levnadssätt
-För att kunna bli svensk medborgare måste du ha haft och förväntas ha ett skötsamt och hederligt levnadssätt. Det innebär att du inte kan bli svensk medborgare om du till exempel bedöms utgöra ett hot mot Sveriges säkerhet eller allmän säkerhet, eller om du har anknytning till vissa grupper eller organisationer som har begått omfattande övergrepp mot människor.
-Migrationsverket begär in uppgifter från andra myndigheter för att kontrollera om du har skulder eller har begått brott i Sverige. Uppgifterna hämtas från Kronofogden, Polisen och Säkerhetspolisen.
+För att kunna bli svensk medborgare måste du ha haft och förväntas komma att ha ett skötsamt och hederligt levnadssätt. Det innebär att du kan få nej på din ansökan om du till exempel
+har begått brott i Sverige eller i ett annat land
+utgör ett hot mot Sveriges säkerhet eller allmän säkerhet
+har skulder i Sverige eller utomlands.
+Migrationsverket begär in uppgifter från andra myndigheter för att kontrollera om du har begått brott i Sverige eller har skulder. Uppgifterna hämtas från Kronofogden, Polisen och Säkerhetspolisen.
 Migrationsverket använder också dina personuppgifter för att kontrollera om du är registrerad i Schengens informationssystem (SIS).
+Väntetid (karenstid)
+Om du har dömts för brott eller har skulder måste det som regel gå en viss tid innan du kan bli svensk medborgare. Det kallas för karenstid.
+Karenstiden räknas vanligen från det att brottet har begåtts, men om du har fått ett långt fängelsestraff börjar tiden att räknas först när straffet är avtjänat.
+Migrationsverket gör en individuell bedömning i varje enskilt fall, och tar hänsyn till omständigheter som talar för en längre eller kortare karenstid. I tabellen kan du se vilka riktlinjer som gäller.
+Straff eller påföljd
+Karenstid
+Penningböter
+Individuell prövning av karenstid.
+Dagsböter 30–
+2 år efter brottet.
+Dagsböter 60–
+3 år efter brottet.
+Dagsböter 100–
+4 år efter brottet.
+Villkorlig dom
+4 år efter det att domen fått laga kraft (börjat gälla).
+Skyddstillsyn
+5 år från den dag som skyddstillsynen började.
+Fängelse 1 månad
+7 år efter brottet.
+Fängelse 4 månader
+8 år efter brottet.
+Fängelse 8 månader
+9 år efter brottet.
+Fängelse 1 år
+10 år efter brottet.
+Fängelse 2 år
+11 år efter avtjänat straff.
+Fängelse 4 år
+15 år efter avtjänat straff.
+Fängelse 6–18 år
+17 år efter avtjänat straff.
+Kontaktförbud
+Minst 2 år efter det senaste kontaktförbudet löpte ut.
+Övriga vandelsanmärkningar
+Individuell prövning av karenstid, dock minst 2 år efter det att vandelsanmärkningen har upphört.
+Om du har begått brott flera gånger kan karenstiden bli längre än i tabellen.
+Särskild vård
+Om du har dömts till särskild vård efter ett brott, tittar Migrationsverket på vilket straff du normalt skulle få för det brottet.
 Skulder hos Kronofogden eller andra anmärkningar
 Du kan få nej på din ansökan om du
 inte har betalat skatter, böter eller andra avgifter
 inte har betalat underhållsbidrag.
-Även skulder till privata företag eller liknande som har gått vidare till Kronofogden kan medföra att du inte får bli svensk medborgare. Även om du har betalat dina skulder måste det gå en viss tid (oftast två år), innan du kan bli svensk medborgare. Anledningen är att du ska visa att du kan vara fortsatt skuldfri.
-I vissa fall kan det ha betydelse hur skulderna uppkommit, exempelvis om du varit utsatt för ekonomiskt våld i nära relation. Läs mer om ekonomiskt våld och vilket stöd du kan få om du är utsatt för våld i nära relation:
+Även skulder till privata företag eller liknande som har gått vidare till Kronofogden kan medföra att du inte får bli svensk medborgare.
+Migrationsverket gör en individuell bedömning av skuldernas påverkan på din möjlighet att bli svensk medborgare, bland annat utifrån skuldernas antal, omfattning och ålder.
+Att du har haft skulder tidigare kan innebära att du får vänta en tid innan du kan bli svensk medborgare. Anledningen är att du ska visa att du fortsatt kan vara skuldfri. Detsamma gäller vid till exempel skuldsanering.
+I vissa fall kan det ha betydelse hur skulderna har uppkommit, exempelvis om du varit utsatt för ekonomiskt våld i nära relation. Läs mer om ekonomiskt våld och vilket stöd du kan få om du är utsatt för våld i nära relation:
 Hjälp för dig som lever med våld
 Du ska ha levt skötsamt och hederligt även utanför Sverige
-Även brott som du har dömts för i ett annat land kan betyda att du måste vänta en viss tid innan du kan bli svensk medborgare. Det brott som du har begått utomlands måste betraktas som ett brott enligt svensk lagstiftning för att det ska kunna påverka prövningen av om du har levt skötsamt och hederligt. Även sådana omständigheter i utlandet som du inte sköter, till exempel att du har obetalda skulder som du inte betalar av, kan påverka om du får bli svensk medborgare.
-Väntetid efter brott
-Om du har begått något brott måste det gå en viss tid innan du kan bli svensk medborgare. Hur länge du måste vänta beror på vilket straff du har fått.
-Den tid som måste gå efter brottet innan du kan ansöka om svenskt medborgarskap kallas karenstid. Karenstiden räknas vanligen från det att brottet har begåtts, men om du har fått ett långt fängelsestraff börjar tiden att räknas först när straffet är avtjänat.
-Innan du kan bli svensk medborgare ska
-ett fängelsestraff vara avtjänat
-prövotiden i samband med en villkorlig frigivning ha gått ut
-böter som du har dömts till vara betalda
-Karenstider
-Varje ansökan om medborgarskap prövas individuellt. I tabellen finns Migrationsverkets riktlinjer för karenstider.
-Straff
-Karenstid
-Dagsböter 30–
-Minst 2 år efter brottet.
-Om du t.ex. är dömd till 50 dagsböter kan karenstiden beräknas till 2,5 år.
-Dagsböter 60–
-Minst 3 år efter brottet.
-Dagsböter 100–
-Minst 4 år efter brottet.
-Villkorlig dom
-Minst 4 år efter det att domen fått laga kraft (börjat gälla).
-Om du samtidigt har dömts till fängelse eller dagsböter blir karenstiden längre.
-Skyddstillsyn
-Minst 5 år från den dag som skyddstillsynen började.
-Om du samtidigt har dömts till fängelse eller dagsböter blir karenstiden längre.
-Fängelse 1 månad
-Minst 7 år efter brottet.
-Fängelse 4 månader
-Minst 8 år efter brottet.
-Fängelse 8 månader
-Minst 9 år efter brottet.
-Fängelse 1 år
-Minst 10 år efter brottet.
-Fängelse 2 år
-Minst 11 år efter avtjänat straff.
-Fängelse 4 år
-Minst 15 år efter avtjänat straff.
-Fängelse 6–18 år
-Minst 17 år efter avtjänat straff.
-Kontaktförbud
-Minst 2 år efter det senaste kontaktförbudet löpte ut
-Om du har begått brott flera gånger kan karenstiden bli längre än i tabellen.
-Särskild vård
-Om du har dömts till särskild vård efter ett brott, tittar Migrationsverket på vilket straff du normalt skulle få för det brottet.
+Även brott som du har dömts för i ett annat land kan betyda att du inte kan bli svensk medborgare eller att du måste vänta en viss tid. Om du har varit verksam i eller har anknytning till vissa grupper eller organisationer som har begått omfattande övergrepp mot människor, kan det också innebära att du inte kan bli svensk medborgare.
+Det brott som du har begått utomlands måste betraktas som ett brott enligt svensk lagstiftning för att det ska kunna påverka prövningen av om du har levt skötsamt och hederligt.
+Även obetalda skulder utomlands som du inte sköter, kan påverka om du får bli svensk medborgare.
 Om du är nordisk medborgare
 Du som är nordisk medborgare kan i vissa fall välja att göra en anmälan om att bli svensk medborgare. Du måste då ha bott i Sverige i minst fem år.
 Medborgarskap för nordiska medborgare
