@@ -37,6 +37,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "medborgarskap.adrianmarten.net"
+        }
+      ],
+      "destination": "https://provamedborgarskap.se/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
@@ -45,6 +56,17 @@
         }
       ],
       "destination": "https://provamedborgarskap.se/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.provamedborgarskap.se"
+        }
+      ],
+      "destination": "https://provamedborgarskap.se/",
       "permanent": true
     },
     {
