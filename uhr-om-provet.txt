@@ -50,7 +50,7 @@ Personen får uttrycka sin åsikt så länge det skrivna inte bryter mot lagen
 Personen måste först be om tillstånd att skriva inlägget
 Personen får inte namnge politikerna som lagt förslaget
 Anpassningar
-Du kan få en anpassning om du behöver särskilt stöd för att kunna genomföra provet. Det finns två typer av anpassningar: anpassning av provet och anpassning av den fysiska provmiljön.
+Du kan få en anpassning om du behöver särskilt stöd för att kunna genomföra provet.
 Anpassningar
 Resultat
 Nu kan du som skrev medborgarskapsprovet 15 augusti 2026 se ditt resultat när du loggar in på det konto du skapade vid din anmälan.
@@ -66,4 +66,4 @@ Har du frågor som rör ditt medborgarskapsärende ska du kontakta Migrationsver
 Så anmäler du dig
 Anmälan till medborgarskapsprovet är stängd och det går inte att anmäla sig. Information om när anmälan öppnar inför nästa provtillfälle kommer.
 Senast uppdaterad:
-22 oktober 2026
+7 december 2026

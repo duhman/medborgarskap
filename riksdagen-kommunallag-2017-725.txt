@@ -1,6 +1,4 @@
 Kommunallag (2017:725)
-Svensk författningssamling
-Svensk författningssamling (SFS) innehåller gällande lagar och förordningar. Om en författning ändras ersätts den gamla texten med den nya.
 SFS nr :
 2017:725
 Departement/myndighet :
@@ -8,7 +6,7 @@ Finansdepartementet K
 Utfärdad :
 2017-06-22
 Ändrad :
-t.o.m. SFS 2026:836
+t.o.m. SFS 2026:1991
 Ändringsregister :
 SFSR (Regeringskansliet)
 Källa :
@@ -105,10 +103,17 @@ Kommunala bolag, stiftelser och föreningar
 11 § Kommuner och regioner får, med de begränsningar som framgår av lag, överlämna skötseln av kommunala angelägenheter till kommunala bolag, stiftelser och föreningar. Lag (2019:835) .
 Privata utförare
 12 § Kommuner och regioner får, med de begränsningar som framgår av lag, överlämna skötseln av kommunala angelägenheter till privata utförare. Lag (2019:835) .
+/Rubriken upphör att gälla U:2027-01-01/
 Bestämmelser om krig eller krigsfara och extraordinära händelser i fredstid
-13 § Bestämmelser om den kommunala organisationen under krig eller krigsfara finns i lagen (1988:97) om förfarandet hos kommunerna, förvaltningsmyndigheterna och domstolarna under krig eller krigsfara m.m.
+13 § /Upphör att gälla U:2027-01-01/
+Bestämmelser om den kommunala organisationen under krig eller krigsfara finns i lagen (1988:97) om förfarandet hos kommunerna, förvaltningsmyndigheterna och domstolarna under krig eller krigsfara m.m.
 Bestämmelser om kommuners och regioners organisation och befogenheter vid extraordinära händelser i fredstid finns i lagen (2006:544) om kommuners och regioners åtgärder inför och vid extraordinära händelser i fredstid och höjd beredskap.
 Lag (2019:835) .
+/Rubriken träder i kraft I:2027-01-01/
+Bestämmelser om organisation och befogenheter under fredstida krissituationer och under krig eller krigsfara
+13 § /Träder i kraft I:2027-01-01/
+I lagen (1988:97) om förfarandet hos kommunerna, förvaltningsmyndigheterna och domstolarna under krig eller krigsfara m.m. finns bestämmelser om kommuners och regioners organisation och befogenheter under krig eller krigsfara.
+I lagen (2026:1987) om kommuners och regioners grundläggande beredskap finns bestämmelser om kommuners och regioners organisation och befogenheter under fredstida krissituationer och höjd beredskap. Lag (2026:1991) .
 Bestämmelser om beteckningen regionfullmäktige och regionstyrelsen
 14 § Bestämmelser om att Gotlands kommun får beteckna fullmäktige och styrelsen som regionfullmäktige och regionstyrelsen finns i lagen (2010:630) om regionalt utvecklingsansvar. Lag (2019:835) .
 4 kap. Förtroendevalda
@@ -702,8 +707,13 @@ Tillsättande av gemensam nämnd
 19 § Fullmäktige får besluta att en nämnd ska vara gemensam med en annan kommun eller en annan region. Lag (2019:835) .
 20 § En gemensam nämnd tillsätts i någon av de samverkande kommunerna eller regionerna och ingår i denna kommuns eller regions organisation. Lag (2019:835) .
 Uppgifter
-21 § Kommuner och regioner får genom en gemensam nämnd fullgöra uppgifter enligt 3 kap. 4 §.
+21 § /Upphör att gälla U:2027-01-01/
+Kommuner och regioner får genom en gemensam nämnd fullgöra uppgifter enligt 3 kap. 4 §.
 En gemensam nämnd får fullgöra uppgifter för vilka det enligt lag eller annan författning ska finnas en eller flera nämnder i varje kommun eller region. Uppgifter som kommun- eller regionstyrelsen har vid höjd beredskap enligt lagen (2006:544) om kommuners och regioners åtgärder inför och vid extraordinära händelser i fredstid och höjd beredskap får dock inte fullgöras av en gemensam nämnd. Lag (2019:835) .
+21 § /Träder i kraft I:2027-01-01/
+Kommuner och regioner får genom en gemensam nämnd fullgöra uppgifter enligt 3 kap. 4 §.
+En gemensam nämnd får fullgöra uppgifter för vilka det enligt lag eller annan författning ska finnas en eller flera nämnder i varje kommun eller region. Uppgifter som kommun- eller regionstyrelsen har vid höjd beredskap enligt lagen
+(2026:1987) om kommuners och regioners grundläggande beredskap får dock inte fullgöras av en gemensam nämnd. Lag (2026:1991) .
 22 § En gemensam nämnds uppgifter ska närmare preciseras i en överenskommelse mellan de berörda kommunerna och regionerna.
 Lag (2019:835) .
 Bestämmelser som ska tillämpas för gemensam nämnd
@@ -962,5 +972,7 @@ b) bestämmelserna om att fullmäktige får föreskriva att en lokal nämnd inte
 11 kap. 1 § ska omfatta även hanteringen av resultatutjämningsreserven. I fråga om användning av medel från en resultatutjämningsreserv gäller fortfarande 11 kap.
 14 § första stycket och 13 kap. 8 § i den äldre lydelsen.
 4. Undantag från 11 kap. 5 § andra stycket får göras även i den utsträckning som medel från en resultatutjämningsreserv tas i anspråk enligt 11 kap. 14 § första stycket i den äldre lydelsen.
+Svensk författningssamling
+Svensk författningssamling (SFS) innehåller gällande lagar och förordningar. Om en författning ändras ersätts den gamla texten med den nya.
 Svensk författningssamling
 Svensk författningssamling (SFS) innehåller gällande lagar och förordningar. Om en författning ändras ersätts den gamla texten med den nya.
