@@ -97,6 +97,21 @@ async function checkStudyNavigation(browser) {
   if (await current.count() !== 1 || (await current.textContent()) !== 'Övningar') {
     fail('chapter quiz is missing its active navigation section')
   }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+  const answer = page.getByRole('button', { name: 'Svara', exact: true })
+  const resized = await answer.evaluate((button) => {
+    const label = document.createRange()
+    label.selectNodeContents(button)
+    return {
+      lines: label.getClientRects().length,
+      position: getComputedStyle(button.parentElement).position,
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    }
+  })
+  if (resized.lines !== 1 || resized.position === 'sticky' || resized.overflow) {
+    fail(`quiz at 200% text: answer control should reflow without covering the answers (${JSON.stringify(resized)})`)
+  }
   await page.close()
 }
 

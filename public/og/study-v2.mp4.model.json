@@ -2,10 +2,10 @@
   "schema": "splice-84-link-preview-pattern-a/v1",
   "pattern": "A",
   "verified": true,
-  "sha256": "e88efd6f56aacf57a2befb19f7669ac339181266e3940d694ff572d9136cd953",
+  "sha256": "9c77cebd3787651df56836059d99907a871a03714d0f370f740137a82e0264de",
   "poster": {
     "path": "public/og/study-v2.png",
-    "sha256": "a3bce58fc72486c6c17b45614a65874fb3e36e3c403c8510143bb20765bbbf64"
+    "sha256": "36db6414bc8f578a507f61e9117448e9c6def367e494324060c307f1d0f8d5c9"
   },
   "interface_root": ".",
   "action": "Choose D (21 län), show the correct result, then reset the homepage sample question.",
@@ -32,8 +32,8 @@
       149
     ]
   },
-  "first_frame_sha256": "20d10d2a2470726f0064bb84e57502cf170e2559cb957d84e4782e7740b23cdb",
-  "last_frame_sha256": "20d10d2a2470726f0064bb84e57502cf170e2559cb957d84e4782e7740b23cdb",
+  "first_frame_sha256": "bd5fa3375a01413e7785cb52385fc823859fc53b78cea61606a4b928676f3661",
+  "last_frame_sha256": "bd5fa3375a01413e7785cb52385fc823859fc53b78cea61606a4b928676f3661",
   "title_zone": {
     "x": 60,
     "y": 26,
@@ -52,7 +52,12 @@
       "role": "label"
     },
     {
-      "text": "Kapitel 01",
+      "text": "Kapitel",
+      "px": 29,
+      "role": "label"
+    },
+    {
+      "text": "1",
       "px": 29,
       "role": "label"
     },
@@ -154,11 +159,11 @@
     "scripts/og-preview/capture.css": "324c74326e6e1647dd01e8c5590ea6a864efa61805f37bea9262316224753f93",
     "index.html": "9c6cc08e070b6f39b3b45daac4acf99cf48f723230167ef69ccbb4618792570c",
     "src/components/ExternalLink.tsx": "58e880cd08c372fe176ec67d40ed79d4039c610fe19c484a7f6dbdbd0aa56dce",
-    "src/components/SampleQuestion.tsx": "340fc45c83eb74e92d8263b513971bf3a9f3d674e6334979ec40078fd601a769",
+    "src/components/SampleQuestion.tsx": "39056f57867359dc100773db96955cbca73618985562a00f57b6ae31f3f3617f",
     "src/content/sampleQuestion.ts": "3d941d7c3b62548a86ca55d21ae024344c3b2b2afb1d8a58285b58483fc3ecf9",
     "src/components/Nav.tsx": "1618e53b5d9e5307cc4c07b31c86bacb18a0c4fc75f111db01eeebe3f9b7bde1",
     "src/index.css": "c7caa40db0a17217e08d67e2355eb4b9032ce9a391c3b0eb715dab33d200bae9",
-    "src/styles/study.css": "403c03b5eea3c81498fd0bdb72fc6803ecf9148f1b1558946929485e772eabc5",
+    "src/styles/study.css": "2e6b501e6eb60a364a37628f6a2b6e3da79fb8165318f0a08cabb20837013319",
     "src/styles/fonts.css": "5845e842e94059ecddbbb7e223b8cc46233f9507775fc201562beb266068bb60",
     "src/styles/splice-84/fonts/archivo.woff2": "9e2936481f055f6924414059e6e5cf06c04f7b9c9b9f019327df0202a01bbe97",
     "public/favicon.svg": "cff5dbac8a0e2bafa306c76ab202dc1a32ad8e85a4bc8a0fb97e5f5f6cc11040",

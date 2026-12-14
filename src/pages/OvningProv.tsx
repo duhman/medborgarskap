@@ -259,16 +259,16 @@ function Running({ session, questions, onSubmit, onExpire, onAbort }: RunningPro
         })}
       </fieldset>
 
-      <div className="flex flex-wrap items-center gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-line-strong max-sm:bg-paper max-sm:px-4 max-sm:py-3">
+      <div className="exercise-actions">
         <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="s84-button s84-button--secondary">
           Föregående
         </button>
         {index + 1 < total ? (
-          <button type="button" onClick={() => go(index + 1)} className="s84-button flex-1 sm:flex-none sm:min-w-44">
+          <button type="button" onClick={() => go(index + 1)} className="s84-button grow sm:grow-0 sm:min-w-44">
             Nästa
           </button>
         ) : (
-          <button type="button" onClick={() => setConfirming(true)} className="s84-button flex-1 sm:flex-none sm:min-w-44">
+          <button type="button" onClick={() => setConfirming(true)} className="s84-button grow sm:grow-0 sm:min-w-44">
             Lämna in
           </button>
         )}
@@ -279,7 +279,7 @@ function Running({ session, questions, onSubmit, onExpire, onAbort }: RunningPro
 
       {overview && (
         <nav aria-label="Hoppa till fråga" className="surface-raised p-4">
-          <ol className="grid grid-cols-6 gap-2 sm:grid-cols-10">
+          <ol className="exam-jump-grid">
             {questions.map((x, i) => {
               const done = session.answers[x.id] !== undefined
               return (

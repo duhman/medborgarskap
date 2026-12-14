@@ -48,7 +48,7 @@ export function WordCards({ slug, terms }: { slug: string; terms: GlossaryTerm[]
             det. Ord du inte kunde kommer tillbaka.
           </p>
           <button type="button" onClick={start} className="s84-button s84-button--secondary">
-            Börja med <StudyNumber value={terms.length} /> ord
+            <span className="tabular-nums">Börja med {terms.length} ord</span>
           </button>
         </>
       ) : card ? (

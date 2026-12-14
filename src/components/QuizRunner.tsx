@@ -473,11 +473,11 @@ export function QuizRunner({
           </p>
         )}
 
-        {/* On a phone the buttons stay in reach at the bottom of the screen while the question shows. */}
-        <div className="flex items-center gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-line-strong max-sm:bg-paper max-sm:px-4 max-sm:py-3">
+        {/* Keep the actions in reach when they fit on a single row. */}
+        <div className="exercise-actions">
           <button
             type="submit"
-            className="s84-button flex-1 sm:min-w-44 sm:flex-none"
+            className="s84-button grow sm:min-w-44 sm:grow-0"
           >
             {checked ? (isLast ? 'Visa resultat' : 'Nästa fråga') : 'Svara'}
           </button>

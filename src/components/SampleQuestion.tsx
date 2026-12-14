@@ -16,7 +16,7 @@ export function SampleQuestion() {
         <p className="s84-status" data-tone={picked ? (correct ? 'ok' : 'fault') : 'live'}>
           {picked ? (correct ? 'Rätt svar' : 'Försök igen') : 'Prova en fråga'}
         </p>
-        <span className="s84-meta">Kapitel 01</span>
+        <span className="s84-meta">Kapitel {question.source.chapter}</span>
       </div>
       <h2 className="s84-title" id="sample-question" data-sample-title="">{question.prompt}</h2>
       <div className="sample-choices" data-sample-choices="" role="group" aria-labelledby="sample-question">
