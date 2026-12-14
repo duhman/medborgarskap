@@ -1,0 +1,25 @@
+{
+  "prompt": "Produce one 16:9 horizontal, premium photographic studio still life for a Swedish editorial design series. It is a clean photographic background plate, photographed with a real camera, absolutely no graphic overlay. COMPOSITION IS CRITICAL. All objects entirely on the RIGHT of the image. The left 52 percent is completely unbroken softly lit matte paper, from top to bottom. Keep every object and shadow out of that left blank space. Frame the related objects large enough to be recognizable even on a phone, arranged with the studied ease of a late-1970s Scandinavian industrial design catalogue. The objects form one deliberate off-center composition running from near top to near bottom. No border and no dividing line. A warm ivory, slightly toothy paper tabletop, #f4efe2 with faded buff shadow #c7bfac, red-oxide accents #b9452a. One open A5, ivory dot-grid linen-bound notebook with an ochre-buff cover, two small woven ribbon bookmarks, a short red and graphite lacquered hexagonal school pencil and a small uneven stack of three old-fashioned C6 blank study flashcards. The open notebook is at upper right, only its outer edges running off the top and right. Its book gutter and dotted pages must be visible. The red pencil rests diagonally across the upper right of the notebook, sharpened wood and graphite tip visible. A handsome stack of OFF-WHITE BLANK HORIZONTAL matte cotton flash cards angles very slightly counterclockwise over the LOWER part of the notebook, near the foreground. Leave the entire surface of the uppermost card empty, unruled, smooth and visible so a word can be typeset there later. Its four corners should be in frame, card center x=76%, y=63%, card size about 32% of picture width, 34% of picture height. No objects crossing its face. A sliver of brick-red card under the top card, square edges, subtle irregular offsets and a crisp real paper shadow. No letters, no page numbers, no pencil branding. Studio light from a broad window high on the upper left casting gentle soft but definite contact shadows down to the right. Restrained Nordic daylight, neutral white balance, sharp material edges, subtle physical paper fibre, delicate photographic grain, realistic proportions. Substantial tactile objects photographed at a high oblique angle, about 60 degrees above the horizontal, long lens, deep focus, no horizon, no room behind the still life. Do not add people, hands, hearts, UI, template logos, typography, captions, text, watermarks, letters, digits or extra objects. Never draw dividing lines, gradients, frames, decorative scenery, or borders. Do not include an inset or a second image.",
+  "real_object": {
+    "name": "A small stack of unprinted cards on an open notebook with a pencil",
+    "references": [
+      "https://www.staedtler.com/intl/en/products/pencils-and-accessories/graphite-pencils/tradition-110-graphite-pencil-m110/",
+      "https://www.staging.leuchtturm1917.com/notebook-medium-a5-hardcover-251-numbered-pages-indigo-dotted/373990/"
+    ]
+  },
+  "image_spec": "IMAGE-SPEC.md",
+  "requested_model": "gemini-nano-banana-3",
+  "model_version": "gemini-nano-banana-3",
+  "doc_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+  "image_size": "2K",
+  "thinking_level": "HIGH",
+  "verified": true,
+  "sha256": "05e2cabd9600859823e8ca5aa217b97eec8e94d09080abff7e2d0b7c1a023a64",
+  "generated_at_utc": "2026-12-14T08:49:02.342681+00:00",
+  "review": {
+    "full_frame": true,
+    "macro_crops": true,
+    "no_hearts": true,
+    "no_extra_text": true
+  }
+}

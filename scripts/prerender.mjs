@@ -95,10 +95,10 @@ async function main() {
       )
     for (const [attr, key, value] of [
       ['name', 'description', page.description],
-      ['property', 'og:title', page.title],
+      ['property', 'og:title', page.socialTitle],
       ['property', 'og:description', page.description],
       ['property', 'og:url', page.canonical],
-      ['name', 'twitter:title', page.title],
+      ['name', 'twitter:title', page.socialTitle],
       ['name', 'twitter:description', page.description],
       ['name', 'twitter:url', page.canonical],
     ]) {
