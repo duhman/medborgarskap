@@ -69,7 +69,10 @@ export async function runMcpChecks(baseUrl, fetchImpl = fetch) {
     require(Object.hasOwn(data.metadata, 'checkedAt') && Object.hasOwn(data.metadata, 'questionReviewedAt'), 'date scope missing')
   })
   await check('dated-status', async () => {
-    const data = await call('fetch', { id: 'status:uhr' })
+    const { results } = await call('search', { query: 'UHR anmälan' })
+    require(results[0]?.id === 'status:uhr', 'UHR registration status not found first')
+    const data = await call('fetch', { id: results[0].id })
+    require(/Anmälan är (öppen|stängd)\./.test(data.text), 'registration status missing')
     require(data.id === 'status:uhr' && /^\d{4}-\d{2}-\d{2}$/.test(data.metadata?.checkedAt), 'dated UHR status missing')
     require(data.metadata.sourceDates?.some((source) => source.checkedAt === data.metadata.checkedAt && source.url.startsWith('https://www.uhr.se/')), 'dated primary source missing')
     require(data.metadata.limitations?.length > 0 && data.metadata.questionReviewedAt === null, 'status limitations/date scope missing')

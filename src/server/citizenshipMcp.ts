@@ -41,6 +41,9 @@ export type PublicDocument = {
   }
 }
 
+const nextExam = `Nästa medborgarskapsprov ${uhrStatus.nextSitting}.`
+const registration = uhrStatus.registrationOpen ? 'Anmälan är öppen.' : 'Anmälan är stängd.'
+
 const publicDocuments: PublicDocument[] = [
   ...allChapters.map((chapter) => ({
     id: `chapter:${chapter.slug}` as const,
@@ -81,10 +84,10 @@ const publicDocuments: PublicDocument[] = [
   })),
   {
     id: 'status:uhr',
-    title: 'Läge för medborgarskapsprovet',
-    description: uhrStatus.nextSitting,
+    title: 'När är nästa medborgarskapsprov? Datum och anmälan hos UHR',
+    description: `${nextExam} ${registration}`,
     url: `${CANONICAL_ORIGIN}/vanliga-fragor#nasta-prov`,
-    text: [uhrStatus.nextSitting, uhrStatus.notes].join('\n\n'),
+    text: [nextExam, registration, uhrStatus.notes].join('\n\n'),
     metadata: {
       sourceURLs: [officialLinks.overview, officialLinks.trialResults],
       checkedAt: uhrStatus.checkedAt,
@@ -315,10 +318,10 @@ function withSafetyHeaders(response: Response, corsOrigin?: string) {
 
 function createServer() {
   const server = new McpServer(
-    { name: 'provamedborgarskap', version: '1.0.2' },
+    { name: 'provamedborgarskap', version: '1.0.3' },
     {
       instructions:
-        'Use only these public study chapters and FAQ entries. Cite the returned canonical page and source URLs. Distinguish official UHR or Migrationsverket sources from descriptions of the site features. The service is read-only and cannot access quiz answers, progress, accounts, or private data. It cannot decide personal eligibility for citizenship or the test.',
+        'Use public study chapters, FAQs and the dated UHR status. For the next exam or registration, fetch status:uhr and report its saved check date. Cite the returned canonical page and source URLs. Distinguish official UHR or Migrationsverket sources from descriptions of the site features. The service is read-only and cannot access quiz answers, progress, accounts, or private data. It cannot decide personal eligibility for citizenship or the test.',
     },
   )
   const annotations = {
@@ -334,7 +337,7 @@ function createServer() {
     {
       title: 'Search public citizenship-study material',
       description:
-        'Search public chapter summaries and frequently asked questions from Prova medborgarskap. Returns at most ten document IDs, titles and canonical page URLs. Use fetch with a result ID for the source-linked text.',
+        'Search Prova medborgarskap for Swedish citizenship study chapters, FAQs and dated UHR exam information. Use Swedish search terms. Returns at most ten document IDs, titles and canonical page URLs. Use fetch with a result ID for the source-linked text.',
       inputSchema: searchInputSchema.shape,
       outputSchema: searchOutputSchema.shape,
       annotations,
@@ -350,7 +353,7 @@ function createServer() {
     {
       title: 'Fetch public citizenship-study material',
       description:
-        'Fetch one allowlisted public study chapter or FAQ entry by an ID returned from search. It never fetches arbitrary URLs and returns source URLs, dates and limitations. Sources for site features are Prova medborgarskap pages, not official guidance.',
+        'Fetch a public study chapter or FAQ by search result ID, or use status:uhr for the next Swedish citizenship exam and registration. It never fetches arbitrary URLs and returns source URLs, dates and limitations. Sources for site features are Prova medborgarskap pages, not official guidance.',
       inputSchema: fetchInputSchema.shape,
       outputSchema: fetchOutputSchema.shape,
       annotations,

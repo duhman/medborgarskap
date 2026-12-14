@@ -10,14 +10,20 @@ This is the portable Agent Plugins package for Prova medborgarskap's public, rea
 
 The service exposes two read-only tools:
 
-- `search({ query })` searches the public chapter-summary and FAQ corpus and returns no more than ten document IDs, titles and canonical URLs.
-- `fetch({ id })` returns one allowlisted public chapter or FAQ with its text, canonical URL, source URLs and publishers, source check dates where present, and limitations. Exam guidance cites UHR or Migrationsverket; feature help cites Prova medborgarskap.
+- `search({ query })` searches public chapter summaries, FAQs and the dated UHR exam status and returns no more than ten document IDs, titles and canonical URLs.
+- `fetch({ id })` returns one allowlisted public chapter, FAQ or status record with its text, canonical URL, source URLs and publishers, source check dates where present, and limitations. Exam guidance cites UHR or Migrationsverket; feature help cites Prova medborgarskap.
 
 `fetch` never accepts URLs. The service has no accounts, quiz answers, progress, private documents, or write tools. It cannot decide whether a person qualifies for citizenship or must take the test. Dates and requirements can change, so users must check the linked official UHR or Migrationsverket source before acting.
 
-## Privacy, version 1.0.2
+For questions about the next exam or registration, fetch `status:uhr` and include `metadata.checkedAt`. The date records when the site checked the linked sources. Direct readers to UHR for changes since that check.
 
-The published [privacy policy](https://provamedborgarskap.se/integritet#chatgpt) describes the actual tool inputs and outputs, processing purposes, recipients, retention and controls. Vercel processes requests; public results return to the calling assistant provider. Query and result content is not written to an application database or analytics. In-memory abuse-protection records expire after one minute. Vercel's Hobby runtime-log window is one hour; this does not promise deletion of all separate provider security/legal records. Disconnecting the app stops future calls; chat deletion is controlled separately by the assistant provider. Website study data stays browser-local. Website analytics collection is paused pending verification of its project's retention setting, and is never used for MCP calls.
+## Privacy
+
+The published [privacy policy](https://provamedborgarskap.se/integritet#chatgpt) describes the actual tool inputs and outputs, processing purposes, recipients, retention and controls. Vercel processes requests; public results return to the calling assistant provider. Query and result content is not written to an application database or analytics. In-memory abuse-protection records expire after one minute. Vercel's Hobby runtime-log window is one hour; this does not promise deletion of all separate provider security/legal records. Disconnecting the app stops future calls; chat deletion is controlled separately by the assistant provider. Website study data stays browser-local. MCP calls do not use website analytics.
+
+## Review evidence
+
+The [walkthrough](https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html) shows the original ChatGPT workflow. To verify version 1.0.3, search for `UHR anmälan` and fetch the first result, `status:uhr`. Check that it includes the next sitting, registration status, the saved check date and UHR links. The original recording predates this change.
 
 ## Local checks
 

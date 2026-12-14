@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prova-medborgarskap",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Search and read public, source-linked study material for the Swedish citizenship test.",
   "author": {
     "name": "Adrian Martén",
@@ -19,11 +19,11 @@
       "interface": {
         "displayName": "Prova medborgarskap",
         "shortDescription": "Svenskt medborgarskapsprov",
-        "longDescription": "Search public chapter summaries, FAQs and study-feature help for the Swedish citizenship test. Exam guidance cites UHR or Migrationsverket; feature descriptions cite Prova medborgarskap. Items include canonical links, source publishers, dates where available and limitations. Read-only: no access to personal answers, progress, study plans, accounts or private data.",
+        "longDescription": "Find Swedish citizenship test study chapters, FAQs and a dated summary of UHR exam dates and registration status. Exam guidance cites UHR or Migrationsverket; feature descriptions cite Prova medborgarskap. Items include canonical links, source publishers, dates where available and limitations. Read-only: no access to personal answers, progress, study plans, accounts or private data.",
         "developerName": "Adrian Martén",
         "category": "Education & Research",
         "capabilities": [
-          "Search public study chapters and FAQs",
+          "Search study chapters, FAQs and exam status",
           "Read source-linked public material"
         ],
         "websiteURL": "https://provamedborgarskap.se/",
@@ -32,7 +32,7 @@
         "termsOfServiceURL": "https://provamedborgarskap.se/villkor",
         "defaultPrompt": [
           "Sök Prova medborgarskap efter mänskliga rättigheter och visa den officiella UHR-källan.",
-          "Vad säger Prova medborgarskap om nästa medborgarskapsprov? Visa datum, källa och begränsningar.",
+          "När är nästa medborgarskapsprov och är anmälan öppen? Visa UHR-källan och när uppgifterna kontrollerades.",
           "Hämta sammanfattningen av kapitlet om hur Sverige styrs med UHR-källan."
         ],
         "brandColor": "#2D4A3E",
@@ -48,7 +48,7 @@
               "description": "Search a public chapter",
               "prompt": "Sök Prova medborgarskap efter mänskliga rättigheter och visa högst relevanta resultat med länkar.",
               "tools_triggered": "search",
-              "expected_behavior": "Calls search and returns only matching public chapter or FAQ records with IDs, titles and canonical Prova medborgarskap links. It does not invent results or give a personal citizenship decision."
+              "expected_behavior": "Calls search and returns only matching public chapter, FAQ or exam status records with IDs, titles and canonical Prova medborgarskap links. It does not invent results or give a personal citizenship decision."
             },
             {
               "description": "Read a chapter with its UHR source",
@@ -96,7 +96,7 @@
         "demo_recording_url": "https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html"
       },
       "publication": {
-        "release_notes": "Privacy remediation: complete tool input/output, purpose, recipient, retention and control disclosures; automatic one-minute expiry of MCP rate-limit records; website analytics paused pending verified retention. Public read-only tools and permissions unchanged."
+        "release_notes": "Find the next exam and registration status together with the date the site checked UHR. Includes updated privacy disclosures and automatic expiry of rate-limit records. Both tools remain read-only."
       }
     }
   }

@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { Readable } from 'node:stream'
 import { describe, expect, it, vi } from 'vitest'
+import { uhrStatus } from '../config/status.js'
 import mcpApi from '../../api/mcp.js'
 import {
   fetchInputSchema,
@@ -147,6 +148,16 @@ describe('Prova medborgarskap public MCP', () => {
     }
   })
 
+  it('finds the dated status for registration and next-test searches', () => {
+    for (const query of [
+      'UHR anmälan',
+      'nästa medborgarskapsprov',
+      'När är nästa medborgarskapsprov och är anmälan öppen? Visa UHR-källan och när uppgifterna kontrollerades.',
+    ]) {
+      expect(searchPublicDocuments(query).results[0]?.id).toBe('status:uhr')
+    }
+  })
+
   it('keeps the dated UHR status separate from chapter and FAQ source dates', async () => {
     const chapter = await handleCitizenshipMcp(
       rpcRequest('tools/call', { name: 'fetch', arguments: { id: 'chapter:landet-sverige' } }),
@@ -159,7 +170,8 @@ describe('Prova medborgarskap public MCP', () => {
     })
     expect((await responseJson(status)).result?.structuredContent).toMatchObject({
       id: 'status:uhr',
-      metadata: { checkedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) },
+      text: expect.stringContaining(uhrStatus.registrationOpen ? 'Anmälan är öppen.' : 'Anmälan är stängd.'),
+      metadata: { checkedAt: uhrStatus.checkedAt },
     })
   })
 
