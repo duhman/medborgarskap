@@ -11,31 +11,27 @@ permanent uppehållstillstånd
 uppehållsstatus
 uppehållsrätt eller uppehållskort
 medborgarskap i ett annat nordiskt land.
-Du ska kunna styrka din identitet
-Du ska kunna styrka din identitet genom identitetshandling och genom att besöka Migrationsverket personligen så att vi kan kontrollera din identitet.
-Du ska ha bott i Sverige en viss tid (hemvisttid)
-Du ska ha kunskaper i svenska och om det svenska samhället
-Du ska kunna försörja dig
-Du ska ha levt ett skötsamt och hederligt liv
-Läs mer om vad som gäller för att uppfylla kraven:
-Vissa behöver inte ha permanent uppehållstillstånd
+Undantag – vissa behöver inte ha permanent uppehållstillstånd
 Vissa personer kan ansöka om svenskt medborgarskap även om de inte har permanent uppehållstillstånd. Undantaget gäller dig som har något av följande tidsbegränsade uppehållstillstånd:
 ställning som varaktigt bosatt i Sverige
-som flykting, alternativt skyddsbehövande eller subsidiärt skyddsbehövande
-på grund av synnerligen ömmande omständigheter
-på grund av vissa bestående verkställighetshinder
-på grund av anknytning till en person med uppehållstillstånd av något av ovanstående skäl.
-För att omfattas av undantaget ska du ha välgrundade utsikter att beviljas ett varaktigt uppehållstillstånd. Om du har haft hemvist i Sverige i minst tio år och uppfyller övriga krav för svenskt medborgarskap, finns inte kravet på välgrundade utsikter att beviljas ett varaktigt uppehållstillstånd.
-Bedömning av välgrundade utsikter
-Att ha välgrundade utsikter att beviljas varaktigt uppehållstillstånd betyder att en person bedöms ha goda möjligheter att få förlängt uppehållstillstånd i framtiden. Migrationsverket gör alltid en individuell bedömning i varje enskilt ärende.
+uppehållstillstånd som flykting, alternativt skyddsbehövande eller subsidiärt skyddsbehövande
+uppehållstillstånd på grund av synnerligen ömmande omständigheter
+uppehållstillstånd på grund av vissa bestående verkställighetshinder
+uppehållstillstånd på grund av anknytning till en person med uppehållstillstånd av något av ovanstående skäl.
+För att du ska vara undantagen ska du ha ”välgrundade utsikter att beviljas ett varaktigt uppehållstillstånd”. Det betyder att du bedöms ha goda möjligheter att få förlängt uppehållstillstånd i framtiden. Detta gäller dock inte dig som har haft din hemvist i Sverige i minst tio år och som uppfyller övriga krav för svenskt medborgarskap. Migrationsverket gör alltid en individuell bedömning i varje enskilt ärende.
 Du ska kunna styrka din identitet
 Du ska kunna styrka din identitet genom identitetshandling och genom att besöka Migrationsverket personligen så att vi kan kontrollera din identitet.
-Din identitetshandling ska vara i original. En identitetshandling kan till exempel vara ett hemlandspass eller ett identitetskort.
-Identitetshandlingen måste vara utfärdad av en behörig myndighet i ditt hemland, och ska innehålla ditt foto. Du måste själv ha ansökt om dokumentet och/eller hämtat ut det från myndigheten. En identitetshandling kan styrka din identitet även om giltighetstiden har gått ut.
-Migrationsverket kommer inte att begära att en person som har fått flyktingstatusförklaring kontaktar sina hemlandsmyndigheter. Det framgår av beslutet om du har fått flyktingstatusförklaring.
-Om du tidigare har lämnat in ditt pass till Migrationsverket kan du hänvisa till det när du ansöker. Det gör du under rubriken Övrig information i e-tjänsten eller blanketten.
+Läs mer om kravet på styrkt identitet
+För att bli svensk medborgare ska du kunna styrka din identitet. Det innebär att du ska kunna visa vem du är, vanligtvis med en identitetshandling. Du ska också besöka Migrationsverket personligen så att vi kan kontrollera din identitet.
+I vissa fall kan du styrka din identitet på andra sätt eller få undantag från kravet.
+Krav på din identitetshandling
+En identitetshandling kan till exempel vara ett hemlandspass eller ett identitetskort. Handlingen ska
+vara i original
+innehålla ditt foto
+vara utfärdad av en behörig myndighet i ditt hemland
+Du måste själv ha ansökt om dokumentet eller hämtat ut det från myndigheten. Du kan styrka din identitet med en identitetshandling även om giltighetstiden har gått ut.
+Om du har fått flyktingstatusförklaring, kommer Migrationsverket inte att begära att du kontaktar dina hemlandsmyndigheter. Det framgår av beslutet om du har fått flyktingstatusförklaring.
 I vissa fall kan Migrationsverket anse att du har styrkt din identitet trots att dina identitetshandlingar inte uppfyller alla krav. Om du har flera olika dokument som inte uppfyller kraven var för sig, bedömer vi om de tillsammans kan styrka din identitet.
-Du ska inte lämna in din identitetshandling när du ansöker. Migrationsverket kontaktar dig om vi behöver den.
 Särskilda krav på identitetshandlingar från vissa länder
 För vissa länder ställs särskilda krav på identitetshandlingar:
 Afghanistan
@@ -44,25 +40,31 @@ Somalia
 Eritrea.
 Identitetshandlingar för statslösa palestinier omfattas också av särskilda krav.
 Migrationsverkets bedömning av identitetshandlingar
+Om du inte kan styrka din identitet med en identitetshandling
+Om du saknar identitetshandling kan du i vissa fall styrka din identitet med hjälp av en familjemedlem. Du kan också bli undantagen från kravet på styrkt identitet om du uppfyller vissa villkor.
 En familjemedlem kan i vissa fall styrka din identitet
-Om du saknar identitetshandling kan en familjemedlem till dig (make, maka, förälder, vuxna barn och vuxna syskon) i vissa fall intyga din identitet. För att en familjemedlem ska kunna styrka din identitet krävs följande:
-din familjemedlem ska själv vara svensk medborgare och ha styrkt sin identitet på ett sätt som är godtagbart idag
-du och din familjemedlem ska, vid tidigare utredningar om uppehållstillstånd, ha lämnat samstämmiga uppgifter om bland annat identitet, bakgrund och familjeförhållanden
-ni ska, innan ni kom till Sverige, ha bott tillsammans under så lång tid att din familjemedlem har kunskap om din bakgrund och levnadshistoria, så att din identitet kan styrkas på ett säkert sätt.
-Undantag från kravet på styrkt identitet
+I vissa fall kan en familjemedlem till dig (make, maka, förälder, vuxna barn och vuxna syskon) intyga din identitet. För att en familjemedlem ska kunna styrka din identitet krävs att:
+din familjemedlem själv är svensk medborgare och har styrkt sin identitet på ett sätt som är godtagbart idag
+du och din familjemedlem har, vid tidigare utredningar om uppehållstillstånd, lämnat samstämmiga uppgifter om bland annat identitet, bakgrund och familjeförhållanden
+ni, innan ni kom till Sverige, har bott tillsammans under så lång tid att din familjemedlem har kunskap om din bakgrund och levnadshistoria, så att din identitet kan styrkas på ett säkert sätt.
+Du kan vara undantagen kravet på styrkt identitet
 Migrationsverket kan göra undantag för dig som inte kan styrka din identitet och som saknar möjlighet att skaffa dokument som kan styrka din identitet. Vi kan göra undantag om vi bedömer att din identitet är trovärdig.
-Din identitet kan bedömas som trovärdig om du har bott oavbrutet i Sverige i minst tio år och under den tiden har haft samma identitet. Det får heller inte förekomma några omständigheter som talar emot identiteten.
-Om din identitet har ändrats under den tid som du har bott i Sverige kan det påverka din möjlighet att bli undantagen kravet på styrkt identitet. Det kan till exempel vara om ditt födelsedatum ändrades under tiden som din ansökan om uppehållstillstånd prövades. Att du har ändrat stavningen på ditt namn eller ändrat din namnföljd påverkar generellt inte möjligheten att bli undantaget kravet på styrkt identitet.
+Din identitet kan bedömas som trovärdig om du
+har bott oavbrutet i Sverige i minst tio år
+har haft samma identitet under hela den tiden.
+Det får heller inte förekomma några omständigheter som talar emot identiteten.
+Om du har ändrat din identitet under den tid som du har bott i Sverige, kan det påverka din möjlighet att bli undantagen kravet på styrkt identitet. Det kan till exempel vara om ditt födelsedatum ändrades under tiden som din ansökan om uppehållstillstånd blev prövad. Ändringar av stavning av eller ordning på dina namn påverkar generellt inte möjligheten att bli undantaget kravet på styrkt identitet.
 Om du under en tid har varit i Sverige med en felaktig identitet får du inte räkna med denna tid som hemvisttid.
 Du ska besöka Migrationsverket för en identitetskontroll
-För att du ska kunna bli beviljad svenskt medborgarskap måste du besöka Migrationsverket för en kontroll av din identitet. Det kallas för personlig inställelse .
+För att du ska kunna bli svensk medborgare måste du besöka Migrationsverket för en kontroll av din identitet. Det kallas för personlig inställelse .
 Du får ett brev med information från Migrationsverket när det är dags för dig att boka tid för att genomföra kontrollen. Det kommer att stå i brevet hur du ska göra för att boka tid.
 Du ska boka tid först när du har fått ditt brev.
 På följande orter kan du boka besök: Malmö, Göteborg, Norrköping, Sundbyberg, Sundsvall och Boden.
 Om du inte genomför ett personligt besök riskerar du att inte bli svensk medborgare. Om du inte kan besöka Migrationsverket måste du kontakta oss. Du hittar kontaktuppgifter i brevet som du får av oss.
 Undantag från kravet på personlig inställelse
-Vissa kan vara undantagna kravet på personlig inställelse, om det finns särskilda skäl för det. Det kan till exempel vara att du inte kan förflytta dig, ens med hjälp, eller om du har en så allvarlig sjukdom eller fysisk eller psykisk funktionsnedsättning att du inte kan besöka Migrationsverket personligen. Du måste kunna styrka dina särskilda skäl med till exempel ett läkarintyg eller intyg från Försäkringskassan.
+Om det finns särskilda skäl, kan du vara undantagen kravet på personlig inställelse. Det kan till exempel vara att du inte kan förflytta dig, ens med hjälp, eller om du har en så allvarlig sjukdom eller fysisk eller psykisk funktionsnedsättning att du inte kan besöka Migrationsverket personligen. Du måste kunna styrka dina särskilda skäl med till exempel ett läkarintyg eller intyg från Försäkringskassan.
 Du ska ha bott i Sverige en viss tid (hemvisttid)
+Läs mer om kravet på hemvisttid
 För att kunna bli svensk medborgare ska du ha bott i Sverige sammanhängande en viss tid; du ska ha haft din hemvist här. Med hemvist menas att du är bosatt i Sverige och har för avsikt att stanna kvar här.
 Hur länge du måste ha bott i Sverige för att kunna bli svensk medborgare varierar.
 Huvudregeln är åtta år i Sverige
@@ -97,26 +99,27 @@ Migrationsverket gör en bedömning av om du uppfyller villkoren för uppehålls
 Annan identitet
 Om du har levt i Sverige under falsk identitet, får du inte räkna med tiden som du har vistats i Sverige med oriktig identitet som hemvisttid.
 Du ska ha kunskaper i svenska och om det svenska samhället
+Läs mer om kravet på kunskaper i svenska och det svenska samhället
 För att kunna bli svensk medborgare måste du ha kunskaper i svenska och om det svenska samhället. Kravet gäller dig som är mellan 16 och 66 år.
 Statslösa personer födda i Sverige som är under 21 år och nordiska medborgare som har gjort en anmälan om svenskt medborgarskap är undantagna från kunskapskraven.
-Om du har en funktionsnedsättning eller andra skäl som gör att du inte kan uppfylla kraven, kan du bli undantagen.
+Du kan också vara undantagen om du har en funktionsnedsättning eller andra skäl som gör att du inte kan uppfylla kraven.
 Kunskaper i svenska språket – godkända meriter
 Språkkunskaperna ska prövas på olika nivåer enligt den gemensamma europeiska referensramen för språk (GERS):
 Läs- och hörförståelse: Nivå B1
 Muntlig och skriftlig färdighet: Nivå A2
-Man kan uppfylla kraven genom att uppvisa godkända betyg från vissa utbildningar:
-Godkänt betyg i svenska eller svenska som andraspråk från årskurs 9 i grundskolan eller anpassade grundskolan eller från specialskolans årskurs 9–10
-Godkänt betyg i svenska eller svenska som andraspråk från gymnasieskolan, anpassade gymnasieskolan eller folkhögskolestudier
-Godkänt betyg i svenska eller svenska som andraspråk från kommunal vuxenutbildning
-Godkänt betyg i den högsta kursen i kommunal vuxenutbildning i svenska för invandrare (sfi)
-Godkänt betyg i svenska från grundskolan eller gymnasieskolan från ett annat nordiskt land
-Godkänt resultat på ett kunskapsprov som används för att pröva de kunskaper i svenska som krävs för högskolestudier i Sverige (Tisus-testet)
+Du kan uppfylla kraven genom att uppvisa godkända betyg från vissa utbildningar. Du ska ha något av följande:
+Godkänt betyg i svenska eller svenska som andraspråk från årskurs 9 i grundskolan eller anpassade grundskolan eller från specialskolans årskurs 9–10.
+Godkänt betyg i svenska eller svenska som andraspråk från gymnasieskolan, anpassade gymnasieskolan eller folkhögskolestudier.
+Godkänt betyg i svenska eller svenska som andraspråk från kommunal vuxenutbildning.
+Godkänt betyg i den högsta kursen i kommunal vuxenutbildning i svenska för invandrare (sfi).
+Godkänt betyg i svenska från grundskolan eller gymnasieskolan från ett annat nordiskt land.
+Godkänt resultat på ett kunskapsprov som används för att pröva de kunskaper i svenska som krävs för högskolestudier i Sverige (Tisus-testet).
 Ett annat kunskapsprov i svenska som med hög grad av säkerhet visar kunskaper i svenska på funktionell nivå.
 Kunskaper om det svenska samhället – godkända meriter
-Du ska visa att du har kunskaper om det svenska samhället genom godkänt betyg i samhällskunskap eller grundläggande samhällsorienterande ämnen från
-årskurs 9 i grundskolan eller anpassade grundskolan eller från specialskolans årskurs 9–10
-gymnasieskolan, anpassade gymnasieskolan eller folkhögskolestudier på gymnasial nivå
-kommunal vuxenutbildning, Komvux.
+Du ska visa att du har kunskaper om det svenska samhället genom godkänt betyg i samhällskunskap eller grundläggande samhällsorienterande ämnen från något av följande:
+Årskurs 9 i grundskolan eller anpassade grundskolan eller från specialskolans årskurs 9–10.
+Gymnasieskolan, anpassade gymnasieskolan eller folkhögskolestudier på gymnasial nivå.
+Kommunal vuxenutbildning, Komvux.
 Om du läser en kurs i samhällskunskap eller samhällsorienterade ämnen på Komvux som lägst motsvarar grundskolenivå för årskurs nio så är det tillräckligt för att nå upp till kunskapskravet. Om du har studerat på folkhögskola krävs en kurs på gymnasial nivå.
 Detta innebär att godkända betyg på någon av nedanstående, nuvarande kurser på Komvux uppfyller kraven på kunskaper om det svenska samhället:
 Grundläggande kurs i samhällsorienterande ämnen – inledande kurs
@@ -138,6 +141,7 @@ Medborgarskapsprov om det svenska samhället
 Om du inte kan visa att du har tillräckliga kunskaper om det svenska samhället genom godkända meriter kan du behöva göra ett medborgarskapsprov om det svenska samhället.
 Det första provet om det svenska samhället genomfördes i augusti 2026. Nya provtillfällen planeras.
 Du ska kunna försörja dig
+Läs om försörjningskravet
 För att få svenskt medborgarskap måste du uppfylla ett försörjningskrav.
 Vem omfattas av försörjningskravet?
 Försörjningskravet gäller dig som är mellan 18 och 67 år som ansöker om svenskt medborgarskap.
@@ -154,7 +158,8 @@ Du studerar heltid med godkända studieresultat vid ett svenskt universitet elle
 Du studerar heltid inom en utbildning som leder till en yrkeshögskoleexamen eller en kvalificerad yrkeshögskoleexamen. Under de tre senaste åren innan du ansökte får du inte ha fått försörjningsstöd under en period som är längre än sex månader.
 Du studerar på gymnasiet.
 Det kan inte rimligen begäras att du uppfyller kravet, till exempel på grund av att du har en funktionsnedsättning.
-Du ska ha haft ett skötsamt och hederligt levnadssätt
+Du ska ha levt ett skötsamt och hederligt liv
+Läs om vad ett skötsamt och hederligt levnadssätt betyder
 För att kunna bli svensk medborgare måste du ha haft och förväntas komma att ha ett skötsamt och hederligt levnadssätt. Det innebär att du kan få nej på din ansökan om du till exempel
 har begått brott i Sverige eller i ett annat land
 utgör ett hot mot Sveriges säkerhet eller allmän säkerhet
@@ -213,9 +218,14 @@ Du ska ha levt skötsamt och hederligt även utanför Sverige
 Även brott som du har dömts för i ett annat land kan betyda att du inte kan bli svensk medborgare eller att du måste vänta en viss tid. Om du har varit verksam i eller har anknytning till vissa grupper eller organisationer som har begått omfattande övergrepp mot människor, kan det också innebära att du inte kan bli svensk medborgare.
 Det brott som du har begått utomlands måste betraktas som ett brott enligt svensk lagstiftning för att det ska kunna påverka prövningen av om du har levt skötsamt och hederligt.
 Även obetalda skulder utomlands som du inte sköter, kan påverka om du får bli svensk medborgare.
-Om du är nordisk medborgare
-Du som är nordisk medborgare kan i vissa fall välja att göra en anmälan om att bli svensk medborgare. Du måste då ha bott i Sverige i minst fem år.
-Medborgarskap för nordiska medborgare
+Det här ska du förbereda inför din ansökan
+Förbered din identitetshandling
+Du behöver inte lämna in din identitetshandling när du ansöker om svenskt medborgarskap. Migrationsverket kontaktar dig om vi behöver den.
+Om du tidigare har lämnat in ditt pass till Migrationsverket kan du hänvisa till det i din ansökan. Det gör du under rubriken "Övrig information" i e-tjänsten eller på blanketten.
+Du ska bifoga kopior av de här dokumenten till din ansökan
+Kontrollera att informationen på dokumenten som du skickar med syns tydligt.
+Dokument som visar att du uppfyller kravet på kunskaper i svenska
+Dokument som visar att du uppfyller kravet på kunskaper om det svenska samhället
 Du som är EU/EES-medborgare eller familjemedlem till en sådan
 Om du är EU/EES-medborgare behöver du, utöver att uppfylla övriga krav för medborgarskap, kunna visa att du har och har haft uppehållsrätt under din hemvisttid. Du ska därför skicka in dokument som visar att du har arbetat, haft eget företag, egna medel eller studerat i Sverige.
 Läs om kravet på hemvisttid
@@ -239,6 +249,9 @@ studieutdrag för de perioder som du har studerat
 intyg om att du har kunnat försörja sig under studietiden.
 Familjemedlem till EU/EES-medborgare
 Om du är familjemedlem till en EU/EES-medborgare behöver du kunna visa att du har och har haft uppehållsrätt genom att din anhörige har det. Du ska därför skicka in dokument enligt ovan som visar att din anhörige har arbetat, studerat, haft eget företag eller egna medel i Sverige under din hemvisttid.
+Om du är nordisk medborgare
+Du som är nordisk medborgare kan i vissa fall välja att göra en anmälan om att bli svensk medborgare. Du måste då ha bott i Sverige i minst fem år.
+Medborgarskap för nordiska medborgare
 Hur länge måste jag vänta på beslut?
 Vi kan inte säga exakt hur länge du måste vänta på beslut. Det är många saker som påverkar väntetiden, till exempel om din ansökan är komplett från början eller om vi behöver begära in mer information, eller om vi behöver göra kontroller med andra myndigheter när vi utreder ditt ärende.
 Här visar vi statistik över hur lång tid det har tagit för personer som har ansökt om samma tillstånd som du. Statistiken baseras på avgjorda ärenden de 12 senaste månaderna.
@@ -249,12 +262,14 @@ Du får inte tillbaka avgiften om du får avslag på din ansökan.
 Följande personer betalar ingen avgift för att ansöka:
 statslösa som har fått flyktingstatusförklaring
 statslösa flyktingar som har fått resedokument av Migrationsverket.
+Har du förberett alla dokument?
+Innan du påbörjar din ansökan behöver du ha förberett de dokument som du ska bifoga.
+Se vilka dokument du ska bifoga under fliken Viktigt att veta
 Krav för att ansöka i e-tjänsten
 För att kunna ansöka i e-tjänsten ska du
 ha en e-legitimation
 ha en giltig mejladress
 kunna betala ansökningsavgiften med Visa- eller Mastercard-kort.
-Tänk på att du som är EU/EES-medborgare eller familjemedlem till en sådan ska bifoga de dokument som krävs för dig. Se vilka dokument du ska bifoga under fliken Viktigt att veta .
 E-tjänst för medborgarskap
 Till e-tjänsten Genom att logga in accepterar du användarvillkoren
 Om du inte kan ansöka i e-tjänsten
