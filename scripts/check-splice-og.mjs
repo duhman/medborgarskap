@@ -154,12 +154,15 @@ async function checkOutput(root, routes, hash, staticDir) {
     ["dist"], ["out"], ["build"],
     [".next/server/app", null, "public"], [".next/server/pages", null, "public"],
   ];
-  const candidates = layouts.flatMap(([folder, handler, media = folder]) => {
+  const candidates = staticDir ? [{ dir: staticDir, media: staticDir }] : layouts.flatMap(([folder, handler, media = folder]) => {
     const dir = join(root, folder);
     const entry = handler ? join(root, handler) : join(dir, "index.html");
-    return existsSync(entry) ? [{ dir, media: join(root, media), handler: handler && entry, time: statSync(entry).mtimeMs }] : [];
+    return existsSync(entry) ? [{ dir, media: join(root, media), handler: handler && entry }] : [];
   });
-  const output = staticDir ? { dir: staticDir, media: staticDir } : candidates.sort((a, b) => b.time - a.time)[0];
+  if (candidates.length > 1) {
+    throw new Error("multiple build outputs. Remove obsolete artifacts and rebuild: " + candidates.map((item) => item.dir).join(", "));
+  }
+  const [output] = candidates;
   if (!output) throw new Error("cannot find the built home page or Nitro SSR handler");
   let render;
   if (output.handler) {
