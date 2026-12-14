@@ -6,13 +6,38 @@ const byId = new Map(allChapters.flatMap((chapter) => chapter.questions).map((qu
 
 describe('supplementary official sources', () => {
   it('keeps current-rule qualifications separate from the Sverige i fokus evidence', () => {
-    for (const id of ['k4-q9', 'k5-q5', 'k8-q21']) {
+    for (const id of ['k4-q9', 'k4-q10', 'k4-q11', 'k5-q5', 'k8-q21', 'k8-q22', 'k9-q4']) {
       const question = byId.get(id)
       expect(question, id).toBeDefined()
       expect(question!.source.quote, id).toBeTruthy()
       expect(question!.source.supplementarySources, id).toHaveLength(1)
       expect(validateQuestion(question!), id).toEqual([])
     }
+  })
+
+  it('states the municipality, age and citizenship rules for municipal voting', () => {
+    const otherForeignCitizen = byId.get('k4-q9')!
+    expect(otherForeignCitizen.explanationSv).toContain('folkbokförd i kommunen')
+    expect(otherForeignCitizen.explanationSv).toContain('fyllt 18 år')
+    expect(otherForeignCitizen.source.supplementarySources?.[0].quote).toContain('tre år i följd före valdagen')
+
+    const FinnishCitizen = byId.get('k4-q10')!
+    expect(FinnishCitizen.explanationSv).toContain('fyllt 18 år')
+    expect(FinnishCitizen.explanationSv).toContain('Treårsregeln gäller inte Mikko')
+    expect(FinnishCitizen.source.supplementarySources?.[0].quote).toContain('annan unionsmedborgare')
+  })
+
+  it('keeps the constitutional-referendum and climate-law qualifications explicit', () => {
+    const referendum = byId.get('k4-q11')!
+    expect(referendum.explanationSv).toContain('vilande grundlagsförslag')
+    expect(referendum.source.supplementarySources?.[0].quote).toContain('Förslaget är förkastat')
+
+    const climate = byId.get('k1-q35')!
+    expect(climate.prompt).toContain('långsiktiga klimatmål')
+    expect(climate.explanationSv).toContain('Klimatlagen styr regeringens klimatpolitiska arbete')
+    expect(climate.source.supplementarySources).toHaveLength(2)
+    expect(climate.source.supplementarySources?.[0].quote).toContain('klimatpolitiska arbete ska utgå')
+    expect(climate.source.supplementarySources?.[1].quote).toContain('inte ha några nettoutsläpp')
   })
 
   it('does not turn the historical PDF wording into a guarantee of asylum', () => {

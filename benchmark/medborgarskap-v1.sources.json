@@ -1039,7 +1039,7 @@
     "id": "k1-q35",
     "chapterSlug": "landet-sverige",
     "chapterNumber": 1,
-    "prompt": "Vad är ett av målen i Sveriges klimatlag?",
+    "prompt": "Vad är Sveriges långsiktiga klimatmål?",
     "options": [
       {
         "id": "A",
@@ -1059,8 +1059,8 @@
       }
     ],
     "correctOptionId": "B",
-    "explanationSv": "Ett mål i klimatlagen är att Sveriges utsläpp av växthusgaser ska vara så nära noll som möjligt år 2045. Sverige ska inte släppa ut mer än naturen kan ta upp.",
-    "explanationEn": "One goal of the climate act is that Sweden's greenhouse gas emissions should be as close to zero as possible by 2045, no more than nature can absorb.",
+    "explanationSv": "Sveriges långsiktiga klimatmål är att det senast 2045 inte ska finnas några nettoutsläpp av växthusgaser till atmosfären. Efter det är målet negativa utsläpp. Klimatlagen styr regeringens klimatpolitiska arbete och säger att det ska utgå från det långsiktiga, tidssatta utsläppsmål som riksdagen har fastställt.",
+    "explanationEn": "Sweden's long-term climate target is no net greenhouse gas emissions to the atmosphere by 2045, followed by negative emissions. The Climate Act governs the government's climate-policy work and requires it to be based on the long-term, time-bound emissions target set by parliament.",
     "source": {
       "chapter": 1,
       "page": 9,
@@ -1068,9 +1068,26 @@
       "normalizedQuoteSha256": "f1f03d010ccd09be763cddc378bed0c82bfb34b29a19c8f948d885cbf4b8b144",
       "pdfVersion": "2026-08-10",
       "reviewedAt": "2026-10-24",
-      "supplementarySources": []
+      "supplementarySources": [
+        {
+          "publisher": "Sveriges riksdag",
+          "label": "Klimatlag (2017:720), 3 §",
+          "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/klimatlag-2017720_sfs-2017-720/",
+          "checkedAt": "2026-12-14",
+          "quote": "Regeringens klimatpolitiska arbete ska utgå från det långsiktiga, tidssatta utsläppsmål som riksdagen har fastställt.",
+          "normalizedRecordSha256": "5b8b01b763ebbca3757199e7306eecf60366240636e51b64beb33ec35f09f6ab"
+        },
+        {
+          "publisher": "Sveriges riksdag",
+          "label": "Riksrevisionen 2025:28, Sveriges nationella klimatmål",
+          "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/riksrevisionens-granskningsrapport/internationella-klimatinsatser-otydliga-mal-och_hdb528/html/",
+          "checkedAt": "2026-12-14",
+          "quote": "senast år 2045 inte ha några nettoutsläpp av växthusgaser till atmosfären, för att därefter uppnå negativa utsläpp.",
+          "normalizedRecordSha256": "020c1681dbd5611d581c26dbad07e8c9f61f38356f155f210bde7361c150d84c"
+        }
+      ]
     },
-    "canonicalQuestionSha256": "bd949e9cdef6a4b0af3a487cd5bd0f9d44f9e11aa49ee29b8f4a36dfb1b9ca04"
+    "canonicalQuestionSha256": "6251efc4daa6d92361c3255d2968439eeb9c8358c8432ab04fec208e259280d9"
   },
   {
     "id": "k1-q36",
@@ -3222,7 +3239,7 @@
     "id": "k4-q10",
     "chapterSlug": "politiska-val-och-partier",
     "chapterNumber": 4,
-    "prompt": "Mikko är 30 år, finsk medborgare och folkbokförd i Sverige. Vad krävs för att han ska få rösta i kommunvalet?",
+    "prompt": "Mikko är 30 år, finsk medborgare och folkbokförd i kommunen där han ska rösta. Vad krävs mer för att han ska få rösta i kommunvalet?",
     "options": [
       {
         "id": "A",
@@ -3242,8 +3259,8 @@
       }
     ],
     "correctOptionId": "B",
-    "explanationSv": "EU-medborgare och medborgare i Norden behöver bara vara folkbokförda i Sverige för att få rösta i kommun- och regionvalen. Finland är både ett EU-land och ett nordiskt land.",
-    "explanationEn": "EU citizens and Nordic citizens only need to be registered as residents in Sweden to vote in municipal and regional elections. Finland is both an EU and a Nordic country.",
+    "explanationSv": "EU-medborgare och medborgare i Norden som har fyllt 18 år behöver bara vara folkbokförda i kommunen för att få rösta i kommun- och regionvalen. Finland är både ett EU-land och ett nordiskt land. Treårsregeln gäller inte Mikko.",
+    "explanationEn": "EU citizens and Nordic citizens who have turned 18 only need to be registered in the municipality to vote in municipal and regional elections. Finland is both an EU and a Nordic country. The three-year rule does not apply to Mikko.",
     "source": {
       "chapter": 4,
       "page": 14,
@@ -3251,15 +3268,24 @@
       "normalizedQuoteSha256": "2d2787eb7c94a63e68f1fc636788366c365c9a579f71c7fa8f80183041650d7a",
       "pdfVersion": "2026-08-10",
       "reviewedAt": "2026-10-24",
-      "supplementarySources": []
+      "supplementarySources": [
+        {
+          "publisher": "Sveriges riksdag",
+          "label": "Kommunallag (2017:725), 1 kap. 7 §",
+          "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/kommunallag-2017725_sfs-2017-725/",
+          "checkedAt": "2026-12-14",
+          "quote": "folkbokförd i kommunen, senast på valdagen fyller 18 år och är svensk medborgare eller annan unionsmedborgare.",
+          "normalizedRecordSha256": "21e141b4b35cfdf502c125b91208a3a366573e0d74dd6fe7272900f5288b329b"
+        }
+      ]
     },
-    "canonicalQuestionSha256": "e119f1b30fe6e05b04fb4509d487bbe8f8b35d5900c942286542ffbf73707c34"
+    "canonicalQuestionSha256": "9108952a6aae75a02f7cea7928981552895577f5305b09cc7ca7ab6c6bdf6944"
   },
   {
     "id": "k4-q11",
     "chapterSlug": "politiska-val-och-partier",
     "chapterNumber": 4,
-    "prompt": "Vilket alternativ beskriver bäst att folkomröstningar i Sverige är rådgivande?",
+    "prompt": "Vilket alternativ beskriver bäst vanliga nationella folkomröstningar om sakfrågor?",
     "options": [
       {
         "id": "A",
@@ -3279,8 +3305,8 @@
       }
     ],
     "correctOptionId": "C",
-    "explanationSv": "Folkomröstningarna är rådgivande. Det betyder att politikerna inte måste följa resultatet.",
-    "explanationEn": "Referendums are advisory, which means politicians do not have to follow the result.",
+    "explanationSv": "Nationella folkomröstningar om sakfrågor är rådgivande. Det betyder att politikerna inte måste följa resultatet. En omröstning om ett vilande grundlagsförslag är ett särskilt fall: förslaget förkastas om villkoren i regeringsformen är uppfyllda.",
+    "explanationEn": "National referendums on policy issues are advisory, which means politicians do not have to follow the result. A referendum on a pending constitutional proposal is a special case: the proposal is rejected if the conditions in the Instrument of Government are met.",
     "source": {
       "chapter": 4,
       "page": 14,
@@ -3288,9 +3314,18 @@
       "normalizedQuoteSha256": "0a6e349f5da3c65ebab0a4cfbb09b598ebfcb7143fe1cb315d4a260e929c0353",
       "pdfVersion": "2026-08-10",
       "reviewedAt": "2026-10-24",
-      "supplementarySources": []
+      "supplementarySources": [
+        {
+          "publisher": "Sveriges riksdag",
+          "label": "Regeringsformen, 8 kap. 16 §",
+          "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/kungorelse-1974152-om-beslutad-ny-regeringsform_sfs-1974-152/",
+          "checkedAt": "2026-12-14",
+          "quote": "Folkomröstning om ett vilande grundlagsförslag ska hållas ... Förslaget är förkastat, om de som röstat mot förslaget är fler än de som röstat för förslaget.",
+          "normalizedRecordSha256": "38a4a43793fa91e2fc21d24c91d49c6db0b3bf2f680410148c3a6d1e8d139737"
+        }
+      ]
     },
-    "canonicalQuestionSha256": "ebcaacd350f182e28e5a5ca8140e574603af77f0b5d4f0949de0aec56ba6af66"
+    "canonicalQuestionSha256": "29e1e0447ab034d2c112c259c82e0912c4de3470dab84993b4465bc674c80b6e"
   },
   {
     "id": "k4-q12",
@@ -4073,11 +4108,11 @@
     "id": "k4-q9",
     "chapterSlug": "politiska-val-och-partier",
     "chapterNumber": 4,
-    "prompt": "Omar är medborgare i ett land utanför EU och Norden och bor i Sverige. Vad gäller för honom i kommunvalet?",
+    "prompt": "Omar har fyllt 18 år, är folkbokförd i kommunen och är medborgare i ett land utanför EU och Norden. När har han rösträtt i kommunvalet?",
     "options": [
       {
         "id": "A",
-        "text": "Han kan få rösta om han har varit folkbokförd i Sverige en viss tid"
+        "text": "Efter tre år i följd som folkbokförd i Sverige före valdagen"
       },
       {
         "id": "B",
@@ -4093,8 +4128,8 @@
       }
     ],
     "correctOptionId": "A",
-    "explanationSv": "För att rösta i kommun- och regionvalen behöver man inte vara svensk medborgare. Den som inte är medborgare i ett EU-land eller i Norden måste ha varit folkbokförd i Sverige i tre år. Enligt reglerna som gäller i dag ska det vara tre år i följd närmast före valdagen.",
-    "explanationEn": "You do not need to be a Swedish citizen to vote in municipal and regional elections. Citizens of countries outside the EU and the Nordic region must have been registered as residents in Sweden for three years. Under the current rules, these must be three years in a row immediately before election day.",
+    "explanationSv": "För att rösta i kommun- och regionvalen behöver man inte vara svensk medborgare. Den som inte är medborgare i ett EU-land eller i Norden måste senast på valdagen ha fyllt 18 år, vara folkbokförd i kommunen och ha varit folkbokförd i Sverige i tre år i följd före valdagen.",
+    "explanationEn": "You do not need to be a Swedish citizen to vote in municipal and regional elections. Citizens of countries outside the EU and the Nordic region must have turned 18 by election day, be registered in the municipality and have been registered as residents in Sweden for three consecutive years before election day.",
     "source": {
       "chapter": 4,
       "page": 14,
@@ -4107,13 +4142,13 @@
           "publisher": "Sveriges riksdag",
           "label": "Kommunallag (2017:725), 1 kap. 7 §",
           "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/kommunallag-2017725_sfs-2017-725/",
-          "checkedAt": "2026-11-01",
-          "quote": "varit folkbokförd i Sverige tre år i följd före valdagen.",
-          "normalizedRecordSha256": "802d562c9b9555abc8d3924f6a5ae2ebeefad52ad35bee0a0fd213c92d94d806"
+          "checkedAt": "2026-12-14",
+          "quote": "folkbokförd i kommunen, senast på valdagen fyller 18 år och varit folkbokförd i Sverige tre år i följd före valdagen.",
+          "normalizedRecordSha256": "8bb7d04d503aa60ffe6778778e12696e8606798a93390a7932d51dd4151ed770"
         }
       ]
     },
-    "canonicalQuestionSha256": "5008b191b7e7ac53393b566689aeb70c40bbf726cafa1056679f641d5ada032e"
+    "canonicalQuestionSha256": "0ad77e8af4438e3142f40f4d215a95b5f3b3ad33673e1b3701b6f42c1336a502"
   },
   {
     "id": "k5-q1",
@@ -8207,7 +8242,7 @@
     "id": "k8-q22",
     "chapterSlug": "arbetsmarknad-och-privatekonomi",
     "chapterNumber": 8,
-    "prompt": "Hur finansieras ersättningen från A-kassan?",
+    "prompt": "Hur beskriver Sverige i fokus finansieringen av ersättningen från a-kassan?",
     "options": [
       {
         "id": "A",
@@ -8227,8 +8262,8 @@
       }
     ],
     "correctOptionId": "C",
-    "explanationSv": "Pengarna som A-kassan betalar ut kommer från två håll: från staten och från medlemmarnas avgifter.",
-    "explanationEn": "The money the A-kassa pays out comes from two sources: the state and the members' fees.",
+    "explanationSv": "Boken nämner staten och medlemmarnas avgifter. Staten ger bidrag till a-kassorna. Det mesta kommer från arbetsmarknadsavgiften som ingår i arbetsgivaravgifter och egenavgifter. Medlemsavgifterna täcker bland annat a-kassornas avgift till staten.",
+    "explanationEn": "The book names the state and membership fees. State grants to unemployment funds come mainly from a levy on employers and the self-employed. Part of the membership fees goes towards a fee the funds pay to the state.",
     "source": {
       "chapter": 8,
       "page": 29,
@@ -8236,9 +8271,18 @@
       "normalizedQuoteSha256": "cce46f404395befa4ec609f3fe42096c26e76da05605efb74fe477552c7bfc47",
       "pdfVersion": "2026-08-10",
       "reviewedAt": "2026-10-24",
-      "supplementarySources": []
+      "supplementarySources": [
+        {
+          "publisher": "Inspektionen för arbetslöshetsförsäkringen",
+          "label": "Finansiering av arbetslöshetsförsäkringen",
+          "url": "https://www.iaf.se/individersattningar/finansiering-av-arbetsloshetsforsakringen/",
+          "checkedAt": "2026-12-14",
+          "quote": "Den största delen av statens kostnader för utbetald arbetslöshetsersättning finansieras av arbetsmarknadsavgiften.",
+          "normalizedRecordSha256": "bfa1b2b48643c96763c5bf7c428fb34e263b8598c49ca4127d2e2d6bf351573f"
+        }
+      ]
     },
-    "canonicalQuestionSha256": "05f82f42edf1ee2ada08f4783546ece2e7bd58aee359aa14a312d933973b2618"
+    "canonicalQuestionSha256": "1a54284c11e3fc9e1f06eebaec46272430da8ab004781da0c0f6f444888ea434"
   },
   {
     "id": "k8-q23",
@@ -9337,8 +9381,8 @@
       }
     ],
     "correctOptionId": "D",
-    "explanationSv": "Staten finansierar bland annat pensioner, sjukförsäkring, föräldraförsäkring, arbetslöshetsförsäkring, studiestöd och barnbidrag. Skolor och äldreomsorg sköts av kommunerna, och sjukvård av regionerna.",
-    "explanationEn": "The state funds pensions, sickness insurance, parental insurance, unemployment insurance, student aid and child benefit. Schools and elderly care are run by municipalities, and health care by regions.",
+    "explanationSv": "Boken nämner pensioner, studiestöd och föräldraförsäkring. Garantipensionen betalas genom statens budget. Inkomstpensionen och premiepensionen har egen finansiering utanför den budgeten.",
+    "explanationEn": "The book lists pensions, student aid and parental insurance. The state budget covers the guarantee pension. Income and premium pensions are funded separately from that budget.",
     "source": {
       "chapter": 9,
       "page": 30,
@@ -9346,9 +9390,18 @@
       "normalizedQuoteSha256": "fa06c381d4405ca1d54f9e29226159565101d85ca295e62a14c1c6dfe2b38e06",
       "pdfVersion": "2026-08-10",
       "reviewedAt": "2026-10-24",
-      "supplementarySources": []
+      "supplementarySources": [
+        {
+          "publisher": "Regeringskansliet",
+          "label": "Socialförsäkringar i statens budget",
+          "url": "https://www.regeringen.se/regeringens-politik/socialforsakringar/socialforsakringar-i-statens-budget/",
+          "checkedAt": "2026-12-14",
+          "quote": "Ålderspensionssystemet vid sidan av statens budget omfattar inkomstpensionssystemet och premiepensionssystemet.",
+          "normalizedRecordSha256": "a7e1151be831c09a149221fd2790dcfccf2dc256668137cc32b442b34f80d883"
+        }
+      ]
     },
-    "canonicalQuestionSha256": "1d3b370d8e70117edc97e14db1b78c74689be1ea33650d0c59141fb3178045c7"
+    "canonicalQuestionSha256": "7458c3c79b8580122ee842eb81971f0afe4f1fd034b90cd4b461815edb5bc62f"
   },
   {
     "id": "k9-q5",

@@ -13,12 +13,12 @@ export const politiskaValOchPartier: ChapterContent = {
     'Man måste ha fyllt 18 år för att rösta, och i riksdagsvalet måste man vara svensk medborgare.',
     'Valen är hemliga: alla röstar bakom en skärm.',
     'Valen är proportionella, och ett parti behöver minst fyra procent av rösterna för att komma in i riksdagen.',
-    'Folkomröstningar är rådgivande, och år 2003 röstade folket nej till euron.',
+    'Nationella folkomröstningar om sakfrågor är rådgivande, och år 2003 röstade folket nej till euron.',
   ],
   summaryEasy: [
     'I Sverige är det val vart fjärde år. Då väljer man politiker till riksdagen, regionen och kommunen. Val till EU-parlamentet är vart femte år. Man röstar på det parti som man tycker har bäst politik.',
     'Man måste vara 18 år för att få rösta. I riksdagsvalet måste man också vara svensk medborgare. I kommunvalet och regionvalet behöver man inte vara svensk medborgare. Då finns andra regler, till exempel om hur länge man har varit folkbokförd i Sverige. Folkbokförd betyder att man är registrerad som boende i Sverige.',
-    'Ibland är det folkomröstning om en viss fråga. En folkomröstning är rådgivande. Det betyder att politikerna inte måste följa resultatet. År 2003 röstade folket nej till euron. Sverige har kvar kronan.',
+    'Ibland är det folkomröstning om en viss fråga. De vanliga nationella folkomröstningarna om sakfrågor är rådgivande. Det betyder att politikerna inte måste följa resultatet. År 2003 röstade folket nej till euron. Sverige har kvar kronan. En omröstning om ett vilande grundlagsförslag följer särskilda regler.',
     'Före valet får man ett röstkort hem. Där står vilken vallokal man ska gå till. Man kan också rösta i förväg. Valet är hemligt. Alla röstar bakom en skärm, så ingen ser vad man väljer.',
     'Ett politiskt parti är en grupp med gemensamma idéer om samhället. Alla kan bli medlemmar i ett parti. Man kan också starta ett nytt parti. Före valet försöker partierna vinna väljarnas röster med debatter, möten och reklam.',
     'Valen är proportionella. Det betyder att ett parti får lika stor del av platserna som av rösterna. Ett parti måste få minst fyra procent av rösterna för att komma in i riksdagen. Partierna behöver ofta samarbeta för att få majoritet.',
@@ -51,7 +51,7 @@ export const politiskaValOchPartier: ChapterContent = {
     },
     {
       term: 'rådgivande',
-      sv: 'Resultatet är ett råd, och politikerna måste inte följa det.',
+      sv: 'Resultatet av en rådgivande omröstning är ett råd, och politikerna måste inte följa det.',
       en: 'Advisory: the result is advice and politicians do not have to follow it.',
     },
     {
@@ -260,18 +260,18 @@ export const politiskaValOchPartier: ChapterContent = {
     {
       id: 'k4-q9',
       prompt:
-        'Omar är medborgare i ett land utanför EU och Norden och bor i Sverige. Vad gäller för honom i kommunvalet?',
+        'Omar har fyllt 18 år, är folkbokförd i kommunen och är medborgare i ett land utanför EU och Norden. När har han rösträtt i kommunvalet?',
       options: [
-        { id: 'A', text: 'Han kan få rösta om han har varit folkbokförd i Sverige en viss tid' },
+        { id: 'A', text: 'Efter tre år i följd som folkbokförd i Sverige före valdagen' },
         { id: 'B', text: 'Han kan inte rösta i kommunvalet förrän han har blivit svensk medborgare' },
         { id: 'C', text: 'Han får rösta i kommunvalet om han blir medlem i ett politiskt parti' },
         { id: 'D', text: 'Han får bara rösta i kommunvalet i det land där han är medborgare' },
       ],
       correctOptionId: 'A',
       explanationSv:
-        'För att rösta i kommun- och regionvalen behöver man inte vara svensk medborgare. Den som inte är medborgare i ett EU-land eller i Norden måste ha varit folkbokförd i Sverige i tre år. Enligt reglerna som gäller i dag ska det vara tre år i följd närmast före valdagen.',
+        'För att rösta i kommun- och regionvalen behöver man inte vara svensk medborgare. Den som inte är medborgare i ett EU-land eller i Norden måste senast på valdagen ha fyllt 18 år, vara folkbokförd i kommunen och ha varit folkbokförd i Sverige i tre år i följd före valdagen.',
       explanationEn:
-        'You do not need to be a Swedish citizen to vote in municipal and regional elections. Citizens of countries outside the EU and the Nordic region must have been registered as residents in Sweden for three years. Under the current rules, these must be three years in a row immediately before election day.',
+        'You do not need to be a Swedish citizen to vote in municipal and regional elections. Citizens of countries outside the EU and the Nordic region must have turned 18 by election day, be registered in the municipality and have been registered as residents in Sweden for three consecutive years before election day.',
       source: {
         chapter: 4,
         page: 14,
@@ -282,8 +282,8 @@ export const politiskaValOchPartier: ChapterContent = {
             publisher: 'Sveriges riksdag',
             label: 'Kommunallag (2017:725), 1 kap. 7 §',
             url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/kommunallag-2017725_sfs-2017-725/',
-            checkedAt: '2026-11-01',
-            quote: 'varit folkbokförd i Sverige tre år i följd före valdagen.',
+            checkedAt: '2026-12-14',
+            quote: 'folkbokförd i kommunen, senast på valdagen fyller 18 år och varit folkbokförd i Sverige tre år i följd före valdagen.',
           },
         ],
       },
@@ -291,7 +291,7 @@ export const politiskaValOchPartier: ChapterContent = {
     {
       id: 'k4-q10',
       prompt:
-        'Mikko är 30 år, finsk medborgare och folkbokförd i Sverige. Vad krävs för att han ska få rösta i kommunvalet?',
+        'Mikko är 30 år, finsk medborgare och folkbokförd i kommunen där han ska rösta. Vad krävs mer för att han ska få rösta i kommunvalet?',
       options: [
         { id: 'A', text: 'Att han först blir svensk medborgare genom en ansökan' },
         { id: 'B', text: 'Inget mer, det räcker att han är folkbokförd här' },
@@ -300,19 +300,28 @@ export const politiskaValOchPartier: ChapterContent = {
       ],
       correctOptionId: 'B',
       explanationSv:
-        'EU-medborgare och medborgare i Norden behöver bara vara folkbokförda i Sverige för att få rösta i kommun- och regionvalen. Finland är både ett EU-land och ett nordiskt land.',
+        'EU-medborgare och medborgare i Norden som har fyllt 18 år behöver bara vara folkbokförda i kommunen för att få rösta i kommun- och regionvalen. Finland är både ett EU-land och ett nordiskt land. Treårsregeln gäller inte Mikko.',
       explanationEn:
-        'EU citizens and Nordic citizens only need to be registered as residents in Sweden to vote in municipal and regional elections. Finland is both an EU and a Nordic country.',
+        'EU citizens and Nordic citizens who have turned 18 only need to be registered in the municipality to vote in municipal and regional elections. Finland is both an EU and a Nordic country. The three-year rule does not apply to Mikko.',
       source: {
         chapter: 4,
         page: 14,
         quote:
           'EU-medborgare eller medborgare i Norden behöver endast vara folkbokförda i landet.',
+        supplementarySources: [
+          {
+            publisher: 'Sveriges riksdag',
+            label: 'Kommunallag (2017:725), 1 kap. 7 §',
+            url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/kommunallag-2017725_sfs-2017-725/',
+            checkedAt: '2026-12-14',
+            quote: 'folkbokförd i kommunen, senast på valdagen fyller 18 år och är svensk medborgare eller annan unionsmedborgare.',
+          },
+        ],
       },
     },
     {
       id: 'k4-q11',
-      prompt: 'Vilket alternativ beskriver bäst att folkomröstningar i Sverige är rådgivande?',
+      prompt: 'Vilket alternativ beskriver bäst vanliga nationella folkomröstningar om sakfrågor?',
       options: [
         { id: 'A', text: 'Resultatet blir automatiskt en ny lag' },
         { id: 'B', text: 'Politikerna röstar i stället för folket' },
@@ -321,12 +330,22 @@ export const politiskaValOchPartier: ChapterContent = {
       ],
       correctOptionId: 'C',
       explanationSv:
-        'Folkomröstningarna är rådgivande. Det betyder att politikerna inte måste följa resultatet.',
-      explanationEn: 'Referendums are advisory, which means politicians do not have to follow the result.',
+        'Nationella folkomröstningar om sakfrågor är rådgivande. Det betyder att politikerna inte måste följa resultatet. En omröstning om ett vilande grundlagsförslag är ett särskilt fall: förslaget förkastas om villkoren i regeringsformen är uppfyllda.',
+      explanationEn:
+        'National referendums on policy issues are advisory, which means politicians do not have to follow the result. A referendum on a pending constitutional proposal is a special case: the proposal is rejected if the conditions in the Instrument of Government are met.',
       source: {
         chapter: 4,
         page: 14,
         quote: 'Folkomröstningarna är rådgivande',
+        supplementarySources: [
+          {
+            publisher: 'Sveriges riksdag',
+            label: 'Regeringsformen, 8 kap. 16 §',
+            url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/kungorelse-1974152-om-beslutad-ny-regeringsform_sfs-1974-152/',
+            checkedAt: '2026-12-14',
+            quote: 'Folkomröstning om ett vilande grundlagsförslag ska hållas ... Förslaget är förkastat, om de som röstat mot förslaget är fler än de som röstat för förslaget.',
+          },
+        ],
       },
     },
     {

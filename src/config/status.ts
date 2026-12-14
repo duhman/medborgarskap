@@ -8,11 +8,11 @@ export type UhrStatusConfig = {
 
 /**
  * Uppdatera här när UHR publicerar ny information. Hitta aldrig på provdatum.
- * Källor: UHR:s översikt (uppdaterad 2026-10-22) och resultatnyhet (2026-10-22), kontrollerade 2026-11-17.
+ * Källor: UHR:s översikt och resultatnyhet, kontrollerade 2026-12-14.
  */
 export const uhrStatus: UhrStatusConfig = {
-  checkedAt: '2026-11-17',
-  nextSitting: 'planeras april-maj 2027 enligt UHR, datum och plats kommer',
+  checkedAt: '2026-12-14',
+  nextSitting: 'planeras till april-maj 2027',
   registrationOpen: false,
   notes:
     'Provet den 15 augusti 2026 var ett utprövningsprov. UHR fastställde då godkäntgränsen till 28 av 40 poäng. UHR har inte publicerat provtid, antal frågor, avgift eller godkäntgräns för nästa tillfälle.',
