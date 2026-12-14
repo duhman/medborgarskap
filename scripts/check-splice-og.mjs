@@ -152,12 +152,15 @@ async function checkOutput(root, routes, hash, staticDir) {
     [".output/public", ".output/server/_ssr"],
     [".vercel/output/static", ".vercel/output/functions/__server.func/_ssr"],
     ["dist"], ["out"], ["build"],
-    [".next/server/app", null, "public"], [".next/server/pages", null, "public"],
+    [".next/server", null, "public", ["app", "pages"]],
   ];
-  const candidates = staticDir ? [{ dir: staticDir, media: staticDir }] : layouts.flatMap(([folder, handler, media = folder]) => {
+  const candidates = staticDir ? [{ dir: staticDir, media: staticDir }] : layouts.flatMap(([folder, handler, media = folder, routers]) => {
     const dir = join(root, folder);
-    const entry = handler ? join(root, handler) : join(dir, "index.html");
-    return existsSync(entry) ? [{ dir, media: join(root, media), handler: handler && entry }] : [];
+    // A Next build can emit the home page and another locale in different routers.
+    const roots = routers ? routers.map((name) => join(dir, name)) : [dir];
+    const entry = handler && join(root, handler);
+    const built = entry ? existsSync(entry) : roots.some((base) => existsSync(join(base, "index.html")));
+    return built ? [{ dir, roots, media: join(root, media), handler: entry }] : [];
   });
   if (candidates.length > 1) {
     throw new Error("multiple build outputs. Remove obsolete artifacts and rebuild: " + candidates.map((item) => item.dir).join(", "));
@@ -177,8 +180,12 @@ async function checkOutput(root, routes, hash, staticDir) {
   } else {
     render = (url) => {
       const path = new URL(url).pathname.replace(/\/$/, "");
-      const index = join(output.dir, path, "index.html");
-      return readFileSync(existsSync(index) ? index : join(output.dir, path + ".html"), "utf8");
+      const pages = (output.roots ?? [output.dir]).flatMap((base) => path
+        ? [join(base, path, "index.html"), join(base, path + ".html")]
+        : [join(base, "index.html")]).filter(existsSync);
+      if (!pages.length) throw new Error("no built page for " + url);
+      if (pages.length > 1) throw new Error("multiple built pages for " + url);
+      return readFileSync(pages[0], "utf8");
     };
   }
 
