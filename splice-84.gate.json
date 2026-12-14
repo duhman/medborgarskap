@@ -6,7 +6,7 @@
   "edition": "svenska-vardag",
   "surface_mode": "reading",
   "media_assets": [
-    { "id": "study", "kind": "interface-video", "path": "public/og/study-v2.mp4", "poster": "public/og/study-v2.png", "sourceRoot": "." }
+    { "id": "study", "kind": "og-video", "path": "public/og/study-v3.mp4", "poster": "public/og/study-v3.jpg", "rich": true }
   ],
   "link_previews": [
     { "url": "https://provamedborgarskap.se/", "target": "og-video", "asset": "study" },

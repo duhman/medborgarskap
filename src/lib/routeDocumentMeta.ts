@@ -3,9 +3,9 @@ import { getDocumentTitle } from './documentTitle'
 
 export const SITE_ORIGIN = 'https://provamedborgarskap.se'
 
-export const SITE_OG_IMAGE = `${SITE_ORIGIN}/og/study-v2.png`
+export const SITE_OG_IMAGE = `${SITE_ORIGIN}/og/study-v3.jpg`
 
-const SITE_OG_VIDEO = `${SITE_ORIGIN}/og/study-v2.mp4`
+const SITE_OG_VIDEO = `${SITE_ORIGIN}/og/study-v3.mp4`
 
 /** Canonical path for provamedborgarskap.se (no trailing slash except home). */
 export function canonicalPathname(pathname: string): string {
@@ -49,20 +49,25 @@ function upsertMetaByName(name: string, content: string): void {
   meta.content = content
 }
 
+export function shareTitle(pathname: string, title: string): string {
+  return canonicalPathname(pathname) === '/' ? 'Gratis övningsfrågor och studiehjälp' : title
+}
+
 /** Keep document title and share tags aligned on client-side route changes. */
 export function applyRouteDocumentMeta(pathname: string): void {
   const title = getDocumentTitle(pathname)
   const description = getDocumentDescription(pathname)
+  const socialTitle = shareTitle(pathname, title)
   const url = canonicalUrl(pathname)
 
   document.title = title
   upsertLinkRel('canonical', url)
   upsertMetaByName('description', description)
   upsertMetaByName('robots', title.includes('hittades inte') ? 'noindex, follow' : 'index, follow')
-  upsertMetaByProperty('og:title', title)
+  upsertMetaByProperty('og:title', socialTitle)
   upsertMetaByProperty('og:description', description)
   upsertMetaByProperty('og:url', url)
-  upsertMetaByName('twitter:title', title)
+  upsertMetaByName('twitter:title', socialTitle)
   upsertMetaByName('twitter:description', description)
   upsertMetaByName('twitter:url', url)
   upsertMetaByName('twitter:image', SITE_OG_IMAGE)

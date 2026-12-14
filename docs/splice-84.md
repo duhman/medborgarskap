@@ -38,10 +38,11 @@ Check the first viewport and full page on a phone and desktop, both colour schem
 
 ## Link previews
 
-The home page advertises a five-second silent H.264 recording of the interactive sample question. Other pages use the still. All X cards use the still. The recorder opens the production build in Chrome, frames the live component with [capture-only styles](../scripts/og-preview/capture.css), chooses an answer, and resets it. Only the recorder needs FFmpeg with the zscale filter. It checks the rendered cap heights and stores the source hashes beside the video.
+The five-second home video shows an answer written on a practice card and checked in red. Other routes and all X cards use the first frame as a still. The home link title highlights the free exercises while the search title stays unchanged.
+
+Install the project dependencies with `npm ci`. The renderer uses the photograph in `docs/media/og-edition/`, maintained Google Chrome, and FFmpeg with zscale and libx264. Keep ffprobe on the same path.
 
 ```sh
-npm run build
 npm run record:og-preview
 npm run check:og-preview
 npm run check:og-preview-gates

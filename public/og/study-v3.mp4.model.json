@@ -1,0 +1,66 @@
+{
+  "pattern": "B",
+  "verified": true,
+  "base_still": "../../docs/media/og-edition/base.jpg",
+  "omni": null,
+  "compositor": {
+    "width": 2400,
+    "height": 1260,
+    "device_scale_factor": 2,
+    "fps": 30,
+    "frames": 150
+  },
+  "action": "The answer is written in graphite and checked in red on a practice card.",
+  "og_title": "Gratis övningsfrågor och studiehjälp",
+  "text_items": [
+    {
+      "role": "wordmark",
+      "text": "Medborgarskap",
+      "px": 69
+    },
+    {
+      "role": "title",
+      "text": "Öva inför provet",
+      "px": 40
+    },
+    {
+      "role": "label",
+      "text": "RÄTT SVAR",
+      "px": 39
+    },
+    {
+      "role": "label",
+      "text": "DITT SVAR",
+      "px": 39
+    },
+    {
+      "role": "marking",
+      "text": "Hur många län har Sverige?",
+      "px": 46
+    },
+    {
+      "role": "marking",
+      "text": "21",
+      "px": 93
+    }
+  ],
+  "title_zone": {
+    "x": 60,
+    "y": 60,
+    "width": 536,
+    "height": 330
+  },
+  "sources": {
+    "docs/media/og-edition/base.jpg": "05e2cabd9600859823e8ca5aa217b97eec8e94d09080abff7e2d0b7c1a023a64",
+    "docs/media/og-edition/base.jpg.model.json": "2fa23e8bc2c31654ef17713f2235029f841957e9fd532b086e56eec07f3b67ec",
+    "public/favicon.svg": "cff5dbac8a0e2bafa306c76ab202dc1a32ad8e85a4bc8a0fb97e5f5f6cc11040",
+    "src/styles/splice-84/fonts/archivo.woff2": "9e2936481f055f6924414059e6e5cf06c04f7b9c9b9f019327df0202a01bbe97",
+    "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+    "scripts/og-edition/scene.mjs": "8089d3fa71887e4d753c76393dd3e76c5bdf462181909966209e0ef84fafb022",
+    "scripts/og-edition/render.mjs": "5f5cbbbfc72b65885c0501c50a01d08a4eb2124f349ecd86e89230cf9c2d78cf"
+  },
+  "first_frame_sha256": "d19f40e12fe945b0de976fd2cd96782cdc8d80cdf4af9e2ce1b4e6b668b026e2",
+  "last_frame_sha256": "d19f40e12fe945b0de976fd2cd96782cdc8d80cdf4af9e2ce1b4e6b668b026e2",
+  "sha256": "d3a0e5672a415baf527b3d8bf773d40ea25742a54f3214350ab761e14c36d5a7",
+  "poster_sha256": "d9bed099d85881903fab4bdb552b75bfc07930c11cc15f4322018a797c5c4ddf"
+}
