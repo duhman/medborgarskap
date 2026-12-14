@@ -149,7 +149,11 @@ describe('Prova medborgarskap public MCP', () => {
   })
 
   it('finds the dated status for registration and next-test searches', () => {
-    for (const query of ['UHR anmälan', 'nästa medborgarskapsprov']) {
+    for (const query of [
+      'UHR anmälan',
+      'nästa medborgarskapsprov',
+      'När är nästa medborgarskapsprov och är anmälan öppen? Visa UHR-källan och när uppgifterna kontrollerades.',
+    ]) {
       expect(searchPublicDocuments(query).results[0]?.id).toBe('status:uhr')
     }
   })

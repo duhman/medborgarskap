@@ -84,7 +84,7 @@ const publicDocuments: PublicDocument[] = [
   })),
   {
     id: 'status:uhr',
-    title: 'Nästa medborgarskapsprov - datum och anmälan hos UHR',
+    title: 'När är nästa medborgarskapsprov? Datum och anmälan hos UHR',
     description: `${nextExam} ${registration}`,
     url: `${CANONICAL_ORIGIN}/vanliga-fragor#nasta-prov`,
     text: [nextExam, registration, uhrStatus.notes].join('\n\n'),
