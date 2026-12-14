@@ -30,7 +30,7 @@ bun run verify
 
 **Splice 84:** The release and edition are pinned in `.splice-84.json`. Read [docs/splice-84.md](./docs/splice-84.md) before changing typography, the shared controls or the preview. Keep the order `@layer theme, base, grundform, s84, site, components, utilities;`. The legacy layer is an empty ordering slot. The vendored Splice CSS declares its own layer. Put local CSS under `layer(site)`. `npm run check:cascade` checks the compiled order and rejects unlayered rules. Keep the existing contrast command `bun run test:grundform-contrast` for changes to the theme or chrome. It checks the ink action on both schemes and fails with `GRUNDFORM_CTA_CONTRAST`.
 
-**Routes and sharing:** `src/routes/paths.ts` drives both routing and the module preload links generated in `scripts/prerender.mjs`. Give the page's named export, its file and the route id the same name. Import it in `src/routes/server.ts` for prerendering. Only the home page advertises an Open Graph video. All routes have a still image and an X large-image card. When the source hash check flags the preview, rebuild and rerecord the real interaction. Keep published immutable asset paths stable and give changed assets new names.
+**Routes and sharing:** `src/routes/paths.ts` drives both routing and the module preload links generated in `scripts/prerender.mjs`. Give the page's named export, its file and the route id the same name. Import it in `src/routes/server.ts` for prerendering. Only the home page advertises an Open Graph video. All routes have a still image and an X large-image card. When source hashes change, review the photographic composition and rerender with `bun run record:og-preview`. Keep published immutable asset paths stable and give changed assets new names.
 
 ## Dual writers (Lovable and coding agents)
 
@@ -44,3 +44,9 @@ bun run verify
 - No em/en dash in user-facing copy (ASCII hyphen only).
 - Never invent UHR exam dates; edit `src/config/status.ts` from official sources only.
 - Not affiliated with UHR / Skolverket / Migrationsverket; keep disclaimer visible.
+
+## Splice 84 link previews
+
+Use `splice-84` and `real-object-media` for OG work. Keep the brand and short status on the left, the play button clear and one photographic object on the right. Show one physical action with a synchronized readout. The poster is frame zero of a silent five-second loop.
+
+Set `SPLICE_84_ROOT` to the current Splice 84 checkout (normally `$HOME/projects/splice-84`). Read its `docs/link-preview-video.md`. Run `node "$SPLICE_84_ROOT/consumer/og.mjs"` against `splice-84.gate.json`. After reviewing changed media with `splice-84-critic`, run `node "$SPLICE_84_ROOT/consumer/og.mjs" --install` to refresh the generated build check. Commit it with the reviewed files. Verify served metadata and bytes with `node "$SPLICE_84_ROOT/consumer/previews.mjs" --profile splice-84.gate.json`.

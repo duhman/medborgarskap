@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender.mjs",
+    "build": "node scripts/check-splice-og.mjs && tsc -b && vite build && node scripts/prerender.mjs && node scripts/check-splice-og.mjs --output",
     "indexnow": "node scripts/indexnow-submit.mjs",
     "tsc": "tsc -b",
     "lint": "oxlint && eslint \"src/**/*.tsx\" && node scripts/check-agent-scope.mjs",

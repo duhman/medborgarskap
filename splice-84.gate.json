@@ -9,8 +9,8 @@
     { "id": "study", "kind": "og-video", "path": "public/og/study-v3.mp4", "poster": "public/og/study-v3.jpg", "rich": true }
   ],
   "link_previews": [
-    { "url": "https://provamedborgarskap.se/", "target": "og-video", "asset": "study" },
-    { "url": "https://provamedborgarskap.se/kapitel", "target": "poster", "asset": "study" }
+    { "url": "https://provamedborgarskap.se/", "target": "og-video", "twitterCard": "summary_large_image", "asset": "study" },
+    { "url": "https://provamedborgarskap.se/kapitel", "target": "poster", "twitterCard": "summary_large_image", "asset": "study" }
   ],
   "engines": ["chromium", "firefox", "webkit"],
   "viewports": [
