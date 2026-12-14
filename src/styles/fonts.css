@@ -1,0 +1,78 @@
+/* Splice 84 3.1.0, MIT. Latin cut of the release Archivo and Fontsource Plex Mono. See docs/splice-84.md. */
+@font-face {
+  font-family: "Splice Archivo";
+  src: url("./splice-84/fonts/archivo.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 62% 100%;
+  /* Match the adjusted local faces even where normal rounds each metric up. */
+  ascent-override: 87.8%;
+  descent-override: 21.04%;
+  line-gap-override: 0%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Splice Archivo";
+  src: url("./splice-84/fonts/archivo-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  ascent-override: 87.8%;
+  descent-override: 21.04%;
+  line-gap-override: 0%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Splice Plex";
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Splice Plex";
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Splice Plex";
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+/*
+ * Fallbacks with the metrics of the web fonts, used until those have loaded. A local Arial or
+ * Courier New (or a face with the same widths) is scaled to the advance of the web font and
+ * given comparable vertical metrics. Measurements are in docs/decisions.md.
+ */
+@font-face {
+  font-family: "Splice Archivo Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans"), local("Arimo");
+  font-stretch: 89% 125%;
+  font-weight: 400 800;
+  size-adjust: 98.3%;
+  ascent-override: 89.3%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Splice Archivo Fallback";
+  src: local("Arial Narrow"), local("Helvetica Neue Condensed Bold"), local("Liberation Sans Narrow"), local("Nimbus Sans Narrow");
+  font-stretch: 60% 88%;
+  font-weight: 400 800;
+  size-adjust: 92.4%;
+  ascent-override: 95%;
+  descent-override: 22.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Splice Plex Fallback";
+  src: local("Courier New"), local("Courier"), local("Liberation Mono"), local("Cousine");
+  size-adjust: 100%;
+  ascent-override: 102.25%;
+  descent-override: 27.75%;
+  line-gap-override: 0%;
+}

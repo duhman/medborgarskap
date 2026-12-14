@@ -1,6 +1,6 @@
 # Agent notes (Medborgarskap)
 
-Public reference app for Grundform + SEO patterns. Vault SoT for pdfme checklists and ops live in obsidian-memory; link out instead of copying long ops prose here.
+Public study app using Splice 84 and prerendered SEO routes. Vault SoT for pdfme checklists and ops live in obsidian-memory; link out instead of copying long ops prose here.
 
 ## Verify before merge
 
@@ -22,13 +22,15 @@ bun run verify
 
 **Accessibility:** Playwright axe on all routes, part of `npm run check:all`. The browser checks launch the installed Google Chrome, or the binary in `CHROMIUM_PATH` (`scripts/playwright-launch.mjs`); a Chromium downloaded by `playwright install` is not used.
 
-**GitHub Actions:** CI (`ci.yml`) only runs when started by hand. The official-source check (`source-check.yml`) runs every Monday and opens or updates one issue when UHR, Migrationsverket or the PDF changes; read and close that issue. Before every merge run `npm run check:all` locally: verify, quotes against the PDF, then `scripts/run-browser-checks.mjs` (axe light/dark, Grundform contrast, e2e) against a Vercel-like static server.
+**GitHub Actions:** CI (`ci.yml`) only runs when started by hand. The official-source check (`source-check.yml`) runs every Monday and opens or updates one issue when UHR, Migrationsverket or the PDF changes; read and close that issue. Before every merge run `npm run check:all` locally: verify, quotes against the PDF, then `scripts/run-browser-checks.mjs` (axe light/dark, Splice contrast, e2e) against a Vercel-like static server.
 
 **End to end:** `npm run test:e2e` with `BASE_URL` set (add `CHROMIUM_PATH=...` to use a preinstalled Chromium); `check:all` does this for you. Do not point it at `vite preview`, which serves the home HTML for every route. It loads every sitemap route on a phone and a desktop viewport (console errors, hydration mismatches, horizontal scroll) and walks the study flows, including resume and offline.
 
 **Hydration and chapter loading:** `src/main.tsx` hydrates the prerendered HTML, so a page's first client render must match the prerender. Read localStorage only through `useSyncExternalStore` with an empty server snapshot (`useProgressState()` in src/lib/progress.ts). Chapter questions load per chapter from `src/content/chapters/load.ts` (`useChapter`, `useAllQuestions`); `chapterMetaList` holds what lists and SEO need and must not import chapter files (content.test.ts checks intro and question counts stay in sync). `public/sw.js` keeps visited pages readable offline.
 
-**Grundform cascade:** `src/index.css` declares `@layer theme, base, grundform, site, components, utilities;` first, imports the vendored core with `layer(grundform)` and site CSS with `layer(site)`, so utilities beat base anchor color. Solid clay CTAs (`a.bg-accent`, `button.bg-accent`) use `--site-accent-on` from `@layer site` (see [PR #7](https://github.com/duhman/medborgarskap/pull/7)); do not add unlayered rules. Enforced by `npm run check:cascade` (scripts/check-layer-order.mjs, part of `verify`): base < grundform < utilities in the built CSS, and no unlayered rules unless `grundform-unlayered-baseline.json` lists them with a reason and an expiry date (empty today). Before merge on theme or chrome changes: `bun run test:grundform-contrast` (fail string `GRUNDFORM_CTA_CONTRAST`). Vault SoT: [Grundform 0.2.0 seeded design system](https://github.com/duhman/obsidian-memory/blob/ed46ed28adca8fd6c30cd31f0fc2c4187a5edeb2/06-Atomic/insights/2026-09-25-grundform-0-2-0-seeded-design-system-sot.md).
+**Splice 84:** The release and edition are pinned in `.splice-84.json`. Read [docs/splice-84.md](./docs/splice-84.md) before changing typography, the shared controls or the preview. Keep the order `@layer theme, base, grundform, s84, site, components, utilities;`. The legacy layer is an empty ordering slot. The vendored Splice CSS declares its own layer. Put local CSS under `layer(site)`. `npm run check:cascade` checks the compiled order and rejects unlayered rules. Keep the existing contrast command `bun run test:grundform-contrast` for changes to the theme or chrome. It checks the ink action on both schemes and fails with `GRUNDFORM_CTA_CONTRAST`.
+
+**Routes and sharing:** `src/routes/paths.ts` drives both routing and the module preload links generated in `scripts/prerender.mjs`. Give the page's named export, its file and the route id the same name. Import it in `src/routes/server.ts` for prerendering. Only the home page advertises an Open Graph video. All routes have a still image and an X large-image card. When the source hash check flags the preview, rebuild and rerecord the real interaction. Keep published immutable asset paths stable and give changed assets new names.
 
 ## Dual writers (Lovable and coding agents)
 

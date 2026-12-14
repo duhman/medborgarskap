@@ -18,7 +18,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(PAGES)
-      .then((cache) => cache.addAll(['/', '/kapitel']))
+      .then((cache) => cache.addAll(['/', '/kapitel', '/favicon.svg']))
       .catch(() => undefined)
       .then(() => self.skipWaiting()),
   )
@@ -62,9 +62,9 @@ async function assetFirst(request) {
 
 const OFFLINE_PAGE = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Ingen anslutning | Medborgarskap</title>
-<style>body{font:18px/1.5 system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem;color:#211d18;background:#faf7f1}
-a{color:#2d4a3e}button{font:inherit;min-height:44px;padding:0 1.25rem;margin-right:1rem;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
-@media (prefers-color-scheme:dark){body{color:#f3efe7;background:#1c1a17}a{color:#8fc4a8}}</style></head>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem;color:#242520;background:#f4efe2}
+a{color:inherit}button{font:inherit;min-height:44px;padding:0 1.25rem;margin-right:1rem;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+@media (prefers-color-scheme:dark){body{color:#f5f2e9;background:#2b2924}}</style></head>
 <body><h1>Ingen internetanslutning</h1><p>Den här sidan finns inte sparad på den här enheten än.
 Sidor som finns sparade fungerar utan internet, och dina framsteg finns kvar.</p>
 <p><button type="button" onclick="location.reload()">Försök igen</button><a href="/kapitel">Till kapitlen</a></p></body></html>`
@@ -114,10 +114,22 @@ async function savePages(paths) {
   )
 }
 
+// The first document finished downloading before this worker was installed.
+// Reuse those exact assets from the browser's HTTP cache where possible.
+async function saveInitialAssets(assets) {
+  const prefix = self.location.origin + '/assets/'
+  await Promise.allSettled([...new Set(assets)].slice(0, MAX_ASSETS).map(async (href) => {
+    const url = new URL(href)
+    if (!url.href.startsWith(prefix) || url.search || url.hash) return
+    await assetFirst(new Request(url, { cache: 'force-cache' }))
+  }))
+}
+
 self.addEventListener('message', (event) => {
   const data = event.data
   if (data && data.type === 'save-pages' && Array.isArray(data.paths)) {
     event.waitUntil(savePages(data.paths.filter((p) => typeof p === 'string').slice(0, 20)))
+    if (Array.isArray(data.assets) && data.assets.length) event.waitUntil(saveInitialAssets(data.assets))
   }
 })
 
@@ -128,6 +140,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
   if (request.mode === 'navigate') {
     event.respondWith(pageNetworkFirst(event))
+  } else if (url.pathname === '/favicon.svg') {
+    event.respondWith(fetch(request).catch(() => caches.match('/favicon.svg')))
   } else if (url.pathname.startsWith('/assets/')) {
     event.respondWith(assetFirst(request))
   }

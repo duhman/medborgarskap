@@ -1,30 +1,28 @@
 import type { OfficialSource } from '../config/pathwaySources'
 import { pdfPageUrl } from '../content/chapters/meta'
 import type { QuestionSource } from '../content/types'
-import { GfNum } from './GfNum'
+import { StudyNumber } from './StudyNumber'
 
 type Props = {
   source: QuestionSource
   className?: string
-  /** og:video beat B: label only, no blockquote (avoids overlap in narrow capture). */
-  compact?: boolean
 }
 
-export function SourceCitation({ source, className = 'text-ink-3', compact = false }: Props) {
+export function SourceCitation({ source, className = 'text-ink-3' }: Props) {
   const label =
     source.page != null ? (
       <>
-        Kapitel <GfNum value={source.chapter} />, sida <GfNum value={source.page} /> (Sverige i fokus)
+        Kapitel <StudyNumber value={source.chapter} />, sida <StudyNumber value={source.page} /> (Sverige i fokus)
       </>
     ) : (
       <>
-        Kapitel <GfNum value={source.chapter} /> (Sverige i fokus)
+        Kapitel <StudyNumber value={source.chapter} /> (Sverige i fokus)
       </>
     )
 
-  if (compact || !source.quote) {
+  if (!source.quote) {
     return (
-      <p className={className} data-og-citation={compact ? 'true' : undefined}>
+      <p className={className}>
         {label}
       </p>
     )
@@ -43,10 +41,10 @@ export function SourceCitation({ source, className = 'text-ink-3', compact = fal
           target="_blank"
           rel="noopener noreferrer"
         >
-          Sverige i fokus, kapitel <GfNum value={source.chapter} />
+          Sverige i fokus, kapitel <StudyNumber value={source.chapter} />
           {source.page != null && (
             <>
-              , sida <GfNum value={source.page} />
+              , sida <StudyNumber value={source.page} />
             </>
           )}
           <span aria-hidden="true"> ↗</span>
@@ -67,7 +65,7 @@ export function SourceCitation({ source, className = 'text-ink-3', compact = fal
                     {supplement.publisher}, {supplement.label}
                     <span className="sr-only">, öppnas i ny flik</span>
                   </a>
-                  , kontrollerad <GfNum value={supplement.checkedAt} />.
+                  , kontrollerad <StudyNumber value={supplement.checkedAt} />.
                 </p>
                 <p className="mt-1 text-ink-2">”{supplement.quote}”</p>
               </li>
@@ -84,7 +82,7 @@ type OfficialProps = {
   className?: string
 }
 
-export function OfficialSourceCitation({ sources, className = 'text-xs text-ink-3' }: OfficialProps) {
+export function OfficialSourceCitation({ sources, className = 'text-sm text-ink-3' }: OfficialProps) {
   return (
     <ul className={className}>
       {sources.map((s) => (
@@ -100,7 +98,7 @@ export function OfficialSourceCitation({ sources, className = 'text-xs text-ink-
             {s.publisher}, {s.label}
             <span aria-hidden="true"> ↗</span>
           </a>
-          , kontrollerad <GfNum value={s.checkedAt} />
+          , kontrollerad <StudyNumber value={s.checkedAt} />
         </li>
       ))}
     </ul>

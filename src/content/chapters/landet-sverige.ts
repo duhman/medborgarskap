@@ -1,3 +1,4 @@
+import { sampleQuestion } from '../sampleQuestion.js'
 import type { ChapterContent } from '../types.js'
 
 export const landetSverige: ChapterContent = {
@@ -128,20 +129,7 @@ export const landetSverige: ChapterContent = {
         quote: 'De största gruvorna finns i Norrbottens län, till exempel i Kiruna och Malmberget.',
       },
     },
-    {
-      id: 'k1-q3',
-      prompt: 'Hur många län är Sverige indelat i?',
-      options: [
-        { id: 'A', text: '13' },
-        { id: 'B', text: '25' },
-        { id: 'C', text: '290' },
-        { id: 'D', text: '21' },
-      ],
-      correctOptionId: 'D',
-      explanationSv: 'Sverige är indelat i 21 län och 290 kommuner. Talet 25 gäller landskapen.',
-      explanationEn: 'Sweden is divided into 21 counties and 290 municipalities. The number 25 refers to the provinces.',
-      source: { chapter: 1, page: 6, quote: 'Sverige är också indelat i 21 län och 290 kommuner.' },
-    },
+    sampleQuestion,
     {
       id: 'k1-q5',
       prompt: 'Vilken landsdel omfattar mer än hälften av Sveriges yta?',
@@ -614,7 +602,7 @@ export const landetSverige: ChapterContent = {
     },
     {
       id: 'k1-q35',
-      prompt: 'Vad är ett av målen i Sveriges klimatlag?',
+      prompt: 'Vad är Sveriges långsiktiga klimatmål?',
       options: [
         { id: 'A', text: 'Halverade utsläpp av växthusgaser år 2025' },
         { id: 'B', text: 'Utsläpp av växthusgaser nära noll år 2045' },
@@ -622,12 +610,30 @@ export const landetSverige: ChapterContent = {
         { id: 'D', text: 'All el ska komma från solenergi år 2050' },
       ],
       correctOptionId: 'B',
-      explanationSv: 'Ett mål i klimatlagen är att Sveriges utsläpp av växthusgaser ska vara så nära noll som möjligt år 2045. Sverige ska inte släppa ut mer än naturen kan ta upp.',
-      explanationEn: 'One goal of the climate act is that Sweden\'s greenhouse gas emissions should be as close to zero as possible by 2045, no more than nature can absorb.',
+      explanationSv:
+        'Sveriges långsiktiga klimatmål är att det senast 2045 inte ska finnas några nettoutsläpp av växthusgaser till atmosfären. Efter det är målet negativa utsläpp. Klimatlagen styr regeringens klimatpolitiska arbete och säger att det ska utgå från det långsiktiga, tidssatta utsläppsmål som riksdagen har fastställt.',
+      explanationEn:
+        'Sweden\'s long-term climate target is no net greenhouse gas emissions to the atmosphere by 2045, followed by negative emissions. The Climate Act governs the government\'s climate-policy work and requires it to be based on the long-term, time-bound emissions target set by parliament.',
       source: {
         chapter: 1,
         page: 9,
         quote: 'Ett mål är att Sveriges utsläpp av växthusgaser ska vara så nära noll som möjligt år 2045.',
+        supplementarySources: [
+          {
+            publisher: 'Sveriges riksdag',
+            label: 'Klimatlag (2017:720), 3 §',
+            url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/klimatlag-2017720_sfs-2017-720/',
+            checkedAt: '2026-12-14',
+            quote: 'Regeringens klimatpolitiska arbete ska utgå från det långsiktiga, tidssatta utsläppsmål som riksdagen har fastställt.',
+          },
+          {
+            publisher: 'Sveriges riksdag',
+            label: 'Riksrevisionen 2025:28, Sveriges nationella klimatmål',
+            url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/riksrevisionens-granskningsrapport/internationella-klimatinsatser-otydliga-mal-och_hdb528/html/',
+            checkedAt: '2026-12-14',
+            quote: 'senast år 2045 inte ha några nettoutsläpp av växthusgaser till atmosfären, för att därefter uppnå negativa utsläpp.',
+          },
+        ],
       },
     },
     {

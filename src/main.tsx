@@ -1,19 +1,24 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import App from './App.tsx'
+import { BrowserRouter } from 'react-router-dom'
+import { AppRoutes } from './App'
 import { preloadRouteData } from './content/chapters/load'
+import { browserPages, preloadRouteModule } from './routes/load'
 import './index.css'
 
 const container = document.getElementById('root')!
 const app = (
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <AppRoutes pages={browserPages} />
+    </BrowserRouter>
   </StrictMode>
 )
 
-// Every route is prerendered (scripts/prerender.mjs). Load the chapter this page shows first, so
-// hydration reuses the server HTML instead of repainting it. The dev server has an empty #root.
-preloadRouteData(window.location.pathname)
+// Every route is prerendered (scripts/prerender.mjs). Load its page module and only the chapter
+// data it needs first, so hydration reuses the server HTML instead of repainting it. The dev server
+// has an empty #root.
+Promise.all([preloadRouteModule(window.location.pathname), preloadRouteData(window.location.pathname)])
   .catch(() => undefined)
   .then(() => {
     if (container.hasChildNodes()) hydrateRoot(container, app)

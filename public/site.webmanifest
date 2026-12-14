@@ -4,8 +4,8 @@
   "lang": "sv",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#faf7f1",
-  "theme_color": "#f1ece2",
+  "background_color": "#f4efe2",
+  "theme_color": "#f4efe2",
   "icons": [
     {
       "src": "/favicon.svg",

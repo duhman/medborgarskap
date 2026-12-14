@@ -39,12 +39,32 @@ export const WATCHED = [
     url: 'https://www.migrationsverket.se/nyhetsarkiv/medborgarskapsprovetisvenskakanflyttasfram.5.15b2309e1a04e5ed2071cc5.html',
   },
   {
+    id: 'riksdagen-regeringsform-1974-152',
+    url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/kungorelse-1974152-om-beslutad-ny-regeringsform_sfs-1974-152/',
+  },
+  {
+    id: 'riksdagen-klimatlag-2017-720',
+    url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/klimatlag-2017720_sfs-2017-720/',
+  },
+  {
+    id: 'riksdagen-medborgarskap-2001-82',
+    url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-200182-om-svenskt-medborgarskap_sfs-2001-82/',
+  },
+  {
     id: 'riksdagen-kommunallag-2017-725',
     url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/kommunallag-2017725_sfs-2017-725/',
   },
   {
     id: 'riksdagen-skarpta-regler-unga',
     url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/betankande/skarpta-regler-for-unga-lagovertradare_hd01juu41/',
+  },
+  {
+    id: 'regeringen-socialforsakringar',
+    url: 'https://www.regeringen.se/regeringens-politik/socialforsakringar/socialforsakringar-i-statens-budget/',
+  },
+  {
+    id: 'iaf-finansiering',
+    url: 'https://www.iaf.se/individersattningar/finansiering-av-arbetsloshetsforsakringen/',
   },
   {
     id: 'iaf-nya-regler-arbetsloshetsforsakring',

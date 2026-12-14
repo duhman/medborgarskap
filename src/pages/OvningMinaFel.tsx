@@ -1,8 +1,8 @@
 import { Suspense, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { GfNum } from '../components/GfNum'
+import { StudyNumber } from '../components/StudyNumber'
 import { QuizRunner } from '../components/QuizRunner'
-import { useAllQuestions } from '../content/chapters/load'
+import { useQuestionsForIds } from '../lib/useQuestionsForIds'
 import type { QuizQuestion } from '../content/types'
 import { getMistakeIds, subscribeProgress, useProgressState } from '../lib/progress'
 import { lastWrongIds, oftenWrongIds } from '../lib/review'
@@ -21,8 +21,8 @@ export function OvningMinaFel() {
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">Övning</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Öva dina fel</h1>
+        <p className="s84-meta text-ink-3">Övning</p>
+        <h1 className="s84-heading">Öva dina fel</h1>
         <p className="text-ink-2">
           Här samlas frågor som du har svarat fel på i övningarna. En fråga försvinner härifrån när
           du svarar rätt på den. Allt sparas bara i din egen webbläsare, inte hos oss.
@@ -65,14 +65,16 @@ function NoMistakes() {
 
 function MistakesPractice({ ids, onStart }: { ids: string; onStart: () => void }) {
   const [set, setSet] = useState<{ questions: QuizQuestion[]; round: number; label: string } | null>(null)
-  const allQuestions = useAllQuestions()
   const { history } = useProgressState()
   const idSet = new Set(ids.split(','))
+  const oftenIds = oftenWrongIds(history).slice(0, SET_SIZE)
+  const latestIds = lastWrongIds(history, SET_SIZE)
+  const allQuestions = useQuestionsForIds([...idSet, ...oftenIds, ...latestIds])
   const mistakes = allQuestions.filter((q) => idSet.has(q.id))
   const byId = new Map(allQuestions.map((q) => [q.id, q]))
   const pick = (list: string[]) => list.map((id) => byId.get(id)).filter((q) => q !== undefined).slice(0, SET_SIZE)
-  const often = pick(oftenWrongIds(history))
-  const latest = pick(lastWrongIds(history))
+  const often = pick(oftenIds)
+  const latest = pick(latestIds)
 
   function start(questions = mistakes, label = 'dina fel') {
     onStart()
@@ -103,24 +105,24 @@ function MistakesPractice({ ids, onStart }: { ids: string; onStart: () => void }
   return (
     <div className="surface-raised space-y-4 p-5">
       <p className="text-lg">
-        Du har <GfNum value={mistakes.length} /> {mistakes.length === 1 ? 'fråga' : 'frågor'} att öva
+        Du har <StudyNumber value={mistakes.length} /> {mistakes.length === 1 ? 'fråga' : 'frågor'} att öva
         på.
       </p>
-      <button type="button" onClick={() => start()} className="mb-btn mb-btn--primary">
+      <button type="button" onClick={() => start()} className="s84-button">
         Öva på dem nu
       </button>
       {(often.length > 0 || latest.length > 1) && (
         <div className="space-y-2 border-t border-line-strong pt-4">
-          <p className="text-sm text-ink-3">Eller ett mindre urval, högst <GfNum value={SET_SIZE} /> frågor:</p>
+          <p className="text-sm text-ink-3">Eller ett mindre urval, högst <StudyNumber value={SET_SIZE} /> frågor:</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             {often.length > 0 && (
-              <button type="button" onClick={() => start(often, 'oftast fel')} className="mb-btn mb-btn--secondary">
-                Oftast fel (<GfNum value={often.length} />)
+              <button type="button" onClick={() => start(often, 'oftast fel')} className="s84-button s84-button--secondary">
+                Oftast fel (<StudyNumber value={often.length} />)
               </button>
             )}
             {latest.length > 1 && (
-              <button type="button" onClick={() => start(latest, 'senaste fel')} className="mb-btn mb-btn--secondary">
-                Senaste fel (<GfNum value={latest.length} />)
+              <button type="button" onClick={() => start(latest, 'senaste fel')} className="s84-button s84-button--secondary">
+                Senaste fel (<StudyNumber value={latest.length} />)
               </button>
             )}
           </div>

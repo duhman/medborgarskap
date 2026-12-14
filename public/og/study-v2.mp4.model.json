@@ -1,0 +1,173 @@
+{
+  "schema": "splice-84-link-preview-pattern-a/v1",
+  "pattern": "A",
+  "verified": true,
+  "sha256": "9c77cebd3787651df56836059d99907a871a03714d0f370f740137a82e0264de",
+  "poster": {
+    "path": "public/og/study-v2.png",
+    "sha256": "36db6414bc8f578a507f61e9117448e9c6def367e494324060c307f1d0f8d5c9"
+  },
+  "interface_root": ".",
+  "action": "Choose D (21 län), show the correct result, then reset the homepage sample question.",
+  "compositor": {
+    "width": 2400,
+    "height": 1260,
+    "device_scale_factor": 2,
+    "fps": 30,
+    "frames": 150
+  },
+  "timeline": {
+    "initial": [
+      0,
+      44
+    ],
+    "answer_press": 45,
+    "result": [
+      46,
+      125
+    ],
+    "reset_press": 126,
+    "reset": [
+      127,
+      149
+    ]
+  },
+  "first_frame_sha256": "bd5fa3375a01413e7785cb52385fc823859fc53b78cea61606a4b928676f3661",
+  "last_frame_sha256": "bd5fa3375a01413e7785cb52385fc823859fc53b78cea61606a4b928676f3661",
+  "title_zone": {
+    "x": 60,
+    "y": 26,
+    "width": 450,
+    "height": 62
+  },
+  "text_items": [
+    {
+      "text": "Medborgarskap",
+      "px": 31,
+      "role": "wordmark"
+    },
+    {
+      "text": "Prova en fråga",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "Kapitel",
+      "px": 29,
+      "role": "label"
+    },
+    {
+      "text": "1",
+      "px": 29,
+      "role": "label"
+    },
+    {
+      "text": "Hur många län är Sverige indelat i?",
+      "px": 42,
+      "role": "title"
+    },
+    {
+      "text": "A",
+      "px": 29,
+      "role": "label"
+    },
+    {
+      "text": "13",
+      "px": 41,
+      "role": "label"
+    },
+    {
+      "text": "B",
+      "px": 29,
+      "role": "label"
+    },
+    {
+      "text": "25",
+      "px": 41,
+      "role": "label"
+    },
+    {
+      "text": "C",
+      "px": 29,
+      "role": "label"
+    },
+    {
+      "text": "290",
+      "px": 41,
+      "role": "label"
+    },
+    {
+      "text": "D",
+      "px": 29,
+      "role": "label"
+    },
+    {
+      "text": "21",
+      "px": 41,
+      "role": "label"
+    },
+    {
+      "text": "Välj ett svar så får du en förklaring direkt.",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "Rätt svar",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "✓",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "Rätt!",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "Sverige är indelat i 21 län och 290 kommuner. Talet 25 gäller landskapen.",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "Sverige i fokus, s.",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "6",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "↗",
+      "px": 28,
+      "role": "label"
+    },
+    {
+      "text": "Prova igen",
+      "px": 28,
+      "role": "label"
+    }
+  ],
+  "og_title": "Medborgarskapsprovet: gratis övningsfrågor och studiehjälp",
+  "sources": {
+    "scripts/record-og-preview-video.mjs": "e7ca2f18f2e236b07dc22eaf8e41fd93e4cf8a018009e870d260dca7b6853fd6",
+    "scripts/og-preview/sources.mjs": "a123363fda9c8680df6ccbe4be52efed6bf430851f4f05eb125f48b31dc4155f",
+    "scripts/og-preview/capture.css": "324c74326e6e1647dd01e8c5590ea6a864efa61805f37bea9262316224753f93",
+    "index.html": "9c6cc08e070b6f39b3b45daac4acf99cf48f723230167ef69ccbb4618792570c",
+    "src/components/ExternalLink.tsx": "58e880cd08c372fe176ec67d40ed79d4039c610fe19c484a7f6dbdbd0aa56dce",
+    "src/components/SampleQuestion.tsx": "39056f57867359dc100773db96955cbca73618985562a00f57b6ae31f3f3617f",
+    "src/content/sampleQuestion.ts": "3d941d7c3b62548a86ca55d21ae024344c3b2b2afb1d8a58285b58483fc3ecf9",
+    "src/components/Nav.tsx": "1618e53b5d9e5307cc4c07b31c86bacb18a0c4fc75f111db01eeebe3f9b7bde1",
+    "src/index.css": "c7caa40db0a17217e08d67e2355eb4b9032ce9a391c3b0eb715dab33d200bae9",
+    "src/styles/study.css": "2e6b501e6eb60a364a37628f6a2b6e3da79fb8165318f0a08cabb20837013319",
+    "src/styles/fonts.css": "5845e842e94059ecddbbb7e223b8cc46233f9507775fc201562beb266068bb60",
+    "src/styles/splice-84/fonts/archivo.woff2": "9e2936481f055f6924414059e6e5cf06c04f7b9c9b9f019327df0202a01bbe97",
+    "public/favicon.svg": "cff5dbac8a0e2bafa306c76ab202dc1a32ad8e85a4bc8a0fb97e5f5f6cc11040",
+    "src/styles/splice-84/core.css": "bf25071b317566cda2e095cba56afdd3726e11e891faf5fdf20a62a2727f0863",
+    "src/styles/splice-84/svenska-vardag.css": "4ed1cfe9ce17c74777e7763fe3999b6c5a5d3d81dcf2d8c128fed68850c9e94c"
+  }
+}

@@ -8,7 +8,7 @@ import type {
   TutorOptionId,
   TutorResponse,
 } from '../lib/tutor'
-import { GfNum } from './GfNum'
+import { StudyNumber } from './StudyNumber'
 
 /** The tutor is opt-in at build time, so public builds do not expose its controls. */
 export const tutorPilotEnabled = import.meta.env.VITE_PUBLIC_TUTOR_ENABLED === 'true'
@@ -283,7 +283,7 @@ export function TutorHelp({ chapterSlug, questionId, selectedOptionId, enabled =
       {state === 'closed' && (
         <button
           type="button"
-          className="mb-btn mb-btn--secondary"
+          className="s84-button s84-button--secondary"
           aria-expanded="false"
           aria-controls={`tutor-content-${questionId}`}
           onClick={openTutor}
@@ -315,7 +315,7 @@ export function TutorHelp({ chapterSlug, questionId, selectedOptionId, enabled =
           <p role="status" className="text-ink-2">
             Extra hjälp är inte tillgänglig just nu. Den vanliga förklaringen och källan ovan finns kvar.
           </p>
-          <button type="button" className="mb-btn mb-btn--secondary" onClick={openTutor}>
+          <button type="button" className="s84-button s84-button--secondary" onClick={openTutor}>
             Försök igen
           </button>
         </div>
@@ -350,7 +350,7 @@ export function TutorHelp({ chapterSlug, questionId, selectedOptionId, enabled =
               <span>Jag förstår vad som skickas och vill ha extra hjälp för den här frågan.</span>
             </label>
           </fieldset>
-          <button type="button" className="mb-btn mb-btn--primary" onClick={askTutor} disabled={!consent}>
+          <button type="button" className="s84-button" onClick={askTutor} disabled={!consent}>
             Be om extra hjälp
           </button>
         </div>
@@ -361,7 +361,7 @@ export function TutorHelp({ chapterSlug, questionId, selectedOptionId, enabled =
           <p role="status" aria-live="polite" className="text-ink-2">
             Hämtar extra hjälp med frågan.
           </p>
-          <button type="button" className="mb-btn mb-btn--secondary" onClick={cancelTutor}>
+          <button type="button" className="s84-button s84-button--secondary" onClick={cancelTutor}>
             Avbryt
           </button>
         </div>
@@ -372,14 +372,14 @@ export function TutorHelp({ chapterSlug, questionId, selectedOptionId, enabled =
           <p role="status" className="text-ink-2">
             {errorMessage || 'Extra hjälp är inte tillgänglig just nu. Läs den vanliga förklaringen ovan eller försök igen.'}
           </p>
-          <button type="button" className="mb-btn mb-btn--secondary" onClick={retryAction === 'availability' ? openTutor : askTutor}>
+          <button type="button" className="s84-button s84-button--secondary" onClick={retryAction === 'availability' ? openTutor : askTutor}>
             Försök igen
           </button>
         </div>
       )}
 
       {state === 'result' && answer && (
-        <div className="mb-enter space-y-3" aria-live="polite">
+        <div className="space-y-3" aria-live="polite">
           <h3 ref={resultRef} tabIndex={-1} className="text-lg font-semibold outline-none">
             {answer.outcome === 'fallback' ? 'Den vanliga förklaringen' : 'AI-förklaring'}
           </h3>
@@ -405,7 +405,7 @@ export function TutorHelp({ chapterSlug, questionId, selectedOptionId, enabled =
                     </a>
                     {citation.checkedAt && (
                       <>
-                        , kontrollerad <GfNum value={citation.checkedAt} />
+                        , kontrollerad <StudyNumber value={citation.checkedAt} />
                       </>
                     )}
                     {citation.quote ? `: ${citation.quote}` : ''}

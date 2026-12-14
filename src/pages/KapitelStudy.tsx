@@ -4,7 +4,8 @@ import { Link, useParams } from 'react-router-dom'
 import { useChapter } from '../content/chapters/load'
 import { chapterPageRanges, getAllChapters, pdfPageUrl, SOURCE_PDF_VERSION } from '../content/chapters/meta'
 import { ExternalLink } from '../components/ExternalLink'
-import { GfNum } from '../components/GfNum'
+import { ChapterAudio } from '../components/ChapterAudio'
+import { StudyNumber } from '../components/StudyNumber'
 import { ListenButton } from '../components/ListenButton'
 import { WordCards } from '../components/WordCards'
 import { markChapterVisited, useProgressState } from '../lib/progress'
@@ -30,18 +31,18 @@ export function KapitelStudy() {
   return (
     <article className="space-y-10">
       <header className="space-y-3">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">
-          Kapitel <GfNum value={chapter.number} /> av <GfNum value={chapters.length} />
+        <p className="s84-meta text-ink-3">
+          Kapitel <StudyNumber value={chapter.number} /> av <StudyNumber value={chapters.length} />
         </p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">{chapter.title}</h1>
+        <h1 className="s84-heading">{chapter.title}</h1>
         <p className="text-lg leading-relaxed text-ink-2">{chapter.intro}</p>
-        <Link to={`/ovning/${chapter.slug}`} className="mb-btn mb-btn--secondary w-full sm:w-auto">
+        <Link to={`/ovning/${chapter.slug}`} className="s84-button s84-button--secondary w-full sm:w-auto">
           <span>
-            Öva direkt (<GfNum value={chapter.questions.length} /> frågor)
+            Öva direkt (<StudyNumber value={chapter.questions.length} /> frågor)
           </span>
         </Link>
         {chapter.summaryEasy?.length || chapter.glossary?.length ? (
-          <p className="flex flex-wrap gap-x-5 text-[0.9375rem]">
+          <p className="flex flex-wrap gap-x-5 text-base">
             {chapter.summaryEasy && chapter.summaryEasy.length > 0 && (
               <a href="#latt-svenska" className="mb-link-quiet inline-flex min-h-11 items-center">
                 Läs på lätt svenska
@@ -69,10 +70,8 @@ export function KapitelStudy() {
           Lyssna och läs
         </h2>
         <div className="space-y-2">
-          <p className="text-[0.9375rem] text-ink-2">Kapitlet uppläst av UHR</p>
-          <audio controls preload="none" src={chapter.mp3Url} className="w-full">
-            <a href={chapter.mp3Url}>Ladda ner ljudfilen (MP3)</a>
-          </audio>
+          <p className="text-base text-ink-2">Kapitlet uppläst av UHR</p>
+          <ChapterAudio src={chapter.mp3Url} title={chapter.title} />
         </div>
         <ul className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-6">
           <li>
@@ -87,11 +86,6 @@ export function KapitelStudy() {
                   (sidorna {pages[0]}-{pages[1]})
                 </>
               )}
-            </ExternalLink>
-          </li>
-          <li>
-            <ExternalLink href={chapter.mp3Url} className="mb-link-quiet inline-flex min-h-11 items-center">
-              Öppna ljudfilen (MP3)
             </ExternalLink>
           </li>
         </ul>
@@ -135,7 +129,7 @@ export function KapitelStudy() {
             className="mb-section-head flex min-h-11 list-none items-end justify-between gap-3"
           >
             <span>
-              Viktiga ord med engelska (<GfNum value={chapter.glossary.length} />)
+              Viktiga ord med engelska (<StudyNumber value={chapter.glossary.length} />)
             </span>
             <span className="flex items-center gap-1 normal-case tracking-normal text-ink-2">
               <span className="group-open:hidden">Visa</span>
@@ -149,7 +143,7 @@ export function KapitelStudy() {
               </svg>
             </span>
           </summary>
-          <dl className="mt-3 divide-y divide-[var(--line)]">
+          <dl className="mt-3 divide-y divide-line">
             {chapter.glossary.map((g) => (
               <div key={g.term} className="space-y-0.5 py-3 first:pt-0">
                 <dt className="font-semibold">{g.term}</dt>
@@ -170,16 +164,16 @@ export function KapitelStudy() {
           Öva kapitlet
         </h2>
         <p className="text-ink-2">
-          <GfNum value={chapter.questions.length} /> frågor, en i taget, med förklaring efter varje
+          <StudyNumber value={chapter.questions.length} /> frågor, en i taget, med förklaring efter varje
           svar.
         </p>
         {quizResult && (
           <p className="text-sm text-ink-3">
-            Ditt senaste resultat: <GfNum value={quizResult.score} /> av{' '}
-            <GfNum value={quizResult.total} /> rätt.
+            Ditt senaste resultat: <StudyNumber value={quizResult.score} /> av{' '}
+            <StudyNumber value={quizResult.total} /> rätt.
           </p>
         )}
-        <Link to={`/ovning/${chapter.slug}`} className="mb-btn mb-btn--primary w-full sm:w-auto sm:px-8">
+        <Link to={`/ovning/${chapter.slug}`} className="s84-button w-full sm:w-auto sm:px-8">
           {quizResult ? 'Öva igen' : 'Börja öva'}
         </Link>
         {chapter.review && (
@@ -198,7 +192,7 @@ export function KapitelStudy() {
             className="group flex min-h-12 flex-col justify-center text-ink no-underline hover:text-ink"
           >
             <span className="text-sm text-ink-3">
-              <span aria-hidden="true">← </span>Kapitel <GfNum value={prev.number} />
+              <span aria-hidden="true">← </span>Kapitel <StudyNumber value={prev.number} />
             </span>
             <span className="font-medium group-hover:underline">{prev.title}</span>
           </Link>
@@ -213,7 +207,7 @@ export function KapitelStudy() {
             className="group flex min-h-12 flex-col justify-center text-ink no-underline hover:text-ink sm:items-end sm:text-right"
           >
             <span className="text-sm text-ink-3">
-              Kapitel <GfNum value={next.number} />
+              Kapitel <StudyNumber value={next.number} />
               <span aria-hidden="true"> →</span>
             </span>
             <span className="font-medium group-hover:underline">{next.title}</span>

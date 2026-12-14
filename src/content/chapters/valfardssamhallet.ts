@@ -10,14 +10,14 @@ export const valfardssamhallet: ChapterContent = {
     'Välfärdssamhället ska ge alla invånare en grundläggande ekonomisk och social trygghet. Välfärden finansieras främst med skatter, som inkomstskatt, moms och arbetsgivaravgifter. Staten, regionerna och kommunerna har ansvar för olika delar av välfärden.',
   bullets: [
     'Skatter gör att skola, sjukvård och vägar kan finansieras gemensamt.',
-    'Staten finansierar bland annat pensioner, sjukförsäkring, föräldraförsäkring, studiestöd och barnbidrag.',
+    'Staten finansierar bland annat garantipension, sjukförsäkring, föräldraförsäkring, studiestöd och barnbidrag.',
     'Sveriges 21 regioner ansvarar för hälso- och sjukvården och driver sjukhus och vårdcentraler.',
     'Kommunerna ansvarar för bland annat förskola, skola, äldreomsorg och socialtjänst.',
   ],
   summaryEasy: [
     'Välfärd betyder att alla ska kunna leva ett tryggt liv. Alla ska kunna få vård och utbildning. Man ska kunna få pengar om man blir sjuk eller arbetslös.',
     'Välfärden betalas mest med skatter. Inkomstskatt är skatt på lönen. Moms är skatt när du köper varor och tjänster. Arbetsgivaravgifter är pengar som arbetsgivaren betalar till staten, utöver lönen. Även företag betalar skatt. När fler arbetar får samhället mer pengar till välfärden.',
-    'Staten betalar till exempel pension, barnbidrag och studiestöd. Staten betalar också för universitet och forskning.',
+    'Staten betalar till exempel garantipension, barnbidrag och studiestöd. Staten betalar också för universitet och forskning.',
     'Sverige har 21 regioner. Regionerna ansvarar för sjukvården. De driver sjukhus och vårdcentraler. Primärvård är till exempel vårdcentraler och mödravårdscentraler. På sjukhus görs operationer. Det finns också privata vårdgivare som får skattepengar.',
     'Kommunerna bestämmer själva sin skatt. Kommunen ansvarar för förskola, fritidshem och skola. Grundskolan är för barn mellan 6 och 16 år. Det finns också gymnasieskola och vuxenutbildning för vuxna.',
     'Kommunen hjälper äldre som inte klarar vardagen själva. Socialtjänsten finns i varje kommun. Den ger stöd och skydd till personer som behöver det. Det kan vara personer utan bostad eller personer som är utsatta för våld.',
@@ -165,14 +165,23 @@ export const valfardssamhallet: ChapterContent = {
       ],
       correctOptionId: 'D',
       explanationSv:
-        'Staten finansierar bland annat pensioner, sjukförsäkring, föräldraförsäkring, arbetslöshetsförsäkring, studiestöd och barnbidrag. Skolor och äldreomsorg sköts av kommunerna, och sjukvård av regionerna.',
+        'Boken nämner pensioner, studiestöd och föräldraförsäkring. Garantipensionen betalas genom statens budget. Inkomstpensionen och premiepensionen har egen finansiering utanför den budgeten.',
       explanationEn:
-        'The state funds pensions, sickness insurance, parental insurance, unemployment insurance, student aid and child benefit. Schools and elderly care are run by municipalities, and health care by regions.',
+        'The book lists pensions, student aid and parental insurance. The state budget covers the guarantee pension. Income and premium pensions are funded separately from that budget.',
       source: {
         chapter: 9,
         page: 30,
         quote:
           'Staten finansierar bland annat pensioner, sjukförsäkring, föräldraförsäkring, arbetslöshetsförsäkring, studiestöd och barnbidrag.',
+        supplementarySources: [
+          {
+            publisher: 'Regeringskansliet',
+            label: 'Socialförsäkringar i statens budget',
+            url: 'https://www.regeringen.se/regeringens-politik/socialforsakringar/socialforsakringar-i-statens-budget/',
+            checkedAt: '2026-12-14',
+            quote: 'Ålderspensionssystemet vid sidan av statens budget omfattar inkomstpensionssystemet och premiepensionssystemet.',
+          },
+        ],
       },
     },
     {

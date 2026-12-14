@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GlossaryTerm } from '../content/types'
 import { shuffled } from '../lib/quiz'
-import { GfNum } from './GfNum'
+import { StudyNumber } from './StudyNumber'
 import { ListenButton } from './ListenButton'
 
 type Round = { deck: GlossaryTerm[]; known: number; shown: boolean }
@@ -47,14 +47,14 @@ export function WordCards({ slug, terms }: { slug: string; terms: GlossaryTerm[]
             Se ett ord i taget och tänk efter vad det betyder. Vänd kortet och svara om du kunde
             det. Ord du inte kunde kommer tillbaka.
           </p>
-          <button type="button" onClick={start} className="mb-btn mb-btn--secondary">
-            Börja med <GfNum value={terms.length} /> ord
+          <button type="button" onClick={start} className="s84-button s84-button--secondary">
+            <span className="tabular-nums">Börja med {terms.length} ord</span>
           </button>
         </>
       ) : card ? (
         <div ref={cardRef} tabIndex={-1} className="surface-raised space-y-4 p-5 outline-none sm:p-6">
           <p className="text-sm text-ink-3">
-            <GfNum value={round.known} /> av <GfNum value={terms.length} /> kan du
+            <StudyNumber value={round.known} /> av <StudyNumber value={terms.length} /> kan du
           </p>
           <p className="hyphens-auto text-2xl font-semibold" aria-live="polite">
             {card.term}
@@ -62,17 +62,17 @@ export function WordCards({ slug, terms }: { slug: string; terms: GlossaryTerm[]
           <ListenButton id={`${slug}:ord:${card.term}`} parts={[card.term]} label="Lyssna på ordet" />
           {round.shown ? (
             <>
-              <div aria-live="polite" className="mb-enter space-y-1 border-t border-line-strong pt-4">
+              <div aria-live="polite" className="space-y-1 border-t border-line-strong pt-4">
                 <p className="text-lg">{card.sv}</p>
                 <p lang="en" className="text-ink-2">
                   English: {card.en}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => answer(true)} className="mb-btn mb-btn--primary">
+                <button type="button" onClick={() => answer(true)} className="s84-button">
                   Jag kunde det
                 </button>
-                <button type="button" onClick={() => answer(false)} className="mb-btn mb-btn--secondary">
+                <button type="button" onClick={() => answer(false)} className="s84-button s84-button--secondary">
                   Inte än
                 </button>
               </div>
@@ -84,16 +84,16 @@ export function WordCards({ slug, terms }: { slug: string; terms: GlossaryTerm[]
                 focusCard.current = true
                 setRound({ ...round, shown: true })
               }}
-              className="mb-btn mb-btn--primary w-full"
+              className="s84-button w-full"
             >
               Visa vad det betyder
             </button>
           )}
         </div>
       ) : (
-        <div ref={cardRef} tabIndex={-1} className="mb-enter surface-raised space-y-3 p-5 outline-none sm:p-6" role="status">
-          <p className="text-lg font-semibold">Bra! Du kan alla <GfNum value={terms.length} /> ord.</p>
-          <button type="button" onClick={start} className="mb-btn mb-btn--secondary">
+        <div ref={cardRef} tabIndex={-1} className="surface-raised space-y-3 p-5 outline-none sm:p-6" role="status">
+          <p className="text-lg font-semibold">Bra! Du kan alla <StudyNumber value={terms.length} /> ord.</p>
+          <button type="button" onClick={start} className="s84-button s84-button--secondary">
             Öva orden igen
           </button>
         </div>

@@ -1,14 +1,17 @@
 import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
-import { AppRoutes } from './App'
 import { loadAllChapters } from './content/chapters/load'
 import { getDocumentDescription } from './lib/documentDescription'
 import { getDocumentTitle } from './lib/documentTitle'
 import { canonicalUrl } from './lib/routeDocumentMeta'
+import { AppRoutes } from './App'
+import { serverPages } from './routes/server'
+import { pageName } from './routes/paths'
 import { routeJsonLd } from './seo/jsonLd'
 
 export type PrerenderResult = {
+  pageName: string
   html: string
   title: string
   description: string
@@ -26,11 +29,12 @@ export function render(pathname: string, lastModified?: string): PrerenderResult
   const html = renderToString(
     <StrictMode>
       <StaticRouter location={pathname}>
-        <AppRoutes />
+        <AppRoutes pages={serverPages} />
       </StaticRouter>
     </StrictMode>,
   )
   return {
+    pageName: pageName(pathname),
     html,
     title: getDocumentTitle(pathname),
     description: getDocumentDescription(pathname),

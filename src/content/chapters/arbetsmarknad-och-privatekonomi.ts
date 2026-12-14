@@ -542,7 +542,7 @@ export const arbetsmarknadOchPrivatekonomi: ChapterContent = {
     },
     {
       id: 'k8-q22',
-      prompt: 'Hur finansieras ersättningen från A-kassan?',
+      prompt: 'Hur beskriver Sverige i fokus finansieringen av ersättningen från a-kassan?',
       options: [
         { id: 'A', text: 'Av kommunerna genom den kommunala skatten' },
         { id: 'B', text: 'Av arbetsgivarna och Kronofogdemyndigheten' },
@@ -551,14 +551,23 @@ export const arbetsmarknadOchPrivatekonomi: ChapterContent = {
       ],
       correctOptionId: 'C',
       explanationSv:
-        'Pengarna som A-kassan betalar ut kommer från två håll: från staten och från medlemmarnas avgifter.',
+        'Boken nämner staten och medlemmarnas avgifter. Staten ger bidrag till a-kassorna. Det mesta kommer från arbetsmarknadsavgiften som ingår i arbetsgivaravgifter och egenavgifter. Medlemsavgifterna täcker bland annat a-kassornas avgift till staten.',
       explanationEn:
-        'The money the A-kassa pays out comes from two sources: the state and the members\' fees.',
+        'The book names the state and membership fees. State grants to unemployment funds come mainly from a levy on employers and the self-employed. Part of the membership fees goes towards a fee the funds pay to the state.',
       source: {
         chapter: 8,
         page: 29,
         quote:
           'Ersättningen från A-kassan finansieras av staten och av medlemmarnas medlemsavgifter.',
+        supplementarySources: [
+          {
+            publisher: 'Inspektionen för arbetslöshetsförsäkringen',
+            label: 'Finansiering av arbetslöshetsförsäkringen',
+            url: 'https://www.iaf.se/individersattningar/finansiering-av-arbetsloshetsforsakringen/',
+            checkedAt: '2026-12-14',
+            quote: 'Den största delen av statens kostnader för utbetald arbetslöshetsersättning finansieras av arbetsmarknadsavgiften.',
+          },
+        ],
       },
     },
     {

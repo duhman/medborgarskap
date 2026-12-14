@@ -1,41 +1,47 @@
 #!/usr/bin/env node
-/** Prove new gates fail baseline fcf692a mp4 and pass current public/og-preview.mp4. */
+/** Keep the package's focused OG regression command useful without proof files. */
 import { spawnSync } from 'node:child_process'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
-const proof = join(root, 'scripts/og-preview/proof')
-const baseline = join(proof, 'baseline-fcf692a.mp4')
-const current = join(root, 'public/og-preview.mp4')
+const video = join(root, 'public/og/study-v2.mp4')
+const model = `${video}.model.json`
+const poster = join(root, 'public/og/study-v2.png')
 
-function runCheck(video) {
-  return spawnSync(process.execPath, ['scripts/check-og-preview-video.mjs', '--video', video, '--proof-dir', proof], {
+function check(videoPath, modelPath) {
+  return spawnSync(process.execPath, ['scripts/check-og-preview-video.mjs', '--video', videoPath, '--model', modelPath, '--poster', poster], {
     cwd: root,
     encoding: 'utf8',
   })
 }
 
-if (!existsSync(baseline)) {
-  console.error(
-    'Missing baseline-fcf692a.mp4; run: git show fcf692a:public/og-preview.mp4 > scripts/og-preview/proof/baseline-fcf692a.mp4',
-  )
+if (!existsSync(video) || !existsSync(model)) {
+  console.error('Missing study-v2 assets; run npm run record:og-preview after a production build.')
   process.exit(1)
 }
 
-const base = runCheck(baseline)
-const cur = runCheck(current)
-
-console.log(`baseline exit=${base.status ?? 'null'}`)
-console.log(`current exit=${cur.status ?? 'null'}`)
-
-if (base.status === 0) {
-  console.error('Expected baseline to fail OG_PREVIEW_CHECK')
-  process.exit(1)
+const current = check(video, model)
+if (current.status !== 0) {
+  process.stderr.write(current.stdout + current.stderr)
+  process.exit(current.status ?? 1)
 }
-if (cur.status !== 0) {
-  console.error('Expected current video to pass OG_PREVIEW_CHECK')
-  process.exit(1)
+
+const temp = await mkdtemp(join(tmpdir(), 'medborgarskap-og-regression-'))
+try {
+  const corrupt = join(temp, 'corrupt.mp4')
+  const bytes = Buffer.from(await readFile(video))
+  bytes[Math.max(0, bytes.length - 64)] ^= 0x01
+  await writeFile(corrupt, bytes)
+  const corruptCheck = check(corrupt, model)
+  if (corruptCheck.status === 0 || !/SHA-256/.test(corruptCheck.stdout + corruptCheck.stderr)) {
+    console.error('Expected corrupt clip to fail the provenance hash gate.')
+    process.exit(1)
+  }
+  console.log('OG_GATE_REGRESSION_OK')
+} finally {
+  await rm(temp, { recursive: true, force: true })
 }
-console.log('OG_GATE_REGRESSION_OK')

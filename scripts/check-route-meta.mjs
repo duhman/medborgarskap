@@ -27,13 +27,10 @@ if (!app.includes('applyRouteDocumentMeta')) {
   fail('src/App.tsx must call applyRouteDocumentMeta from the router (DocumentTitle hook).')
 }
 
-const staticRoutes = new Set(['/'])
-if (!app.includes('<Route index')) {
-  fail('Expected a home Route index in src/App.tsx.')
-}
-
-for (const match of app.matchAll(/<Route\s+path="([^:"*]+)"/g)) {
-  staticRoutes.add(`/${match[1].replace(/^\/+/, '')}`)
+const routeTable = read('src/routes/paths.ts')
+const staticRoutes = new Set([...routeTable.matchAll(/path: '(\/[^':*]*)'/g)].map((match) => match[1]))
+if (!staticRoutes.has('/') || !app.includes('routes.map(')) {
+  fail('Expected App.tsx to render the shared route table including the home page.')
 }
 
 const staticPageNames = [...titleSrc.matchAll(/^\s+'(\/[^']+)':/gm)].map((m) => m[1])

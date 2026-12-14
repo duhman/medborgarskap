@@ -1,0 +1,49 @@
+.chapter-audio {
+  display: grid;
+  gap: var(--s84-space-3);
+  padding: var(--s84-space-4);
+  border: var(--s84-border) solid var(--s84-rule);
+  background: var(--s84-surface);
+}
+
+.chapter-audio > audio { display: none; }
+.chapter-audio noscript audio, .chapter-audio__fallback audio { display: block; inline-size: 100%; }
+
+.chapter-audio__controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s84-space-3);
+}
+
+.chapter-audio__toggle { white-space: nowrap; }
+.chapter-audio__timeline { min-inline-size: 0; }
+:where(.s84) .chapter-audio__timeline .s84-range { display: block; }
+.chapter-audio__tools, .chapter-audio__speed {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s84-space-2);
+}
+.chapter-audio__tools { justify-content: space-between; }
+.chapter-audio__speed select { inline-size: auto; }
+.chapter-audio__time { align-self: center; white-space: nowrap; }
+.chapter-audio__status, .chapter-audio__open { margin: 0; }
+.chapter-audio__open { display: inline-flex; align-items: center; min-block-size: var(--s84-target); inline-size: fit-content; }
+.chapter-audio__fallback { display: grid; gap: var(--s84-space-3); }
+.chapter-audio__fallback > p { margin: 0; color: var(--s84-signal-text); }
+
+@media (max-width: 33rem) {
+  .chapter-audio { padding: var(--s84-space-3); }
+  .chapter-audio__controls { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .chapter-audio__toggle { inline-size: 100%; }
+  .chapter-audio__timeline { grid-column: 1 / -1; grid-row: 2; }
+}
+
+@media (scripting: none) {
+  .chapter-audio__controls, .chapter-audio__speed, .chapter-audio__status { display: none; }
+}
+
+@media (forced-colors: active) {
+  .chapter-audio__fallback > p { color: CanvasText; }
+}

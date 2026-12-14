@@ -1,343 +1,227 @@
 #!/usr/bin/env node
 /**
- * Acceptance checks for public/og-preview.mp4 (brief section 9 + enforced local gate).
- * Usage: node scripts/check-og-preview-video.mjs [--video path] [--proof-dir dir]
+ * Read-only acceptance checks for public/og/study-v2.mp4.
+ * The checker only uses a disposable system temp directory; it never refreshes
+ * a proof, sidecar, poster, or source asset.
  */
+import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises'
+import { existsSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { beatAtFrame, FPS, HEIGHT, TOTAL_FRAMES, WIDTH, DURATION_S, BODY_TOP } from './og-preview/timing.mjs'
-import { frameMeanWithinPaperBand, offPaletteRatio, rgbMeanFromBuffer } from './og-preview/palette.mjs'
-import { bandRegionSsim, computeSsim } from './og-preview/ssim.mjs'
-import { ocrPng, ocrViolations, ocrWords, terminateOcr } from './og-preview/ocr.mjs'
-import {
-  paperBandGate,
-  bodyTransitionMinChannelGate,
-  safeMarginGate,
-  minTextHeightGate,
-  overlappingOcrLinesGate,
-  citationRedHueGateBody,
-  cssFontSizeGate,
-  bodyWordmarkLeakGate,
-} from './og-preview/gates.mjs'
-import { compositeFrame } from './og-preview/compositor.mjs'
+import { SOURCES } from './og-preview/sources.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const defaultVideo = join(root, 'public/og-preview.mp4')
-const defaultProof = join(root, 'scripts/og-preview/proof')
+const DEFAULT_VIDEO = join(root, 'public/og/study-v2.mp4')
+const WIDTH = 1200
+const HEIGHT = 630
+const FPS = 30
+const FRAMES = 150
+const MAX_VIDEO_BYTES = 512 * 1024
+const MAX_POSTER_BYTES = 150 * 1024
 
-const args = process.argv.slice(2)
-const videoPath = args.includes('--video') ? args[args.indexOf('--video') + 1] : defaultVideo
-const proofDir = args.includes('--proof-dir') ? args[args.indexOf('--proof-dir') + 1] : defaultProof
-
-const problems = []
-const fail = (msg) => problems.push(msg)
-
-async function extractFrames(video, outDir) {
-  await mkdir(outDir, { recursive: true })
-  const r = spawnSync('ffmpeg', ['-y', '-i', video, join(outDir, 'frame-%04d.png')], { encoding: 'utf8' })
-  if (r.status !== 0) fail(`ffmpeg extract failed: ${r.stderr?.slice(-400)}`)
+function sha256(data) {
+  return createHash('sha256').update(data).digest('hex')
 }
 
-async function loadRgba(path) {
+function run(command, args) {
+  return spawnSync(command, args, { encoding: 'utf8' })
+}
+
+function parseArgs(argv) {
+  const value = (name, fallback) => {
+    const index = argv.indexOf(name)
+    return index === -1 ? fallback : argv[index + 1]
+  }
+  const video = resolve(value('--video', DEFAULT_VIDEO))
+  return {
+    video,
+    model: resolve(value('--model', `${video}.model.json`)),
+    poster: resolve(value('--poster', join(dirname(video), 'study-v2.png'))),
+    sourceRoot: resolve(value('--source-root', root)),
+  }
+}
+
+function luma(r, g, b) {
+  return 0.299 * r + 0.587 * g + 0.114 * b
+}
+
+function meanLumaDifference(a, b, region = null) {
+  const x = region?.x ?? 0
+  const y = region?.y ?? 0
+  const width = region?.width ?? WIDTH
+  const height = region?.height ?? HEIGHT
+  let total = 0
+  for (let row = y; row < y + height; row++) {
+    for (let column = x; column < x + width; column++) {
+      const i = (row * WIDTH + column) * 4
+      total += Math.abs(luma(a[i], a[i + 1], a[i + 2]) - luma(b[i], b[i + 1], b[i + 2]))
+    }
+  }
+  return total / (width * height)
+}
+
+async function rgba(path) {
   const { data, info } = await sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  return { data, width: info.width, height: info.height }
+  if (info.width !== WIDTH || info.height !== HEIGHT) throw new Error(`${path} is ${info.width}x${info.height}`)
+  return data
 }
 
-const bodyLayoutForKey = (key) => (key === 'quiz-q' || key === 'quiz-r' ? 'quiz' : 'default')
-
-async function bodyReferenceRgba(bodyPng, bandPng, key) {
-  const png = await compositeFrame({ bandPng, bodyPng, bodyAlpha: 1, bodyLayout: bodyLayoutForKey(key) })
-  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  const rowBytes = info.width * 4
-  const start = BODY_TOP * rowBytes
-  return { data: data.subarray(start), width: info.width, height: info.height - BODY_TOP }
+function check(condition, message, problems) {
+  if (!condition) problems.push(message)
 }
 
-function bodyRegionSsim(frameData, ref, width) {
-  const rowBytes = width * 4
-  const start = BODY_TOP * rowBytes
-  const bodyFrame = frameData.subarray(start)
-  const refData = ref.data
-  const h = Math.min(bodyFrame.length, refData.length) / rowBytes
-  const bytes = Math.floor(h) * rowBytes
-  return computeSsim(bodyFrame.subarray(0, bytes), refData.subarray(0, bytes), width, Math.floor(h))
-}
-
-function madRgb(a, b) {
-  let s = 0
-  const px = a.length / 4
-  for (let i = 0; i < a.length; i += 4) {
-    s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])
+export async function verifySources(sourceRoot, sources, required = SOURCES) {
+  const problems = []
+  if (!sources || typeof sources !== 'object' || Array.isArray(sources)) return ['sources is missing or invalid']
+  for (const sourcePath of required) {
+    if (!Object.hasOwn(sources, sourcePath)) problems.push(`source unrecorded: ${sourcePath}`)
   }
-  return s / px / 3
-}
-
-function ghostViolations(frame, expected, foreign) {
-  const madClean = madRgb(frame, expected)
-  for (const alpha of [0.3, 0.4, 0.5]) {
-    const ghost = Buffer.alloc(frame.length)
-    for (let i = 0; i < frame.length; i += 4) {
-      ghost[i] = expected[i] * (1 - alpha) + foreign[i] * alpha
-      ghost[i + 1] = expected[i + 1] * (1 - alpha) + foreign[i + 1] * alpha
-      ghost[i + 2] = expected[i + 2] * (1 - alpha) + foreign[i + 2] * alpha
+  for (const [sourcePath, expectedHash] of Object.entries(sources)) {
+    if (typeof sourcePath !== 'string' || typeof expectedHash !== 'string' || !/^[a-f0-9]{64}$/.test(expectedHash)) {
+      problems.push(`invalid source manifest entry ${String(sourcePath)}`)
+      continue
     }
-    if (madRgb(frame, ghost) + 0.35 < madClean) return true
+    if (isAbsolute(sourcePath) || sourcePath.split(/[\\/]/).includes('..')) {
+      problems.push(`source path escapes root: ${sourcePath}`)
+      continue
+    }
+    const file = resolve(sourceRoot, sourcePath)
+    if (!file.startsWith(`${sourceRoot}/`) && file !== sourceRoot) {
+      problems.push(`source path escapes root: ${sourcePath}`)
+      continue
+    }
+    if (!existsSync(file)) {
+      problems.push(`source missing: ${sourcePath}`)
+      continue
+    }
+    if (sha256(await readFile(file)) !== expectedHash) problems.push(`source drift: ${sourcePath}`)
   }
-  return false
+  return problems
 }
 
-function errorRedRatio(data) {
-  let hit = 0
-  const n = data.length / 4
-  for (let i = 0; i < data.length; i += 4) {
-    if (data[i] === 0xb8 && data[i + 1] === 0x32 && data[i + 2] === 0x2a) hit++
-  }
-  return hit / n
+async function decodeFrames(video, directory) {
+  const extraction = run('ffmpeg', ['-v', 'error', '-xerror', '-i', video, join(directory, 'frame-%04d.png')])
+  if (extraction.status !== 0) throw new Error(`ffmpeg decode failed: ${extraction.stderr.trim().slice(-600)}`)
+  return (await readdir(directory)).filter((name) => name.endsWith('.png')).sort()
 }
 
-async function main() {
-  if (!existsSync(videoPath)) fail(`missing video ${videoPath}`)
+async function checkCandidate({ video, model: modelPath, poster, sourceRoot }) {
+  const problems = []
+  check(existsSync(video), `missing video ${video}`, problems)
+  check(existsSync(modelPath), `missing model ${modelPath}`, problems)
+  check(existsSync(poster), `missing poster ${poster}`, problems)
+  if (problems.length) return problems
 
-  const probe = spawnSync(
-    'ffprobe',
-    ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate,duration', '-of', 'json', videoPath],
-    { encoding: 'utf8' },
-  )
-  const stream = JSON.parse(probe.stdout || '{}').streams?.[0]
+  let model
+  try {
+    model = JSON.parse(await readFile(modelPath, 'utf8'))
+  } catch (error) {
+    return [`invalid model JSON: ${error instanceof Error ? error.message : String(error)}`]
+  }
+  const videoBytes = await readFile(video)
+  const posterBytes = await readFile(poster)
+  check(model.schema === 'splice-84-link-preview-pattern-a/v1', 'unexpected model schema', problems)
+  check(model.pattern === 'A', 'model is not Pattern A', problems)
+  check(model.verified === true, 'model is not verified', problems)
+  check(model.sha256 === sha256(videoBytes), 'video SHA-256 does not match model', problems)
+  check(model.poster?.sha256 === sha256(posterBytes), 'poster SHA-256 does not match model', problems)
+  check(model.interface_root === '.', 'interface_root must be project-relative .', problems)
+  check(typeof model.action === 'string' && model.action.includes('D (21 län)') && model.action.includes('reset'), 'model action is incomplete', problems)
+  check(model.compositor?.width === WIDTH * 2 && model.compositor?.height === HEIGHT * 2 && model.compositor?.device_scale_factor === 2, 'model compositor dimensions are invalid', problems)
+  check(model.compositor?.fps === FPS && model.compositor?.frames === FRAMES, 'model compositor timing is invalid', problems)
+  check(model.first_frame_sha256 === model.last_frame_sha256, 'lossless endpoint hashes differ', problems)
+  check(typeof model.og_title === 'string' && model.og_title === 'Medborgarskapsprovet: gratis övningsfrågor och studiehjälp', 'og:title is missing or incorrect', problems)
+  check(Array.isArray(model.text_items) && model.text_items.length > 0 &&
+    model.text_items.every((item) => typeof item.text === 'string' && item.px >= 28),
+  'rendered text must have a cap height of at least 28px', problems)
+  const sourceProblems = await verifySources(sourceRoot, model.sources)
+  problems.push(...sourceProblems)
+
+  const probe = run('ffprobe', [
+    '-v', 'error', '-show_entries',
+    'stream=codec_name,codec_type,width,height,pix_fmt,avg_frame_rate,r_frame_rate,color_space,color_transfer,color_primaries,color_range:format=size',
+    '-of', 'json', video,
+  ])
+  if (probe.status !== 0) return [...problems, `ffprobe failed: ${probe.stderr.trim().slice(-600)}`]
+  const report = JSON.parse(probe.stdout)
+  const streams = report.streams ?? []
+  const videoStreams = streams.filter((stream) => stream.codec_type === 'video')
+  const audioStreams = streams.filter((stream) => stream.codec_type === 'audio')
+  const stream = videoStreams[0]
+  check(videoStreams.length === 1, `video stream count ${videoStreams.length}, expected 1`, problems)
+  check(audioStreams.length === 0, `audio stream count ${audioStreams.length}, expected 0`, problems)
   if (stream) {
-    if (Number(stream.width) !== WIDTH || Number(stream.height) !== HEIGHT) fail(`dimensions ${stream.width}x${stream.height}`)
-    const fpsParts = String(stream.r_frame_rate).split('/')
-    const fps = Number(fpsParts[0]) / Number(fpsParts[1] || 1)
-    if (Math.abs(fps - FPS) > 0.5) fail(`fps ${fps}`)
-    if (Math.abs(Number(stream.duration) - DURATION_S) > 0.11) fail(`duration ${stream.duration}s`)
+    check(stream.codec_name === 'h264', `codec ${stream.codec_name}, expected h264`, problems)
+    check(stream.width === WIDTH && stream.height === HEIGHT, `dimensions ${stream.width}x${stream.height}`, problems)
+    check(stream.pix_fmt === 'yuv420p', `pixel format ${stream.pix_fmt}`, problems)
+    check(stream.avg_frame_rate === '30/1' && stream.r_frame_rate === '30/1', `frame rate ${stream.avg_frame_rate}/${stream.r_frame_rate}`, problems)
+    check(stream.color_space === 'bt709' && stream.color_transfer === 'bt709' && stream.color_primaries === 'bt709', 'BT.709 colour tags are incomplete', problems)
+    check(stream.color_range === 'tv', `colour range ${stream.color_range}`, problems)
   }
+  check(statSync(video).size <= MAX_VIDEO_BYTES, `video exceeds ${MAX_VIDEO_BYTES} bytes`, problems)
+  check(statSync(poster).size <= MAX_POSTER_BYTES, `poster exceeds ${MAX_POSTER_BYTES} bytes`, problems)
+  const moov = videoBytes.indexOf(Buffer.from('moov'))
+  const mdat = videoBytes.indexOf(Buffer.from('mdat'))
+  check(moov >= 0 && mdat >= 0 && moov < mdat, 'MP4 is not fast-start (moov must precede mdat)', problems)
 
-  const refPath = join(proofDir, 'reference-frame.png')
-  if (!existsSync(refPath)) fail('missing proof reference-frame.png; run record-og-preview-video.mjs first')
-  const bandPng = await readFile(refPath)
-  let fontMetrics = null
-  const fontMetricsPath = join(proofDir, 'font-metrics.json')
-  if (existsSync(fontMetricsPath)) {
-    fontMetrics = JSON.parse(await readFile(fontMetricsPath, 'utf8'))
+  let posterMeta
+  try {
+    posterMeta = await sharp(poster).metadata()
+  } catch (error) {
+    problems.push(`poster cannot be read: ${error instanceof Error ? error.message : String(error)}`)
   }
+  if (posterMeta) check(posterMeta.width === WIDTH && posterMeta.height === HEIGHT, `poster dimensions ${posterMeta.width}x${posterMeta.height}`, problems)
 
-  const bodies = {}
-  const bodyRefs = {}
-  for (const name of ['listen', 'quiz-q', 'quiz-r', 'plan-3', 'plan-4', 'tagline', 'empty']) {
-    bodies[name] = await readFile(join(proofDir, 'bodies', `${name}.png`))
-    if (name !== 'empty') bodyRefs[name] = await bodyReferenceRgba(bodies[name], bandPng, name)
-  }
-
-  const beatBodyKey = {
-    listen: 'listen',
-    'quiz-q': 'quiz-q',
-    'quiz-r': 'quiz-r',
-    'plan-3': 'plan-3',
-    'plan-4': 'plan-4',
-    tagline: 'tagline',
-    trans: 'empty',
-  }
-
-  const expectedCache = {}
-  async function expectedForBeat(beat) {
-    if (expectedCache[beat]) return expectedCache[beat]
-    const key = beatBodyKey[beat] ?? 'empty'
-    const alpha = beat === 'trans' ? 0 : 1
-    const png = await compositeFrame({
-      bandPng,
-      bodyPng: bodies[key],
-      bodyAlpha: alpha,
-      bodyLayout: bodyLayoutForKey(key),
-    })
-    expectedCache[beat] = await loadRgba(png)
-    return expectedCache[beat]
-  }
-
-  const fullForeign = {}
-  for (const name of Object.keys(bodies)) {
-    if (name === 'empty') continue
-    const png = await compositeFrame({
-      bandPng,
-      bodyPng: bodies[name],
-      bodyAlpha: 1,
-      bodyLayout: bodyLayoutForKey(name),
-    })
-    fullForeign[name] = (await loadRgba(png)).data
-  }
-
-  let frameSourceDir = join(proofDir, 'frames')
-  let pngs = (await readdir(frameSourceDir).catch(() => [])).filter((f) => f.endsWith('.png')).sort()
-  const useCachedFrames = videoPath === defaultVideo && pngs.length === TOTAL_FRAMES
-  if (!useCachedFrames) {
-    const extractDir = join(proofDir, 'check-frames')
-    await extractFrames(videoPath, extractDir)
-    frameSourceDir = extractDir
-    pngs = (await readdir(extractDir)).filter((f) => f.endsWith('.png')).sort()
-  }
-  if (pngs.length !== TOTAL_FRAMES) fail(`frame count ${pngs.length}, expected ${TOTAL_FRAMES}`)
-
-  const first = await loadRgba(join(frameSourceDir, pngs[0]))
-  const last = await loadRgba(join(frameSourceDir, pngs[pngs.length - 1]))
-  const loopSsim = computeSsim(first.data, last.data, WIDTH, HEIGHT)
-  if (loopSsim < 0.997) fail(`loop SSIM ${loopSsim.toFixed(4)} < 0.997`)
-
-  let sawEmptyTransition = false
-  const textHeightChecked = new Set()
-  const overlapChecked = new Set()
-  const citationHueChecked = new Set()
-  const wordmarkChecked = new Set()
-
-  const frameBuffers = []
-  for (const f of pngs) frameBuffers.push(await loadRgba(join(frameSourceDir, f)))
-
-  for (let i = 0; i < pngs.length; i++) {
-    if (i === pngs.length - 1 && loopSsim >= 0.999) continue
-    if (i % 50 === 0) console.log(`check:og-preview frame ${i}/${pngs.length}`)
-    const beat = beatAtFrame(i)
-    const { data, width, height } = frameBuffers[i]
-    const mean = rgbMeanFromBuffer(data, width, height)
-    if (!paperBandGate(mean)) fail(`frame ${i} paper-band gate (mean outside paper L band)`)
-    if (!bodyTransitionMinChannelGate(data, width, height, beat)) {
-      fail(`frame ${i} body gutter min channel < 200 during transition`)
-    }
-    if (!safeMarginGate(data, width, height)) fail(`frame ${i} safe-margin gate (non-paper in 60px side inset)`)
-    if (beat !== 'trans' && beat !== 'quiz-r' && offPaletteRatio(data, width, height, 12) > 0.02) {
-      fail(`frame ${i} off-palette > 2%`)
-    }
-    if (beat === 'quiz-r' && errorRedRatio(data) > 0.001) fail(`frame ${i} error red in correct-only beat`)
-
-    if (bandRegionSsim(first.data, data, WIDTH) < 0.999) fail(`frame ${i} band SSIM < 0.999`)
-
-    if (beat === 'trans') {
-      const rowBytes = width * 4
-      const bodyStart = BODY_TOP * rowBytes
-      const body = data.subarray(bodyStart)
-      const bodyMean = rgbMeanFromBuffer(body, width, height - BODY_TOP)
-      if (frameMeanWithinPaperBand(bodyMean)) sawEmptyTransition = true
-    }
-
-    const fullPng = await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer()
-    const bodyPng = await sharp(data, { raw: { width, height, channels: 4 } })
-      .extract({ left: 0, top: BODY_TOP, width, height: height - BODY_TOP })
-      .png()
-      .toBuffer()
-    const text = `${await ocrPng(fullPng)} ${await ocrPng(bodyPng)}`
-    const ocrIssues = ocrViolations(text, beat)
-    if (ocrIssues.length) fail(`frame ${i} (${beat}) OCR: ${ocrIssues.join('; ')}`)
-
-    if (beat !== 'trans' && !textHeightChecked.has(beat)) {
-      textHeightChecked.add(beat)
-      const lines = await ocrWords(bodyPng)
-      const thIssues = minTextHeightGate(lines, beat)
-      const skipOcrHeight =
-        fontMetrics && (beat === 'quiz-q' || beat === 'quiz-r' || (beat === 'listen' && fontMetrics.listenTitlePx >= 29))
-      if (thIssues.length && ocrIssues.length === 0 && !skipOcrHeight) {
-        fail(`frame ${i} (${beat}) text-height: ${thIssues.join('; ')}`)
-      }
-      if ((beat === 'quiz-q' || beat === 'quiz-r') && !overlapChecked.has(beat)) {
-        overlapChecked.add(beat)
-        const ov = overlappingOcrLinesGate(lines)
-        if (ov.length) fail(`frame ${i} (${beat}) overlap: ${ov.join('; ')}`)
-      }
-      if ((beat === 'quiz-q' || beat === 'quiz-r') && !wordmarkChecked.has(beat)) {
-        wordmarkChecked.add(beat)
-        const fullLines = await ocrWords(fullPng)
-        const wm = bodyWordmarkLeakGate(fullLines)
-        if (wm.length) fail(`frame ${i} (${beat}) wordmark leak: ${wm.join('; ')}`)
-      }
-    }
-
-    if (beat === 'quiz-r' && !citationHueChecked.has('quiz-r')) {
-      citationHueChecked.add('quiz-r')
-      const linesForHue = await ocrWords(bodyPng)
-      const citeLine = linesForHue.find((ln) => /Sverige i fokus|Kapitel 4/i.test(ln.text))
-      const pad = 8
-      const bbox = citeLine
-        ? {
-            x0: citeLine.x0 - pad,
-            y0: citeLine.y0 - pad,
-            x1: citeLine.x1 + pad,
-            y1: citeLine.y1 + pad,
-          }
-        : null
-      const bodyOnly = await loadRgba(bodyPng)
-      const hueIssues = citationRedHueGateBody(bodyOnly.data, bodyOnly.width, bodyOnly.height, bbox)
-      if (hueIssues.length) fail(`frame ${i} (${beat}) citation hue: ${hueIssues.join('; ')}`)
-    }
-
-    if (beat === 'quiz-q' && bodyRegionSsim(data, bodyRefs['quiz-q'], WIDTH) < 0.96) {
-      fail(`frame ${i} quiz-q body SSIM below 0.96`)
-    }
-
-    if (beat !== 'trans') {
-      const rowBytes = width * 4
-      const bodyStart = BODY_TOP * rowBytes
-      const bodyFrame = data.subarray(bodyStart)
-      const expected = await expectedForBeat(beat)
-      const bodyExpected = expected.data.subarray(bodyStart)
-      for (const [foreignKey, foreignData] of Object.entries(fullForeign)) {
-        const currentKey = beatBodyKey[beat]
-        if (foreignKey === currentKey) continue
-        const bodyForeign = foreignData.subarray(bodyStart)
-        if (ghostViolations(bodyFrame, bodyExpected, bodyForeign)) {
-          fail(`frame ${i} ghost crossfade vs ${foreignKey}`)
-          break
+  const frameDir = await mkdtemp(join(tmpdir(), 'medborgarskap-og-check-'))
+  try {
+    const frames = await decodeFrames(video, frameDir)
+    check(frames.length === FRAMES, `frame count ${frames.length}, expected ${FRAMES}`, problems)
+    if (frames.length) {
+      const first = await rgba(join(frameDir, frames[0]))
+      const last = await rgba(join(frameDir, frames[frames.length - 1]))
+      const posterRgba = await rgba(poster)
+      check(meanLumaDifference(first, posterRgba) < 3, 'poster differs from decoded first frame', problems)
+      check(meanLumaDifference(first, last) < 1.5, 'decoded loop seam exceeds 1.5 luma MAD', problems)
+      let peakChange = 0
+      for (const name of frames) {
+        const current = await rgba(join(frameDir, name))
+        peakChange = Math.max(peakChange, meanLumaDifference(first, current))
+        if (model.title_zone) {
+          const zone = model.title_zone
+          const validZone = Number.isInteger(zone.x) && Number.isInteger(zone.y) && Number.isInteger(zone.width) && Number.isInteger(zone.height) &&
+            zone.x >= 0 && zone.y >= 0 && zone.width > 0 && zone.height > 0 && zone.x + zone.width <= WIDTH && zone.y + zone.height <= HEIGHT
+          check(validZone, 'invalid title zone', problems)
+          if (validZone) check(meanLumaDifference(first, current, zone) < 0.5, `title zone changes in ${name}`, problems)
         }
       }
+      check(peakChange > 0.5, 'decoded clip has no visible interface action', problems)
     }
+  } catch (error) {
+    problems.push(error instanceof Error ? error.message : String(error))
+  } finally {
+    await rm(frameDir, { recursive: true, force: true })
   }
-
-  if (!sawEmptyTransition) fail('no empty-body transition frame detected')
-
-  for (const beat of ['listen', 'quiz-q', 'quiz-r']) {
-    for (const msg of cssFontSizeGate(fontMetrics, beat)) fail(`font-metrics (${beat}): ${msg}`)
-  }
-
-  await terminateOcr()
-
-  if (videoPath === defaultVideo) {
-    const thumbW = Math.round(WIDTH / 4)
-    const thumbH = Math.round(HEIGHT / 4)
-    const cols = 10
-    const rows = Math.ceil(pngs.length / cols)
-    const composites = []
-    for (let idx = 0; idx < pngs.length; idx++) {
-      composites.push({
-        input: await sharp(join(frameSourceDir, pngs[idx])).resize({ width: thumbW, height: thumbH }).toBuffer(),
-        left: (idx % cols) * thumbW,
-        top: Math.floor(idx / cols) * thumbH,
-      })
-    }
-    const strip = await sharp({
-      create: { width: thumbW * cols, height: thumbH * rows, channels: 3, background: '#FAF7F1' },
-    })
-      .composite(composites)
-      .png()
-      .toBuffer()
-
-    await mkdir(proofDir, { recursive: true })
-    await writeFile(join(proofDir, 'frame-strip.png'), strip)
-    await writeFile(join(proofDir, 'loop-first.png'), await readFile(join(frameSourceDir, pngs[0])))
-    await writeFile(join(proofDir, 'loop-last.png'), await readFile(join(frameSourceDir, pngs[pngs.length - 1])))
-    await writeFile(
-      join(proofDir, 'check-report.json'),
-      JSON.stringify({ video: videoPath, loopSsim, frames: pngs.length, problems, ok: problems.length === 0 }, null, 2),
-    )
-  }
-
-  if (problems.length) {
-    console.error('OG_PREVIEW_CHECK_FAILED')
-    for (const p of problems) console.error(`- ${p}`)
-    process.exit(1)
-  }
-  console.log('OG_PREVIEW_CHECK_OK')
+  return problems
 }
 
-main().catch((e) => {
-  console.error(e)
-  process.exit(1)
-})
+export async function main(argv = process.argv.slice(2)) {
+  const problems = await checkCandidate(parseArgs(argv))
+  if (problems.length) {
+    console.error('OG_PREVIEW_CHECK_FAILED')
+    for (const problem of problems) console.error(`- ${problem}`)
+    return 1
+  }
+  console.log('OG_PREVIEW_CHECK_OK')
+  return 0
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().then((code) => process.exit(code)).catch((error) => {
+    console.error(`OG_PREVIEW_CHECK_FAILED\n- ${error instanceof Error ? error.message : String(error)}`)
+    process.exit(1)
+  })
+}

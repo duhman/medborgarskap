@@ -8,7 +8,7 @@ export type FaqEntry = {
   sources: Array<OfficialSource | { publisher: 'Prova medborgarskap'; label: string; url: string; checkedAt: string }>
 }
 
-const CHECKED = '2026-11-17'
+const CHECKED = '2026-12-14'
 
 const UHR_OM = 'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/'
 const UHR_MATERIAL = 'https://www.uhr.se/medborgarskapsprovet/utbildningsmaterial/'
@@ -29,13 +29,13 @@ const uhrResult: OfficialSource = {
   publisher: 'UHR',
   label: 'Resultaten från medborgarskapsprovet i samhällskunskap klara',
   url: UHR_RESULT,
-  checkedAt: '2026-11-17',
+  checkedAt: '2026-12-14',
 }
 const mvVuxna: OfficialSource = {
   publisher: 'Migrationsverket',
   label: 'Medborgarskap för vuxna',
   url: MV_VUXNA,
-  checkedAt: '2026-11-17',
+  checkedAt: '2026-12-14',
 }
 
 /**
@@ -69,7 +69,7 @@ export const faqEntries: FaqEntry[] = [
     id: 'vem-maste',
     question: 'Vem måste skriva medborgarskapsprovet?',
     answer: [
-      'Kravet på kunskaper om det svenska samhället gäller dig som är mellan 16 och 66 år och ansöker om svenskt medborgarskap. Provet skrivs av den som inte kan visa kunskaperna på något annat sätt.',
+      'Kravet på kunskaper om det svenska samhället gäller dig som har fyllt 16 men ännu inte 67 år och ansöker om svenskt medborgarskap. Provet skrivs av den som inte kan visa kunskaperna på något annat sätt.',
       'Det är Migrationsverket som avgör vem som får skriva provet. Du kan bara anmäla dig om du har fått ett brev från Migrationsverket.',
       'Statslösa personer som är födda i Sverige och är under 21 år, och nordiska medborgare som har gjort en anmälan om svenskt medborgarskap, är undantagna från kunskapskraven. Du kan också bli undantagen om du har en funktionsnedsättning eller andra skäl som gör att du inte kan uppfylla kraven.',
     ],
@@ -101,7 +101,7 @@ export const faqEntries: FaqEntry[] = [
     question: 'Vilka andra krav finns för att bli svensk medborgare?',
     answer: [
       'Kunskapskraven är bara en del. Sedan 6 juni 2026 ska du som huvudregel ha bott i Sverige sammanhängande i minst åtta år. Du ska kunna styrka din identitet, kunna försörja dig (minst tre inkomstbasbelopp om året, 250 200 kronor före skatt för 2026) och ha levt ett skötsamt och hederligt liv.',
-      'Du behöver också permanent uppehållstillstånd, uppehållsstatus, uppehållsrätt, uppehållskort eller medborgarskap i ett annat nordiskt land, men det finns undantag. Kortare hemvisttid gäller i vissa fall, till exempel för nordiska medborgare. Läs vad som gäller just dig hos Migrationsverket innan du lägger tid på att plugga.',
+      'Du behöver också permanent uppehållstillstånd, uppehållsstatus, uppehållsrätt, uppehållskort eller medborgarskap i ett annat nordiskt land, men det finns undantag. Kortare hemvisttid gäller bland annat för nordiska medborgare och tidigare svenska medborgare (två år), vissa som bor med en svensk medborgare (sju år), personer under 21 år (sju år), statslösa (fem år) och personer med flyktingstatusförklaring (sju år). Läs vad som gäller just dig hos Migrationsverket innan du lägger tid på att plugga.',
     ],
     sources: [mvVuxna],
   },
@@ -109,7 +109,7 @@ export const faqEntries: FaqEntry[] = [
     id: 'vad-ska-jag-lasa',
     question: 'Vad ska jag läsa inför provet?',
     answer: [
-      'UHR har tagit fram utbildningsmaterialet Sverige i fokus, som finns gratis som PDF och som ljudfiler. Det är det material som provet bygger på.',
+      'UHR har tagit fram utbildningsmaterialet Sverige i fokus. Det är UHR:s material för att förbereda sig inför provet och finns gratis som PDF och ljudfiler.',
       'UHR står inte bakom övningsprov som andra har gjort, och det gäller också den här sidan. Våra övningsfrågor bygger på Sverige i fokus och visar var i materialet svaret står, men de är ett komplement till att läsa materialet.',
     ],
     sources: [uhrMaterial],
@@ -163,7 +163,8 @@ export const faqEntries: FaqEntry[] = [
     id: 'anpassningar',
     question: 'Kan jag få hjälp eller anpassningar på provet?',
     answer: [
-      'Ja. Om du behöver särskilt stöd kan du ansöka om anpassning hos UHR. Det finns två typer: anpassning av själva provet och anpassning av den fysiska provmiljön.',
+      'Ja. UHR kan erbjuda anpassning om en funktionsnedsättning eller andra personliga förhållanden gör att du behöver särskilt stöd för att genomföra provet. I de flesta fall behöver du visa behovet med ett intyg.',
+      'UHR ser över vilka anpassningar som kan erbjudas för provet 2027. Uppdaterad information ska publiceras under våren 2027.',
     ],
     sources: [{ publisher: 'UHR', label: 'Anpassningar', url: UHR_ANPASSNINGAR, checkedAt: CHECKED }],
   },

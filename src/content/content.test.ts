@@ -4,6 +4,7 @@ import { loadChapter, preloadRouteData } from './chapters/load'
 import { chapterMetaList, chapterPageRanges, SOURCE_PDF_VERSION, totalQuestionCount } from './chapters/meta'
 import { faqEntries } from './faq'
 import { officialSampleQuestions } from './officialSamples'
+import { chapterNumberOfId } from '../lib/review'
 import { validateChapterQuestions } from './types'
 
 describe('chapter catalog', () => {
@@ -19,6 +20,9 @@ describe('chapter catalog', () => {
     for (const ch of chapters) {
       expect(ch.questions.length).toBeGreaterThanOrEqual(5)
       expect(validateChapterQuestions(ch.questions)).toEqual([])
+      for (const question of ch.questions) {
+        expect(chapterNumberOfId(question.id), question.id).toBe(ch.number)
+      }
     }
   })
 
@@ -129,6 +133,11 @@ describe('chapter catalog', () => {
     }
     await expect(loadChapter('finns-inte')).rejects.toThrow()
     await expect(preloadRouteData('/kapitel/finns-inte')).resolves.toBeUndefined()
+  })
+
+  it('does not eagerly load all chapters for saved or mistakes practice', async () => {
+    await expect(preloadRouteData('/ovning/sparade')).resolves.toBeUndefined()
+    await expect(preloadRouteData('/ovning/mina-fel')).resolves.toBeUndefined()
   })
 })
 

@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config'
  * Fonts used above the fold on every page. Preloading them means they usually arrive before the
  * first paint, so text does not jump when the web font replaces the fallback (layout shift).
  */
-const CRITICAL_FONTS = /^assets\/(jost-latin-(400|500|600)|ibm-plex-serif-latin-600|ibm-plex-mono-latin-500)-normal-[\w-]+\.woff2$/
+const CRITICAL_FONTS = /^assets\/(?:archivo|ibm-plex-mono-latin-500-normal)-[\w-]{8}\.woff2$/
 
 function preloadCriticalFonts(): Plugin {
   return {
@@ -28,6 +28,7 @@ function preloadCriticalFonts(): Plugin {
 }
 
 export default defineConfig({
+  build: { manifest: true },
   plugins: [react(), tailwindcss(), preloadCriticalFonts()],
   test: {
     environment: 'jsdom',

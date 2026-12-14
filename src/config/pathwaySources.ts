@@ -1,5 +1,5 @@
 export type OfficialSource = {
-  publisher: 'Migrationsverket' | 'UHR'
+  publisher: 'Migrationsverket' | 'UHR' | 'Sveriges riksdag'
   label: string
   url: string
   checkedAt: string
@@ -11,8 +11,8 @@ const MV_VUXNA =
   'https://www.migrationsverket.se/du-vill-ansoka/svenskt-medborgarskap/medborgarskap-for-vuxna/medborgarskap-for-vuxna.html'
 const UHR_FAQ = 'https://www.uhr.se/medborgarskapsprovet/fragor-och-svar/'
 
-const MV_CHECKED = '2026-11-17'
-const UHR_CHECKED = '2026-11-17'
+const MV_CHECKED = '2026-12-14'
+const UHR_CHECKED = '2026-12-14'
 
 /**
  * Officiella källor per fråga i "Behöver jag provet?".
@@ -20,6 +20,12 @@ const UHR_CHECKED = '2026-11-17'
  */
 export const pathwaySources: Record<PathwayQuestionKey, OfficialSource[]> = {
   age: [
+    {
+      publisher: 'Sveriges riksdag',
+      label: 'Lag om svenskt medborgarskap, 11 och 12 §§',
+      url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-200182-om-svenskt-medborgarskap_sfs-2001-82/',
+      checkedAt: '2026-12-14',
+    },
     {
       publisher: 'Migrationsverket',
       label: 'Medborgarskap för vuxna',

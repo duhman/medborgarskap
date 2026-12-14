@@ -1,6 +1,6 @@
 import { useRef, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { GfNum } from '../components/GfNum'
+import { StudyNumber } from '../components/StudyNumber'
 import { uhrStatus } from '../config/status'
 import { getAllChapters } from '../content/chapters/meta'
 import { localDay, saveStudyPlan, useProgressState, type ProgressState } from '../lib/progress'
@@ -34,8 +34,8 @@ export function Studieplan() {
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">Planera</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Studieplan</h1>
+        <p className="s84-meta text-ink-3">Planera</p>
+        <h1 className="s84-heading">Studieplan</h1>
         <p className="text-ink-2">
           Få en plan vecka för vecka genom de 13 kapitlen i Sverige i fokus, med veckor för
           repetition på slutet. Planen bockar av kapitel när du har övat dem. Den sparas bara i din
@@ -67,14 +67,14 @@ function Picker({ onChoose }: { onChoose: (weeks: number) => void }) {
       </h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {PLAN_WEEK_CHOICES.map((n) => (
-          <button key={n} type="button" onClick={() => onChoose(n)} className="mb-btn mb-btn--secondary flex-col gap-0 px-2 py-3">
-            <GfNum value={n} className="text-2xl leading-tight" />
+          <button key={n} type="button" onClick={() => onChoose(n)} className="s84-button s84-button--secondary flex-col gap-0 px-2 py-3">
+            <StudyNumber value={n} className="text-2xl leading-tight" />
             <span className="text-sm text-ink-2">veckor</span>
           </button>
         ))}
       </div>
       {untilApril > 1 && (
-        <button type="button" onClick={() => onChoose(untilApril)} className="mb-btn mb-btn--primary w-full">
+        <button type="button" onClick={() => onChoose(untilApril)} className="s84-button w-full">
           Fram till april 2027 ({untilApril} veckor)
         </button>
       )}
@@ -114,12 +114,12 @@ function Plan({ plan, progress, headingRef }: PlanProps) {
             'Planen är slut'
           ) : (
             <>
-              Vecka <GfNum value={now} /> av <GfNum value={plan.weeks} />
+              Vecka <StudyNumber value={now} /> av <StudyNumber value={plan.weeks} />
             </>
           )}
         </h2>
         <p>
-          <GfNum value={done} /> av 13 kapitel övade.{' '}
+          <StudyNumber value={done} /> av 13 kapitel övade.{' '}
           {ended ? (
             <>
               Den sista veckan slutade {formatDay(addDays(plan.start, plan.weeks * 7 - 1))}. Gör en ny plan längst ner om du
@@ -127,7 +127,7 @@ function Plan({ plan, progress, headingRef }: PlanProps) {
             </>
           ) : behind > 0 ? (
             <>
-              Du har <GfNum value={behind} /> kapitel kvar från tidigare
+              Du har <StudyNumber value={behind} /> kapitel kvar från tidigare
               veckor.
             </>
           ) : (
@@ -148,7 +148,7 @@ function Plan({ plan, progress, headingRef }: PlanProps) {
             >
               <h3 className="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">
                 <span>
-                  Vecka <GfNum value={w.number} />
+                  Vecka <StudyNumber value={w.number} />
                   {isNow && <span className="ml-2 text-sm font-medium text-accent">Nu</span>}
                 </span>
                 <span className="text-sm font-normal text-ink-3">

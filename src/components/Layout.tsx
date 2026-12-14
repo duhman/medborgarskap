@@ -26,16 +26,15 @@ export function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main-content" className="skip-link">
+      <a href="#main-content" className="s84-skip-link skip-link">
         Hoppa till innehåll
       </a>
-      <StatusStrip />
       <Nav />
-      <ConsentBanner />
+      <StatusStrip />
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-16 outline-none sm:pt-12"
+        className={pathname === '/' ? 'site-width main-home' : 'main-reading'}
       >
         {/* Chapter pages pause here while their questions load (see content/chapters/load.ts). */}
         {/* Keyed by path so an error on one page does not stick when the visitor moves on. */}
@@ -45,14 +44,15 @@ export function Layout() {
           </Suspense>
         </PageErrorBoundary>
       </main>
+      <ConsentBanner />
       <footer role="contentinfo" className="border-t border-line-strong bg-paper-muted">
-        <div className="mx-auto max-w-3xl space-y-8 px-4 py-10">
+        <div className="site-width space-y-6 py-8">
           <Disclaimer compact />
           <div className="grid gap-8 sm:grid-cols-2">
             <div className="space-y-2">
               <p className="mb-section-head">Medborgarskap</p>
               <nav aria-label="Medborgarskap">
-                <ul className="flex flex-wrap gap-x-5 text-[0.9375rem]">
+                <ul className="flex flex-wrap gap-x-5 text-base">
                   {siteLinks.map((l) => (
                     <li key={l.to}>
                       <Link to={l.to} className="mb-link-quiet inline-flex min-h-11 items-center">
@@ -66,7 +66,7 @@ export function Layout() {
             <div className="space-y-2">
               <p className="mb-section-head">Fler projekt</p>
               <nav aria-label="Fler projekt">
-                <ul className="flex flex-wrap gap-x-5 text-[0.9375rem]">
+                <ul className="flex flex-wrap gap-x-5 text-base">
                   {siblingSites.map((site) => (
                     <li key={site.href}>
                       <a
@@ -91,10 +91,10 @@ export function Layout() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Made by Adrian Martén
+              Av Adrian Martén
               <span className="sr-only"> (öppnas i ny flik)</span>
             </a>{' '}
-            · © <span className="gf-num">2026</span> Medborgarskap
+            · © <span className="s84-num">2026</span> Medborgarskap
           </p>
         </div>
       </footer>

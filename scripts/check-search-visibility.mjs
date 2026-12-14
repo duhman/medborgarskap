@@ -24,6 +24,11 @@ for (const url of urls) {
   assert.equal([...text.matchAll(/<meta\b[^>]*name="description"[^>]*>/g)].length, 1, url)
   assert.doesNotMatch(text, /(?:name="robots"[^>]*content="[^"]*noindex|medborgarskap\.adrianmarten\.net)/, url)
   assert.match(text, /<h1\b/, `No prerendered content: ${url}`)
+  assert.match(text, /<link rel="modulepreload" href="\/assets\/[^"]+\.js"/, `Missing page preload: ${url}`)
+  assert.equal((text.match(/property="og:video"/g) ?? []).length, Number(new URL(url).pathname === '/'), url)
+  assert.match(text, /property="og:image" content="https:\/\/provamedborgarskap\.se\/og\/study-v2\.png"/, url)
+  assert.match(text, /name="twitter:card" content="summary_large_image"/, url)
+  assert.doesNotMatch(text, /name="twitter:player/, url)
   assert.ok(text.match(/<main\b[\s\S]*?<\/main>/)?.[0].replace(/<[^>]*>/g, '').length > 100, url)
   const schemas = [...text.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
   assert.ok(schemas.length, `No structured data: ${url}`)
