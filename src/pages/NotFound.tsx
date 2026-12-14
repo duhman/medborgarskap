@@ -12,8 +12,8 @@ export function NotFound() {
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">Fel 404</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Sidan hittades inte</h1>
+        <p className="s84-meta text-ink-3">Fel 404</p>
+        <h1 className="s84-heading">Sidan hittades inte</h1>
         <p className="text-lg text-ink-2">
           Adressen finns inte, eller så har sidan flyttat. Dina svar och din studieplan finns kvar.
           Välj var du vill fortsätta.

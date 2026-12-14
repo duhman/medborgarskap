@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { GfNum } from '../components/GfNum'
+import { StudyNumber } from '../components/StudyNumber'
 import { SourceCitation } from '../components/SourceCitation'
 import { uhrStatus } from '../config/status'
 import { useAllQuestions } from '../content/chapters/load'
@@ -75,8 +75,8 @@ export function OvningProv() {
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">Övning</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Provsimulering</h1>
+        <p className="s84-meta text-ink-3">Övning</p>
+        <h1 className="s84-heading">Provsimulering</h1>
         <p className="text-ink-2">
           Frågor från alla 13 kapitel, i bokens ordning, utan facit förrän du lämnar in. Du kan gå
           fram och tillbaka och ändra dina svar. Det här är en övning, inte en kopia av provet:{' '}
@@ -131,13 +131,13 @@ function Picker({ onStart, brokenSession }: { onStart: (count: number, timed: bo
         <label className="mb-choice">
           <input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} />
           <span>
-            Med klocka, <GfNum value="1,5" /> minuter per fråga. Provet lämnas in automatiskt när tiden är ute.
+            Med klocka, <StudyNumber value="1,5" /> minuter per fråga. Provet lämnas in automatiskt när tiden är ute.
           </span>
         </label>
         <div className="grid grid-cols-3 gap-3">
           {EXAM_SIZES.map((n) => (
-            <button key={n} type="button" onClick={() => onStart(n, timed)} className="mb-btn mb-btn--secondary flex-col gap-0 px-2 py-3">
-              <GfNum value={n} className="text-2xl leading-tight" />
+            <button key={n} type="button" onClick={() => onStart(n, timed)} className="s84-button s84-button--secondary flex-col gap-0 px-2 py-3">
+              <StudyNumber value={n} className="text-2xl leading-tight" />
               <span className="text-sm text-ink-2">{timed ? `frågor, ${examMinutes(n)} min` : 'frågor'}</span>
             </button>
           ))}
@@ -153,15 +153,15 @@ function Picker({ onStart, brokenSession }: { onStart: (count: number, timed: bo
           <h2 id="history-heading" className="mb-section-head">
             Dina tidigare prov
           </h2>
-          <ol className="surface-raised divide-y divide-line-strong text-[0.9375rem]">
+          <ol className="surface-raised divide-y divide-line-strong text-base">
             {history.map((r) => (
               <li key={r.finishedAt} className="flex items-baseline justify-between gap-3 px-4 py-3">
                 <span className="text-ink-2">
-                  <GfNum value={formatDay(r.finishedAt)} />
+                  <StudyNumber value={formatDay(r.finishedAt)} />
                   {r.timed ? ', med klocka' : ''}
                 </span>
                 <span className="font-medium">
-                  <GfNum value={r.score} /> av <GfNum value={r.total} /> rätt
+                  <StudyNumber value={r.score} /> av <StudyNumber value={r.total} /> rätt
                 </span>
               </li>
             ))}
@@ -227,14 +227,14 @@ function Running({ session, questions, onSubmit, onExpire, onAbort }: RunningPro
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
         <p ref={headingRef} tabIndex={-1} className="font-medium text-ink outline-none">
-          Fråga <GfNum value={index + 1} /> av <GfNum value={total} />
+          Fråga <StudyNumber value={index + 1} /> av <StudyNumber value={total} />
         </p>
         <p className="text-ink-3">
-          <GfNum value={answered} /> besvarade
+          <StudyNumber value={answered} /> besvarade
         </p>
         <Clock deadline={session.deadline} onExpire={onExpire} />
       </div>
-      <div aria-hidden="true" className="h-2.5 bg-[var(--line)]">
+      <div aria-hidden="true" className="h-2.5 bg-line">
         <div className="mb-fill" style={{ transform: `scaleX(${answered / total})` }} />
       </div>
 
@@ -252,7 +252,7 @@ function Running({ session, questions, onSubmit, onExpire, onAbort }: RunningPro
                 checked={session.answers[q.id] === opt.id}
                 onChange={() => choose(opt.id)}
               />
-              <span className="w-4 shrink-0 font-mono text-sm font-medium text-ink-3">{LETTERS[position]}</span>
+              <span className="w-4 shrink-0 font-mono text-sm font-medium">{LETTERS[position]}</span>
               <span className="min-w-0 flex-1 hyphens-auto">{opt.text}</span>
             </label>
           )
@@ -260,15 +260,15 @@ function Running({ session, questions, onSubmit, onExpire, onAbort }: RunningPro
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-line-strong max-sm:bg-paper max-sm:px-4 max-sm:py-3">
-        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="mb-btn mb-btn--secondary">
+        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="s84-button s84-button--secondary">
           Föregående
         </button>
         {index + 1 < total ? (
-          <button type="button" onClick={() => go(index + 1)} className="mb-btn mb-btn--primary flex-1 sm:flex-none sm:min-w-44">
+          <button type="button" onClick={() => go(index + 1)} className="s84-button flex-1 sm:flex-none sm:min-w-44">
             Nästa
           </button>
         ) : (
-          <button type="button" onClick={() => setConfirming(true)} className="mb-btn mb-btn--primary flex-1 sm:flex-none sm:min-w-44">
+          <button type="button" onClick={() => setConfirming(true)} className="s84-button flex-1 sm:flex-none sm:min-w-44">
             Lämna in
           </button>
         )}
@@ -289,8 +289,8 @@ function Running({ session, questions, onSubmit, onExpire, onAbort }: RunningPro
                     onClick={() => go(i)}
                     aria-current={i === index ? 'true' : undefined}
                     aria-label={`Fråga ${i + 1}${done ? ', besvarad' : ', obesvarad'}`}
-                    className={`gf-num flex min-h-11 w-full items-center justify-center border text-sm transition-transform active:translate-y-px active:scale-[0.98] ${
-                      i === index ? 'border-ink shadow-[inset_0_0_0_1px_var(--ink)]' : 'border-line-strong'
+                    className={`s84-num flex min-h-11 w-full items-center justify-center border text-sm active:translate-y-px ${
+                      i === index ? 'border-2 border-ink' : 'border-line-strong'
                     } ${done ? 'bg-accent text-accent-on' : 'bg-raised'}`}
                   >
                     {i + 1}
@@ -307,17 +307,17 @@ function Running({ session, questions, onSubmit, onExpire, onAbort }: RunningPro
           <p id="confirm-heading" className="font-semibold">
             {answered < total ? (
               <>
-                Du har <GfNum value={total - answered} /> {total - answered === 1 ? 'obesvarad fråga' : 'obesvarade frågor'}. Lämna in ändå?
+                Du har <StudyNumber value={total - answered} /> {total - answered === 1 ? 'obesvarad fråga' : 'obesvarade frågor'}. Lämna in ändå?
               </>
             ) : (
               'Lämna in provet?'
             )}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={onSubmit} className="mb-btn mb-btn--primary">
+            <button type="button" onClick={onSubmit} className="s84-button">
               Lämna in och se resultat
             </button>
-            <button type="button" onClick={() => setConfirming(false)} className="mb-btn mb-btn--secondary">
+            <button type="button" onClick={() => setConfirming(false)} className="s84-button s84-button--secondary">
               Fortsätt svara
             </button>
           </div>
@@ -366,7 +366,7 @@ function Clock({ deadline, onExpire }: { deadline: string | null; onExpire: () =
   const low = left <= WARN_MS
   const notice = left <= 60_000 ? 'En minut kvar.' : low ? 'Fem minuter kvar.' : ''
   return (
-    <p className={`gf-num tabular-nums ${low ? 'font-semibold text-[var(--error)]' : 'text-ink-2'}`}>
+    <p className={`s84-num tabular-nums ${low ? 'font-semibold text-error' : 'text-ink-2'}`}>
       <span className="sr-only">Tid kvar: </span>
       <span role="timer" aria-live="off" aria-atomic="true">
         {formatTimeLeft(left)}
@@ -399,9 +399,9 @@ function Result({ questions, answers, byClock, onAgain }: ResultProps) {
   return (
     <div className="space-y-8">
       <section aria-labelledby="exam-result" className="space-y-4 border border-ink bg-raised p-5 sm:p-6">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">Resultat, provsimulering</p>
+        <p className="s84-meta text-ink-3">Resultat, provsimulering</p>
         <h2 id="exam-result" ref={headingRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
-          <GfNum value={result.score} /> av <GfNum value={result.total} /> rätt
+          <StudyNumber value={result.score} /> av <StudyNumber value={result.total} /> rätt
         </h2>
         {byClock && (
           <p className="text-ink-2">
@@ -411,7 +411,7 @@ function Result({ questions, answers, byClock, onAgain }: ResultProps) {
         )}
         {result.unanswered > 0 && (
           <p className="text-ink-2">
-            <GfNum value={result.unanswered} /> {result.unanswered === 1 ? 'fråga lämnades' : 'frågor lämnades'} obesvarad
+            <StudyNumber value={result.unanswered} /> {result.unanswered === 1 ? 'fråga lämnades' : 'frågor lämnades'} obesvarad
             {result.unanswered === 1 ? '' : 'e'}.
           </p>
         )}
@@ -420,7 +420,7 @@ function Result({ questions, answers, byClock, onAgain }: ResultProps) {
           publicerat någon godkäntgräns för nästa prov, så vi visar ingen här. Se i stället vilka
           kapitel som behöver mer tid.
         </p>
-        <table className="w-full text-left text-[0.9375rem]">
+        <table className="w-full text-left text-base">
           <caption className="sr-only">Rätt per kapitel</caption>
           <thead>
             <tr className="text-sm text-ink-3">
@@ -440,14 +440,14 @@ function Result({ questions, answers, byClock, onAgain }: ResultProps) {
                   <td className="py-1.5">
                     {chapter ? (
                       <Link to={`/kapitel/${chapter.slug}`} className="mb-link-quiet">
-                        <GfNum value={row.chapter} />. {chapter.title}
+                        <StudyNumber value={row.chapter} />. {chapter.title}
                       </Link>
                     ) : (
-                      <GfNum value={row.chapter} />
+                      <StudyNumber value={row.chapter} />
                     )}
                   </td>
                   <td className="py-1.5 text-right">
-                    <GfNum value={row.score} /> av <GfNum value={row.total} />
+                    <StudyNumber value={row.score} /> av <StudyNumber value={row.total} />
                   </td>
                 </tr>
               )
@@ -455,11 +455,11 @@ function Result({ questions, answers, byClock, onAgain }: ResultProps) {
           </tbody>
         </table>
         <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-          <button type="button" onClick={onAgain} className="mb-btn mb-btn--primary">
+          <button type="button" onClick={onAgain} className="s84-button">
             Nytt prov
           </button>
           {missed.length > 0 && (
-            <Link to="/ovning/mina-fel" className="mb-btn mb-btn--secondary">
+            <Link to="/ovning/mina-fel" className="s84-button s84-button--secondary">
               Öva dina fel
             </Link>
           )}
@@ -477,8 +477,8 @@ function Result({ questions, answers, byClock, onAgain }: ResultProps) {
               const correct = x.options.find((o) => o.id === x.correctOptionId)
               return (
                 <li key={x.id} className="surface-raised space-y-3 p-4 sm:p-5">
-                  <h3 className="text-[1.0625rem] font-semibold leading-snug">{x.prompt}</h3>
-                  <dl className="space-y-1 text-[0.9375rem]">
+                  <h3 className="s84-subhead">{x.prompt}</h3>
+                  <dl className="space-y-1 text-base">
                     <div className="flex gap-2">
                       <dt className="shrink-0 text-ink-3">Ditt svar:</dt>
                       <dd className="min-w-0 hyphens-auto">{chosen ? chosen.text : 'Inget svar'}</dd>
@@ -488,7 +488,7 @@ function Result({ questions, answers, byClock, onAgain }: ResultProps) {
                       <dd className="min-w-0 hyphens-auto font-medium">{correct?.text}</dd>
                     </div>
                   </dl>
-                  <p className="text-[0.9375rem] text-ink-2">{x.explanationSv}</p>
+                  <p className="text-base text-ink-2">{x.explanationSv}</p>
                   <SourceCitation source={x.source} className="text-sm text-ink-3" />
                 </li>
               )

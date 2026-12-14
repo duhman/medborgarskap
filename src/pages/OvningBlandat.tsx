@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { GfNum } from '../components/GfNum'
+import { StudyNumber } from '../components/StudyNumber'
 import { QuizRunner } from '../components/QuizRunner'
 import { useAllQuestions } from '../content/chapters/load'
 import type { QuizQuestion } from '../content/types'
@@ -48,10 +48,10 @@ export function OvningBlandat() {
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">Övning</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Blandade frågor från alla kapitel</h1>
+        <p className="s84-meta text-ink-3">Övning</p>
+        <h1 className="s84-heading">Blandade frågor från alla kapitel</h1>
         <p className="text-ink-2">
-          Slumpade frågor ur alla <GfNum value={pool.length} /> övningsfrågor, från alla 13 kapitel
+          Slumpade frågor ur alla <StudyNumber value={pool.length} /> övningsfrågor, från alla 13 kapitel
           i Sverige i fokus. Det här är inte en kopia av det riktiga provet: UHR har ännu inte
           publicerat antal frågor eller provtid för nästa tillfälle.
         </p>
@@ -68,9 +68,9 @@ export function OvningBlandat() {
                 key={n}
                 type="button"
                 onClick={() => start(n)}
-                className="mb-btn mb-btn--secondary flex-col gap-0 px-2 py-3"
+                className="s84-button s84-button--secondary flex-col gap-0 px-2 py-3"
               >
-                <GfNum value={n} className="text-2xl leading-tight" />
+                <StudyNumber value={n} className="text-2xl leading-tight" />
                 <span className="text-sm text-ink-2">frågor</span>
               </button>
             ))}

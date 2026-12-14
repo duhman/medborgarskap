@@ -8,7 +8,7 @@ export function Villkor() {
         <p className="text-sm text-ink-2">Senast uppdaterad: 24 september 2026</p>
       </header>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Syfte</h2>
         <p>
           Medborgarskap är gratis studiehjälp för dig som förbereder dig inför
@@ -17,7 +17,7 @@ export function Villkor() {
         </p>
       </section>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Ingen officiell koppling</h2>
         <p>
           Vi är inte knutna till UHR, Skolverket eller Migrationsverket. Datum, anmälan och
@@ -34,7 +34,7 @@ export function Villkor() {
         </p>
       </section>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Innehåll och provfrågor</h2>
         <p>
           Kapitelintroduktioner och övningsfrågor är egna sammanfattningar och ersätter inte
@@ -43,7 +43,7 @@ export function Villkor() {
         </p>
       </section>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Ingen garanti</h2>
         <p>
           Webbplatsen tillhandahålls i befintligt skick. Vi garanterar inte att all information
@@ -52,7 +52,7 @@ export function Villkor() {
         </p>
       </section>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Tillåten användning</h2>
         <p>
           Du får läsa och öva för eget bruk. Automatiserad insamling som överbelastar sidan
@@ -60,7 +60,7 @@ export function Villkor() {
         </p>
       </section>
 
-      <section className="space-y-2 text-sm text-ink/80">
+      <section className="space-y-2 text-sm text-ink">
         <h2 className="text-xl font-semibold text-ink">Kontakt</h2>
         <p>
           Frågor om villkoren:{' '}

@@ -6,7 +6,7 @@ Fristående övning till medborgarskapsprovet, baserad på UHR:s *Sverige i foku
 
 Medborgarskap är en personlig studiehjälp. Den är **inte** knuten till UHR, Skolverket eller Migrationsverket. Övningsfrågor är egna (utom tydligt märkta UHR-exempel på sidan Provfrågor).
 
-Se [BUILD.md](./BUILD.md) för produktbrief och MVP-scope.
+Se [BUILD.md](./BUILD.md) för produktbrief och [Splice 84](./docs/splice-84.md) för gränssnitt, typsnitt och delningsvideo.
 
 ## Kom igång
 
@@ -36,18 +36,7 @@ Vi länkar till PDF och MP3 hos UHR. Vi speglar inte PDF:en i v1.
 
 ## Uppdatera statusremsan
 
-Redigera `src/config/status.ts`:
-
-```ts
-export const uhrStatus = {
-  checkedAt: '2026-11-17', // datum då uppgifterna jämfördes med uhr.se
-  nextSitting: 'Information kommer på uhr.se',
-  registrationOpen: false,
-  notes: '...',
-}
-```
-
-**Hitta aldrig på nästa provdatum.** Följ uhr.se och Migrationsverket.
+Jämför [UHR:s provinformation](https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/) och [Migrationsverkets krav](https://www.migrationsverket.se/du-vill-ansoka/svenskt-medborgarskap/medborgarskap-for-vuxna/medborgarskap-for-vuxna.html) med [statusremsan](./src/config/status.ts) och [vanliga frågor](./src/content/faq.ts). Uppdatera kontrolldatumet när du har granskat uppgifterna. Skilj på en planerad period, ett fastställt datum och öppen anmälan.
 
 ## Innehåll och frågor
 

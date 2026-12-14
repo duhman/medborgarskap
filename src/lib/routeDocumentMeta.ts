@@ -3,7 +3,9 @@ import { getDocumentTitle } from './documentTitle'
 
 export const SITE_ORIGIN = 'https://provamedborgarskap.se'
 
-export const SITE_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`
+export const SITE_OG_IMAGE = `${SITE_ORIGIN}/og/study-v2.png`
+
+const SITE_OG_VIDEO = `${SITE_ORIGIN}/og/study-v2.mp4`
 
 /** Canonical path for provamedborgarskap.se (no trailing slash except home). */
 export function canonicalPathname(pathname: string): string {
@@ -67,4 +69,13 @@ export function applyRouteDocumentMeta(pathname: string): void {
   upsertMetaByProperty('og:image', SITE_OG_IMAGE)
   upsertMetaByProperty('og:type', 'website')
   upsertMetaByName('twitter:card', 'summary_large_image')
+  if (canonicalPathname(pathname) === '/') {
+    upsertMetaByProperty('og:video', SITE_OG_VIDEO)
+    upsertMetaByProperty('og:video:secure_url', SITE_OG_VIDEO)
+    upsertMetaByProperty('og:video:type', 'video/mp4')
+    upsertMetaByProperty('og:video:width', '1200')
+    upsertMetaByProperty('og:video:height', '630')
+  } else {
+    document.head.querySelectorAll('meta[property^="og:video"]').forEach((tag) => tag.remove())
+  }
 }

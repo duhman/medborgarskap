@@ -7,6 +7,7 @@ import {
   getMistakeIds,
   getProgressState,
   localDay,
+  markChapterVisited,
   getPathwayAnswers,
   getQuizSessionRaw,
   parseQuizSession,
@@ -92,6 +93,13 @@ describe('recordAnswers', () => {
 })
 
 describe('derivePathwayOutcome', () => {
+  it('recognises both age limits even if a different age group previously supplied school answers', () => {
+    const noGrades = { schoolSamhall: 'no', komvuxFolk: 'no' } as const
+    expect(derivePathwayOutcome({ ...noGrades, ageBracket: 'under16' })).toBe('maybe-exempt')
+    expect(derivePathwayOutcome({ ...noGrades, ageBracket: '16-66' })).toBe('likely-needed')
+    expect(derivePathwayOutcome({ ...noGrades, ageBracket: '67plus' })).toBe('maybe-exempt')
+  })
+
   it('treats age 67+ as maybe exempt', () => {
     expect(derivePathwayOutcome({ ageBracket: '67plus' })).toBe('maybe-exempt')
   })
@@ -223,5 +231,16 @@ describe('corrupt saved progress', () => {
     expect(state.bookmarks).toEqual([])
     expect(state.history).toEqual({})
     expect(getMistakeIds()).toEqual([])
+  })
+})
+
+describe('recent reading', () => {
+  beforeEach(resetProgressForTests)
+
+  it('resumes the most recently viewed chapter without counting it twice', () => {
+    markChapterVisited('landet-sverige')
+    markChapterVisited('lag-och-ratt')
+    markChapterVisited('landet-sverige')
+    expect(getProgressState().visitedChapters).toEqual(['lag-och-ratt', 'landet-sverige'])
   })
 })

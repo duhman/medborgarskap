@@ -6,7 +6,7 @@ import { secureChromiumLaunchOptions } from './playwright-launch.mjs'
 const PORT = Number(process.env.A11Y_PORT ?? 4173)
 const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`
 const MIN_CONTRAST = Number(process.env.GRUNDFORM_MIN_CONTRAST ?? 4.5)
-const CTA_SELECTOR = 'main a.mb-btn--primary, main a.bg-accent'
+const CTA_SELECTOR = 'main a.s84-button:not(.s84-button--secondary), main a.bg-accent'
 
 async function waitForServer(url, timeoutMs = 60_000) {
   const start = Date.now()
@@ -75,36 +75,39 @@ async function run() {
   try {
     await waitForServer(`${BASE_URL}/`)
     browser = await chromium.launch(secureChromiumLaunchOptions())
-    const page = await browser.newPage()
-    await page.goto(`${BASE_URL}/`, { waitUntil: 'load' })
-    await page.waitForSelector(CTA_SELECTOR, { state: 'visible' })
+    for (const scheme of ['light', 'dark']) {
+      const page = await browser.newPage({ colorScheme: scheme })
+      await page.goto(`${BASE_URL}/`, { waitUntil: 'load' })
+      await page.waitForSelector(CTA_SELECTOR, { state: 'visible' })
 
-    const sample = await page.$eval(CTA_SELECTOR, (el) => {
-      const style = getComputedStyle(el)
-      return {
-        text: el.textContent?.trim() ?? '',
-        color: style.color,
-        backgroundColor: style.backgroundColor,
+      const sample = await page.$eval(CTA_SELECTOR, (el) => {
+        const style = getComputedStyle(el)
+        return {
+          text: el.textContent?.trim() ?? '',
+          color: style.color,
+          backgroundColor: style.backgroundColor,
+        }
+      })
+
+      const fg = parseRgb(sample.color)
+      const bg = parseRgb(sample.backgroundColor)
+      const ratio = contrastRatio(fg, bg)
+
+      if (ratio < MIN_CONTRAST) {
+        // Set the exit code instead of exiting so `finally` still closes the browser and preview.
+        console.error(
+          `GRUNDFORM_CTA_CONTRAST: "${sample.text}" contrast ${ratio.toFixed(2)}:1 ` +
+            `(fg ${sample.color}, bg ${sample.backgroundColor}); need >= ${MIN_CONTRAST}:1`,
+        )
+        process.exitCode = 1
+        return
       }
-    })
 
-    const fg = parseRgb(sample.color)
-    const bg = parseRgb(sample.backgroundColor)
-    const ratio = contrastRatio(fg, bg)
-
-    if (ratio < MIN_CONTRAST) {
-      // Set the exit code instead of exiting so `finally` still closes the browser and preview.
-      console.error(
-        `GRUNDFORM_CTA_CONTRAST: "${sample.text}" contrast ${ratio.toFixed(2)}:1 ` +
-          `(fg ${sample.color}, bg ${sample.backgroundColor}); need >= ${MIN_CONTRAST}:1`,
+      console.log(
+        `grundform-contrast ${scheme} ok: "${sample.text}" ${ratio.toFixed(2)}:1 (${sample.color} on ${sample.backgroundColor})`,
       )
-      process.exitCode = 1
-      return
+      await page.close()
     }
-
-    console.log(
-      `grundform-contrast ok: "${sample.text}" ${ratio.toFixed(2)}:1 (${sample.color} on ${sample.backgroundColor})`,
-    )
   } finally {
     await browser?.close().catch(() => {})
     await close()

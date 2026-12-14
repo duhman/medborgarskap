@@ -1,0 +1,71 @@
+{
+  "name": "prova-medborgarskap",
+  "baseUrl": "https://provamedborgarskap.se",
+  "release": { "version": "3.1.0" },
+  "scope": "html.s84",
+  "edition": "svenska-vardag",
+  "surface_mode": "reading",
+  "media_assets": [
+    { "id": "study", "kind": "interface-video", "path": "public/og/study-v2.mp4", "poster": "public/og/study-v2.png", "sourceRoot": "." }
+  ],
+  "link_previews": [
+    { "url": "https://provamedborgarskap.se/", "target": "og-video", "asset": "study" },
+    { "url": "https://provamedborgarskap.se/kapitel", "target": "poster", "asset": "study" }
+  ],
+  "engines": ["chromium", "firefox", "webkit"],
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900 },
+    { "name": "narrow", "width": 390, "height": 844, "touch": true },
+    { "name": "small-phone", "width": 320, "height": 844, "touch": true }
+  ],
+  "themes": [
+    { "name": "light", "scheme": "light" },
+    { "name": "dark", "scheme": "dark" }
+  ],
+  "fonts": ["Splice Archivo", "Splice Plex"],
+  "ready": { "selector": "main h1", "timeout": 15000 },
+  "routes": [
+    {
+      "path": "/",
+      "probes": [
+        { "selector": "html.s84", "expect": { "background-color": { "token": "paper" }, "color": { "token": "ink" } } },
+        { "selector": "main h1", "expect": { "font-family": { "loadedFace": true } } },
+        { "selector": ".study-start a.s84-button", "expect": { "min-height": { "min": 44 }, "color": { "token": "paper" }, "background-color": { "token": "ink" } } },
+        { "selector": "[data-sample]", "expect": { "background-color": { "token": "surface" } } },
+        { "selector": "[data-answer]", "all": true, "expect": { "min-height": { "min": 44 } } }
+      ],
+      "focus": [
+        { "selector": ".skip-link", "maxTabs": 1 },
+        { "from": ".study-start .mb-link-quiet", "selector": "[data-answer='A']", "maxTabs": 1 }
+      ]
+    },
+    {
+      "path": "/kapitel",
+      "probes": [{ "selector": "main h1", "expect": { "font-family": { "loadedFace": true } } }]
+    },
+    {
+      "path": "/kapitel/landet-sverige",
+      "probes": [{ "selector": "main h1", "expect": { "font-family": { "loadedFace": true } } }]
+    },
+    {
+      "path": "/ovning/landet-sverige",
+      "probes": [{ "selector": ".mb-choice", "all": true, "expect": { "min-height": { "min": 44 } } }]
+    },
+    {
+      "path": "/ovning/blandat",
+      "probes": [{ "selector": "main h1", "expect": { "font-family": { "loadedFace": true } } }]
+    },
+    {
+      "path": "/behover-jag",
+      "probes": [{ "selector": "main h1", "expect": { "font-family": { "loadedFace": true } } }]
+    },
+    {
+      "path": "/studieplan",
+      "probes": [{ "selector": "main h1", "expect": { "font-family": { "loadedFace": true } } }]
+    },
+    {
+      "path": "/vanliga-fragor",
+      "probes": [{ "selector": "main h1", "expect": { "font-family": { "loadedFace": true } } }]
+    }
+  ]
+}

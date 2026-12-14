@@ -1,0 +1,133 @@
+/*
+ * Renderer-only framing for the real homepage example. This stylesheet is
+ * injected after the production CSS; it is not part of the application bundle.
+ * Keeping the captured question below #root preserves React's event delegation.
+ */
+html[data-og-capture='true'],
+html[data-og-capture='true'] body {
+  width: 1200px;
+  min-width: 1200px;
+  height: 630px;
+  min-height: 630px;
+  overflow: hidden;
+  background: var(--s84-paper);
+}
+
+html[data-og-capture='true'] #root > :not(#og-preview-capture) {
+  display: none !important;
+}
+
+#og-preview-capture {
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr);
+  gap: 20px;
+  width: 1200px;
+  height: 630px;
+  padding: 32px 60px;
+  overflow: hidden;
+  color: var(--s84-ink);
+  background: var(--s84-paper);
+}
+
+#og-preview-capture, #og-preview-capture * {
+  box-sizing: border-box;
+  animation: none !important;
+  transition: none !important;
+}
+
+#og-preview-capture [data-og-capture-brand] {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  justify-self: start;
+  font-size: 46px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+#og-preview-capture [data-og-capture-brand] img {
+  width: 48px;
+  height: 48px;
+}
+
+#og-preview-capture [data-sample] {
+  display: grid;
+  grid-template-rows: 60px 94px 108px minmax(0, 1fr) 58px;
+  width: 100%;
+  margin: 0;
+  padding: 24px 32px;
+  border: var(--s84-border-strong) solid var(--s84-control-edge);
+}
+
+#og-preview-capture .sample-head {
+  gap: 24px;
+  padding-bottom: 12px;
+}
+
+#og-preview-capture .sample-head > * {
+  margin: 0;
+  font-size: 42px;
+  line-height: 1;
+}
+
+#og-preview-capture [data-sample-title] {
+  align-self: center;
+  max-width: none;
+  margin: 0;
+  font-size: 62px;
+  line-height: 1;
+  text-wrap: nowrap;
+}
+
+#og-preview-capture [data-sample-choices] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#og-preview-capture .sample-answer {
+  grid-template-columns: 38px 1fr 38px;
+  gap: 0;
+  min-height: 108px;
+  padding: 8px 12px;
+  border-width: var(--s84-border-strong);
+}
+
+#og-preview-capture .sample-answer .s84-title {
+  font-size: 60px;
+  line-height: 1;
+}
+
+#og-preview-capture .sample-answer .s84-meta,
+#og-preview-capture .sample-answer > [aria-hidden='true'] {
+  font-size: 42px;
+  line-height: 1;
+}
+
+#og-preview-capture .sample-feedback {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  font-size: 42px;
+  line-height: 1.1;
+}
+
+#og-preview-capture .sample-feedback:has(p:not([data-sample-result])) {
+  grid-row: 4 / 6;
+}
+
+#og-preview-capture .sample-feedback > p {
+  margin: 0;
+  max-inline-size: none;
+  text-wrap: pretty;
+}
+
+#og-preview-capture .sample-links {
+  align-items: center;
+  margin: 0;
+  gap: 32px;
+  font-size: 42px;
+  line-height: 1;
+}
+
+#og-preview-capture .sample-links > * { font: inherit; }
+#og-preview-capture .sample-links button { font-weight: var(--s84-weight-strong); }

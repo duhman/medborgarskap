@@ -8,7 +8,7 @@ export function BookmarkButton({ id, className = '' }: { id: string; className?:
       type="button"
       aria-pressed={saved}
       onClick={() => toggleBookmark(id)}
-      className={`mb-link-quiet inline-flex min-h-11 items-center gap-2 text-[0.9375rem] ${className}`}
+      className={`mb-link-quiet inline-flex min-h-11 items-center gap-2 text-base ${className}`}
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
         <path d="M4 2h8v12l-4-3-4 3z" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" />

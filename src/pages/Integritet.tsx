@@ -44,7 +44,7 @@ function ClearProgress() {
 
   return (
     <div className="space-y-2">
-      <button type="button" onClick={clear} className="mb-btn mb-btn--secondary">
+      <button type="button" onClick={clear} className="s84-button s84-button--secondary">
         Rensa mina sparade studieuppgifter
       </button>
       <p role="status" className="text-ink-2">
@@ -67,7 +67,7 @@ export function Integritet() {
         </p>
       </header>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Ansvarig och kontakt</h2>
         <p>
           Adrian Martén driver Prova medborgarskap och är personuppgiftsansvarig för
@@ -83,7 +83,7 @@ export function Integritet() {
         </p>
       </section>
 
-      <section id="chatgpt" className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section id="chatgpt" className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">ChatGPT: uppgifter in och ut</h2>
         <p>
           När du använder Prova medborgarskap i ChatGPT skickar OpenAI det valda verktygsanropet
@@ -140,7 +140,7 @@ export function Integritet() {
         </p>
       </section>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Studieuppgifter på din enhet</h2>
         <p>
           Webbläsarens localStorage sparar dina svar i vägledningen ”Behöver jag provet?”,
@@ -173,7 +173,7 @@ export function Integritet() {
         </p>
       </section>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85" aria-labelledby="statistik">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink" aria-labelledby="statistik">
         <h2 id="statistik" className="text-xl font-semibold text-ink">Frivillig besöksstatistik</h2>
         <p>
           Besöksstatistik får skickas endast efter ett aktivt ja och när lagringstiden för
@@ -219,7 +219,7 @@ export function Integritet() {
         <AnalyticsChoice />
       </section>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Mottagare, drift och lagringstider</h2>
         <p>
           Adrian Martén hanterar tjänsten och integritetsförfrågningar. Vercel är
@@ -250,7 +250,7 @@ export function Integritet() {
         </p>
       </section>
 
-      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink/85">
+      <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Separat, frivillig AI-hjälp på webbplatsen</h2>
         <p>
           Denna funktion är skild från ChatGPT-integrationen och är för närvarande inte
@@ -283,7 +283,7 @@ export function Integritet() {
         </p>
       </section>
 
-      <section className="space-y-3 text-sm leading-relaxed text-ink/85">
+      <section className="space-y-3 text-sm leading-relaxed text-ink">
         <h2 className="text-xl font-semibold text-ink">Dina val och rättigheter</h2>
         <p>
           Statistik och eventuell AI-hjälp bygger på ditt samtycke. Nödvändig drift och

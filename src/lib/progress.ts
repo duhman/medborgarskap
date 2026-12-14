@@ -14,7 +14,7 @@ export type QuizResult = {
 }
 
 export type PathwayAnswers = {
-  ageBracket?: '16-66' | '67plus'
+  ageBracket?: 'under16' | '16-66' | '67plus'
   schoolSamhall?: 'yes' | 'no' | 'unsure'
   /** Studerar SFI (språkspår), påverkar inte undantag för samhällskunskap. */
   sfiPath?: 'yes' | 'no'
@@ -121,10 +121,9 @@ export function subscribeProgress(listener: () => void): () => void {
 
 export function markChapterVisited(slug: string): void {
   const state = readState()
-  if (!state.visitedChapters.includes(slug)) {
-    state.visitedChapters.push(slug)
-    writeState(state)
-  }
+  if (state.visitedChapters.at(-1) === slug) return
+  state.visitedChapters = [...state.visitedChapters.filter((visited) => visited !== slug), slug]
+  writeState(state)
 }
 
 export function saveQuizResult(result: QuizResult): void {
@@ -238,7 +237,7 @@ export function useProgressState(): ProgressState {
 }
 
 export function derivePathwayOutcome(answers: PathwayAnswers): PathwayOutcome {
-  if (answers.ageBracket === '67plus') return 'maybe-exempt'
+  if (answers.ageBracket === 'under16' || answers.ageBracket === '67plus') return 'maybe-exempt'
   if (answers.schoolSamhall === 'yes' || answers.komvuxFolk === 'yes') {
     return 'maybe-exempt'
   }

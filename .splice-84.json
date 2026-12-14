@@ -1,0 +1,12 @@
+{
+  "release": "v3.1.0",
+  "source": "duhman/splice-84",
+  "scope": "html.s84",
+  "gateProfile": "splice-84.gate.json",
+  "edition": {
+    "id": "svenska-vardag",
+    "release": "v3.1.0",
+    "scope": "html.s84[data-s84-edition=\"svenska-vardag\"]",
+    "gateProfile": "splice-84.gate.json"
+  }
+}

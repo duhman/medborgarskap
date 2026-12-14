@@ -17,7 +17,7 @@
  *
  * Usage:
  *   node check-layer-order.mjs [options] <css file or directory>...
- *     --order base,grundform,utilities   required relative order of top-level layers (default)
+ *     --order base,grundform,s84,site,utilities   required relative order of top-level layers (default)
  *     --baseline <file.json>             ratchet: unlayered rules allowed today (selector, reason, expires)
  *     --write-baseline <file.json>       write the current unlayered set as a baseline (reason TODO) and exit 0
  *     --before <dir> --after <dir>       visual gate: compare same-named PNGs with ImageMagick
@@ -33,7 +33,7 @@ import { join, basename } from "node:path";
 import { execFileSync } from "node:child_process";
 
 const argv = process.argv.slice(2);
-const opt = { order: "base,grundform,utilities", maxDiffPct: 0.05, files: [] };
+const opt = { order: "base,grundform,s84,site,utilities", maxDiffPct: 0.05, files: [] };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   const next = () => argv[++i];
@@ -143,10 +143,10 @@ export function analyze(css, file = "<css>") {
 function checkOrder(topLevel, order) {
   const errs = [];
   const want = order.split(",").map((s) => s.trim());
-  for (const w of want) if (!topLevel.includes(w)) errs.push(`GRUNDFORM_LAYER_MISSING: layer "${w}" is not declared in the built CSS. Fix: declare \`@layer theme, base, grundform, components, utilities;\` before \`@import "tailwindcss"\` and put vendored Grundform in \`layer(grundform)\` (or @layer grundform.base / grundform.components).`);
+  for (const w of want) if (!topLevel.includes(w)) errs.push(`GRUNDFORM_LAYER_MISSING: layer "${w}" is not declared in the built CSS. Fix: declare \`@layer theme, base, grundform, s84, site, components, utilities;\` before \`@import "tailwindcss"\` and reserve \`layer(grundform)\` (or @layer s84.base / s84.components).`);
   for (let k = 0; k + 1 < want.length; k++) {
     const a = topLevel.indexOf(want[k]), b = topLevel.indexOf(want[k + 1]);
-    if (a >= 0 && b >= 0 && a > b) errs.push(`GRUNDFORM_LAYER_ORDER: "${want[k]}" must come before "${want[k + 1]}" but the built order is [${topLevel.join(", ")}]. Fix: the first @layer statement in the bundle decides order; put \`@layer theme, base, grundform, components, utilities;\` in the first imported file.`);
+    if (a >= 0 && b >= 0 && a > b) errs.push(`GRUNDFORM_LAYER_ORDER: "${want[k]}" must come before "${want[k + 1]}" but the built order is [${topLevel.join(", ")}]. Fix: the first @layer statement in the bundle decides order; put \`@layer theme, base, grundform, s84, site, components, utilities;\` in the first imported file.`);
   }
   return errs;
 }
@@ -211,7 +211,7 @@ if (files.length) {
   }
   const fresh = unl.filter((u) => !valid.has(u.selector));
   report.newUnlayered = fresh;
-  for (const u of fresh) report.errors.push(`GRUNDFORM_UNLAYERED: "${u.selector}" { ${u.props.join(", ")} } in ${u.file} is outside every @layer, so it beats all utilities. Fix: wrap it in @layer grundform.components (or the site layer) or, if it must win, add it to the baseline with a reason and an expiry date.`);
+  for (const u of fresh) report.errors.push(`GRUNDFORM_UNLAYERED: "${u.selector}" { ${u.props.join(", ")} } in ${u.file} is outside every @layer, so it beats all utilities. Fix: wrap it in the site layer or, if it must win, add it to the baseline with a reason and an expiry date.`);
 }
 if (opt.before && opt.after) {
   const v = visualGate();

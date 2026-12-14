@@ -23,7 +23,7 @@ export class PageErrorBoundary extends Component<Props, State> {
           Kontrollera din internetanslutning och försök igen. Sidan kan också ha uppdaterats sedan du
           öppnade den.
         </p>
-        <button type="button" onClick={() => window.location.reload()} className="mb-btn mb-btn--primary">
+        <button type="button" onClick={() => window.location.reload()} className="s84-button">
           Ladda om sidan
         </button>
       </section>

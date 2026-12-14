@@ -8,8 +8,8 @@
  *   list, continuing an unfinished quiz, reopening a visited chapter offline, the "do I need the test" checklist surviving a reload, and client-side navigation into a
  *   chapter whose questions load on demand.
  *
- * Usage: build first, then `BASE_URL=http://localhost:4173 node scripts/e2e-smoke.mjs`
- * (start `npm run preview` yourself). Set CHROMIUM_PATH to use a preinstalled Chromium.
+ * Run via npm run check:all against the per-route static server. Vite preview
+ * returns the home page for every route. Set CHROMIUM_PATH to use a preinstalled Chrome.
  * Fails with E2E_FAILED and a list of problems.
  */
 import { mkdirSync } from 'node:fs'
@@ -40,6 +40,66 @@ function watchConsole(page, label) {
   })
 }
 
+const chapterSlugs = getA11yRoutes()
+  .filter((route) => route.startsWith('/kapitel/'))
+  .map((route) => route.split('/').pop())
+
+async function expectChapterFiles(page, label, expected) {
+  const paths = await page.evaluate(() => performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname))
+  const loaded = chapterSlugs.filter((slug) => paths.some((path) => path.startsWith(`/assets/${slug}-`) && path.endsWith('.js')))
+  if (loaded.join() !== expected.join()) {
+    fail(`${label}: expected chapter files [${expected}], loaded [${loaded}]`)
+  }
+}
+
+async function checkFirstVisitOffline(browser) {
+  const context = await browser.newContext(viewports.mobile)
+  const page = await context.newPage()
+  await page.goto(BASE_URL + '/kapitel/landet-sverige', { waitUntil: 'networkidle' })
+  await page.waitForFunction(async () => {
+    const assets = performance.getEntriesByType('resource')
+      .map(({ name }) => name)
+      .filter((name) => name.startsWith(location.origin + '/assets/'))
+    if (!assets.length || !navigator.serviceWorker.controller) return false
+    return (await Promise.all([location.href, ...assets].map((url) => caches.match(url)))).every(Boolean)
+  }, null, { timeout: 10000 })
+  await context.setOffline(true)
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: /^Börja med \d+\s*ord$/ }).click()
+  await page.getByRole('button', { name: 'Visa vad det betyder' }).waitFor()
+  await context.close()
+}
+
+async function checkChapterWithoutScripts(browser) {
+  const context = await browser.newContext({ ...viewports.mobile, javaScriptEnabled: false })
+  const page = await context.newPage()
+  await page.goto(BASE_URL + '/kapitel/landet-sverige')
+  const audio = page.locator('.chapter-audio')
+  await audio.locator('audio[controls]').waitFor()
+  if (await audio.locator('button:visible, input:visible, select:visible').count()) {
+    fail('chapter without JavaScript: inactive custom controls shown next to the native player')
+  }
+  await context.close()
+}
+
+async function checkStudyNavigation(browser) {
+  const page = await browser.newPage(viewports.desktop)
+  await page.goto(BASE_URL + '/', { waitUntil: 'networkidle' })
+  const title = page.locator('main h1')
+  const fontSize = () => title.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  const desktop = await fontSize()
+  await page.setViewportSize({ width: 768, height: 900 })
+  if ((await fontSize()) > desktop) fail('tablet heading exceeds desktop size')
+  const chapterLinks = page.locator('section[aria-labelledby="chapters-heading"] a[href="/kapitel"]')
+  if (await chapterLinks.count() !== 1) fail('chapter preview should link to the full book once')
+  await page.goto(BASE_URL + '/ovning/landet-sverige', { waitUntil: 'networkidle' })
+  const current = page.locator('header nav a[aria-current]')
+  if (await current.count() !== 1 || (await current.textContent()) !== 'Övningar') {
+    fail('chapter quiz is missing its active navigation section')
+  }
+  await page.close()
+}
+
 async function checkRoutes(browser, name) {
   const context = await browser.newContext(viewports[name])
   const page = await context.newPage()
@@ -48,6 +108,11 @@ async function checkRoutes(browser, name) {
     watchConsole(page, label)
     const res = await page.goto(BASE_URL + route, { waitUntil: 'networkidle' })
     if (!res?.ok()) fail(`${label}: HTTP ${res?.status()}`)
+    if (['/', '/kapitel', '/ovning/mina-fel', '/ovning/sparade'].includes(route)) {
+      await expectChapterFiles(page, label, [])
+    } else if (route.startsWith('/kapitel/')) {
+      await expectChapterFiles(page, label, [route.split('/').pop()])
+    }
     const h1 = await page.locator('main h1').first().textContent().catch(() => null)
     if (!h1?.trim()) fail(`${label}: no h1`)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
@@ -96,7 +161,7 @@ async function expectBorderToken(page, locator, token, label) {
   const expected = await page.evaluate((token) => {
     const probe = document.createElement('div')
     probe.style.cssText = `position:absolute;visibility:hidden;border:1px solid var(${token})`
-    document.body.appendChild(probe)
+    document.querySelector('.s84').appendChild(probe)
     const color = getComputedStyle(probe).borderTopColor
     probe.remove()
     return color
@@ -141,22 +206,10 @@ async function checkChoiceHoverBorders(browser, name) {
   for (const pick of [3, 2, 1, 0]) {
     await page.goto(BASE_URL + '/ovning/landet-sverige', { waitUntil: 'networkidle' })
     await page.getByRole('button', { name: 'Svara' }).waitFor()
-    await page.waitForFunction(() => {
-      for (const sheet of document.styleSheets) {
-        try {
-          for (const rule of sheet.cssRules) {
-            if (rule.cssText?.includes('mb-choice:where')) return true
-          }
-        } catch {
-          /* cross-origin sheet */
-        }
-      }
-      return false
-    })
     await page.locator('form .mb-choice').first().waitFor()
     if (!checkedUnchecked) {
       const unchecked = page.locator('form .mb-choice').first()
-      await expectBorderToken(page, unchecked, '--ink-2', `${label} unchecked`)
+      await expectBorderToken(page, unchecked, '--s84-ink', `${label} unchecked`)
       if (shotDir) {
         await unchecked.hover()
         await page.screenshot({
@@ -176,7 +229,7 @@ async function checkChoiceHoverBorders(browser, name) {
   if (!graded) fail(`${label}: could not submit a wrong answer`)
 
   const muted = page.locator('form .mb-choice.mb-choice--muted').first()
-  await expectBorderToken(page, muted, '--ink-3', `${label} muted`)
+  await expectBorderToken(page, muted, '--s84-control-edge', `${label} muted`)
   if (shotDir) {
     await muted.hover()
     await page.screenshot({ path: `${shotDir}/mb-choice-muted-hover-after-1280.png`, fullPage: false })
@@ -187,7 +240,7 @@ async function checkChoiceHoverBorders(browser, name) {
     .filter({ hasNot: page.locator('input:checked') })
     .first()
   if (!(await correct.count())) fail(`${label}: no unchecked correct row after wrong answer`)
-  await expectBorderToken(page, correct, '--ok', `${label} correct unchecked`)
+  await expectBorderToken(page, correct, '--s84-ink', `${label} correct unchecked`)
   if (shotDir) {
     await correct.hover()
     await page.screenshot({
@@ -198,7 +251,7 @@ async function checkChoiceHoverBorders(browser, name) {
 
   const wrongChecked = page.locator('form .mb-choice.mb-choice--wrong').filter({ has: page.locator('input:checked') }).first()
   if (!(await wrongChecked.count())) fail(`${label}: no checked wrong row after wrong answer`)
-  await expectBorderToken(page, wrongChecked, '--error', `${label} wrong checked`)
+  await expectBorderToken(page, wrongChecked, '--s84-signal-text', `${label} wrong checked`)
   if (shotDir) {
     await wrongChecked.hover()
     await page.screenshot({
@@ -229,7 +282,7 @@ async function checkChoiceHoverBorders(browser, name) {
     .filter({ has: page.locator('input:checked') })
     .first()
   if (!(await correctChecked.count())) fail(`${label}: no checked correct row after correct answer`)
-  await expectBorderToken(page, correctChecked, '--ok', `${label} correct checked`)
+  await expectBorderToken(page, correctChecked, '--s84-ink', `${label} correct checked`)
   if (shotDir) {
     await correctChecked.hover()
     await page.screenshot({
@@ -248,8 +301,22 @@ async function checkFlows(browser, name) {
 
   // Home → chapter list → chapter (client-side navigation, chapter loads on demand).
   await page.goto(BASE_URL + '/', { waitUntil: 'networkidle' })
+  // The ungraded homepage sample is keyboard operable and isolated from real progress.
+  const readProgress = () => page.evaluate(() => localStorage.getItem('medborgarskap-progress-v1'))
+  const progressBeforeSample = await readProgress()
+  await page.locator('[data-answer="B"]').press('Enter')
+  await page.locator('[data-sample-result]').filter({ hasText: 'Inte rätt' }).waitFor()
+  await page.locator('[data-sample-reset]').press('Enter')
+  if (!(await page.locator('[data-answer="A"]:focus').count())) fail(`${name}: no focus after retry`)
+  await page.locator('[data-answer="D"]').press('Space')
+  await page.locator('[data-sample-result]').filter({ hasText: 'Rätt!' }).waitFor()
+  if ((await readProgress()) !== progressBeforeSample) fail(`${name}: sample changed saved progress`)
+  await page.getByRole('link', { name: 'Övningar', exact: true }).click()
+  await page.locator('#ovningar:focus').waitFor()
   await page.getByRole('link', { name: 'Börja studera' }).click()
   await page.waitForURL('**/kapitel')
+  await page.locator('main:focus').waitFor()
+  if (await page.locator('meta[property^="og:video"]').count()) fail(`${name}: video followed navigation away from home`)
   await page.locator('main ol a').nth(4).click()
   await page.waitForURL('**/kapitel/lag-och-ratt')
   await page.getByRole('heading', { level: 1, name: 'Lag och rätt' }).waitFor()
@@ -268,6 +335,13 @@ async function checkFlows(browser, name) {
   // Leave mid-quiz and come back: the page offers to continue.
   await page.getByRole('button', { name: /Nästa fråga/ }).click()
   await answerCurrent(page, 0)
+  await page.locator('[data-brand]').click()
+  const resumeLink = page.getByRole('link', { name: /Fortsätt öva/ })
+  await resumeLink.waitFor()
+  if ((await resumeLink.getAttribute('href')) !== '/ovning/lag-och-ratt') fail(`${name}: home points to the wrong quiz`)
+  if (await page.locator('meta[property="og:video"]').count() !== 1) fail(`${name}: no video after navigation to home`)
+  await resumeLink.click()
+  await page.waitForURL('**/ovning/lag-och-ratt')
   await page.reload({ waitUntil: 'networkidle' })
   const resume = page.getByRole('button', { name: 'Fortsätt där du slutade' })
   // Answering the first question under the offer would overwrite the saved run.
@@ -359,6 +433,7 @@ async function checkFlows(browser, name) {
   await page.getByRole('button', { name: 'Spara frågan' }).click()
   if (!(await page.getByRole('button', { name: 'Sparad, ta bort', pressed: true }).count())) fail(`${name}: bookmark not marked as saved`)
   await page.goto(BASE_URL + '/ovning/sparade', { waitUntil: 'networkidle' })
+  await expectChapterFiles(page, `${name} one bookmark`, ['landet-sverige'])
   if (!(await page.getByText(/Du har 1 sparad fråga/).count())) fail(`${name}: saved question not listed`)
   await page.getByRole('button', { name: 'Öva de sparade frågorna' }).click()
   if (!(await page.getByText(/Fråga 1 av 1/).count())) fail(`${name}: saved questions practice did not start`)
@@ -544,6 +619,11 @@ async function checkConsent(browser, name) {
 
 const browser = await chromium.launch(secureChromiumLaunchOptions())
 try {
+  if (!process.argv.includes('--consent-only')) {
+    await checkFirstVisitOffline(browser)
+    await checkChapterWithoutScripts(browser)
+    await checkStudyNavigation(browser)
+  }
   for (const name of Object.keys(viewports)) {
     if (process.argv.includes('--consent-only')) {
       await checkConsent(browser, name)

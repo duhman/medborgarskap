@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { officialLinks, uhrStatus } from '../config/status'
 import { SOURCE_PDF_VERSION, totalQuestionCount } from '../content/chapters/meta'
-import { GfNum } from '../components/GfNum'
+import { StudyNumber } from '../components/StudyNumber'
 import { CONTACT_EMAIL, REPO_URL } from '../lib/report'
 
 const sources = [
@@ -21,7 +21,7 @@ export function Om() {
     <article className="space-y-8">
       <header className="space-y-3">
         <h1 className="text-3xl font-semibold">Om Medborgarskap</h1>
-        <p className="text-ink/85">
+        <p className="text-ink">
           Personlig, fristående studiehjälp av Adrian Martén. Gratis att använda. Sidan finns live
           på{' '}
           <a
@@ -37,7 +37,7 @@ export function Om() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Källor</h2>
         <div className="surface-raised overflow-x-auto">
-          <table className="w-full min-w-[280px] text-left text-sm">
+          <table className="w-full text-left text-sm">
             <thead className="bg-paper-muted">
               <tr>
                 <th className="px-4 py-2 font-medium">Resurs</th>
@@ -69,7 +69,7 @@ export function Om() {
       </section>
 
       <section className="surface-raised space-y-2 p-5 text-sm">
-        <h2 className="text-xl font-semibold">Statusremsa</h2>
+        <h2 className="text-xl font-semibold">Nästa provtillfälle</h2>
         <p>
           Nästa tillfälle: <strong>{uhrStatus.nextSitting}</strong>. Anmälan:{' '}
           {uhrStatus.registrationOpen ? 'öppen' : 'stängd'}.
@@ -91,15 +91,15 @@ export function Om() {
         </p>
       </section>
 
-      <section className="space-y-3 text-sm text-ink/85" aria-labelledby="hur-vi-gor">
+      <section className="space-y-3 text-sm text-ink" aria-labelledby="hur-vi-gor">
         <h2 id="hur-vi-gor" className="text-xl font-semibold text-ink">
           Hur vi gör frågorna
         </h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong>En källa.</strong> Alla <GfNum value={questionCount} /> övningsfrågor bygger
-            bara på UHR:s Sverige i fokus, korrigerad version {SOURCE_PDF_VERSION}. Provet bygger på
-            samma material.
+            <strong>UHR:s studiematerial.</strong> Alla <StudyNumber value={questionCount} /> övningsfrågor bygger
+            på Sverige i fokus, korrigerad version {SOURCE_PDF_VERSION}. UHR har tagit fram
+            materialet för den som vill förbereda sig inför provet.
           </li>
           <li>
             <strong>Citat och sida.</strong> Efter rättningen visar varje fråga meningen i
@@ -112,9 +112,8 @@ export function Om() {
             visas som aktuella.
           </li>
           <li>
-            <strong>Gällande lag.</strong> Där materialet är äldre än en lagändring, till exempel
-            rösträtt i kommunval eller straffmyndighetsåldern, förklarar vi skillnaden i stället för
-            att fråga om den.
+            <strong>Gällande lag.</strong> När en uppgift i boken behöver ett förtydligande visar vi även
+            en aktuell källa. Det gäller till exempel rösträtt i kommunval och straffmyndighetsåldern.
           </li>
           <li>
             <strong>Egna frågor.</strong> Frågorna är skrivna för sidan. De är inte kopierade från
@@ -126,8 +125,7 @@ export function Om() {
             .
           </li>
           <li>
-            <strong>Fel rättas snabbt.</strong> Varje fråga har en länk för att rapportera fel.
-            Målet är att ett känt fel aldrig ska ligga kvar mer än en vecka. Du kan också mejla{' '}
+            <strong>Rapportera fel.</strong> Du kan rapportera fel efter att du har svarat på en övningsfråga. Du kan också mejla{' '}
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-accent underline underline-offset-2">
               {CONTACT_EMAIL}
             </a>{' '}
@@ -156,7 +154,7 @@ export function Om() {
         </p>
       </section>
 
-      <section className="space-y-2 text-sm text-ink/80">
+      <section className="space-y-2 text-sm text-ink">
         <h2 className="text-xl font-semibold text-ink">Innehåll</h2>
         <p>
           Kapitelintroduktioner och övningsfrågor är egna sammanfattningar. De ersätter inte

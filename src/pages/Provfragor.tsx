@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom'
 import { officialLinks } from '../config/status'
 import { ExternalLink } from '../components/ExternalLink'
-import { GfNum } from '../components/GfNum'
+import { StudyNumber } from '../components/StudyNumber'
 import { officialSampleQuestions } from '../content/officialSamples'
 
 export function Provfragor() {
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <h1 className="text-3xl font-semibold sm:text-4xl">UHR:s exempel på provfrågor</h1>
+        <h1 className="s84-heading">UHR:s exempel på provfrågor</h1>
         <p className="text-lg leading-relaxed text-ink-2">
           Dessa fem frågor är publicerade av Universitets- och högskolerådet som exempel. De är
           inte våra egna övningsfrågor. UHR anger inte facit på webben. Vill du öva med rätt svar
@@ -24,17 +24,17 @@ export function Provfragor() {
         </p>
         <p className="text-sm">
           Källa:{' '}
-          <ExternalLink href={officialLinks.faq}>uhr.se, Frågor och svar</ExternalLink>
+          <ExternalLink href={officialLinks.overview}>UHR, Om medborgarskapsprovet</ExternalLink>
         </p>
       </header>
 
       <ul className="space-y-6">
         {officialSampleQuestions.map((q) => (
           <li key={q.id} className="surface-raised p-4 sm:p-5">
-            <p className="mb-1 font-mono text-xs font-medium uppercase tracking-wide text-ink-3">
-              Officiellt UHR-exempel <GfNum value={q.id} />
+            <p className="mb-1 s84-meta text-ink-3">
+              Officiellt UHR-exempel <StudyNumber value={q.id} />
             </p>
-            <p className="mb-4 text-[1.0625rem] font-semibold leading-snug">{q.prompt}</p>
+            <p className="mb-4 s84-subhead">{q.prompt}</p>
             <ol className="list-none space-y-2 pl-0">
               {q.options.map((opt) => (
                 <li key={opt.id} className="flex items-start gap-3">

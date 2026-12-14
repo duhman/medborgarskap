@@ -6,7 +6,7 @@ export function VanligaFragor() {
   return (
     <article className="space-y-10">
       <header className="space-y-4">
-        <h1 className="text-3xl font-semibold sm:text-4xl">Vanliga frågor om medborgarskapsprovet</h1>
+        <h1 className="s84-heading">Vanliga frågor om medborgarskapsprovet</h1>
         <p className="text-lg leading-relaxed text-ink-2">
           Korta svar om provet, kraven för svenskt medborgarskap och hur du studerar här. Svar om
           provet och kraven har källor från UHR och Migrationsverket. Svar om webbplatsens egna
@@ -18,7 +18,7 @@ export function VanligaFragor() {
         <h2 id="faq-toc" className="mb-section-head">
           Frågor på sidan
         </h2>
-        <ul className="divide-y divide-[var(--line)]">
+        <ul className="divide-y divide-line">
           {faqEntries.map((f) => (
             <li key={f.id}>
               <a
@@ -65,10 +65,10 @@ export function VanligaFragor() {
           Sverige i fokus.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link to="/kapitel" className="mb-btn mb-btn--primary">
+          <Link to="/kapitel" className="s84-button">
             Börja studera
           </Link>
-          <Link to="/behover-jag" className="mb-btn mb-btn--secondary">
+          <Link to="/behover-jag" className="s84-button s84-button--secondary">
             Behöver jag provet?
           </Link>
         </div>

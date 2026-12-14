@@ -16,7 +16,7 @@ import {
 import { reportErrorLinks } from '../lib/report'
 import { readShowEn, subscribeShowEn, writeShowEn } from '../lib/showEn'
 import { BookmarkButton } from './BookmarkButton'
-import { GfNum } from './GfNum'
+import { StudyNumber } from './StudyNumber'
 import { ListenButton } from './ListenButton'
 import { ProgressMeter } from './ProgressMeter'
 import { SourceCitation } from './SourceCitation'
@@ -35,8 +35,6 @@ type Props = {
   /** Replaces the built-in retry, for sets that change between rounds (the mistakes list). */
   onRetry?: () => void
   retryLabel?: string
-  /** Isolated og:video stage: hide counters, meters and extra chrome. */
-  ogPreview?: boolean
 }
 
 type OptionId = QuizQuestion['correctOptionId']
@@ -58,7 +56,6 @@ export function QuizRunner({
   persistSession = saveResult,
   onRetry,
   retryLabel = 'Gör om i ny ordning',
-  ogPreview = false,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const counterRef = useRef<HTMLParagraphElement>(null)
@@ -234,21 +231,21 @@ export function QuizRunner({
 
     return (
       <div ref={rootRef} className="scroll-mt-4 space-y-8">
-        <section aria-labelledby="quiz-result" className="mb-enter space-y-4 border border-ink bg-raised p-5 sm:p-6">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">
+        <section aria-labelledby="quiz-result" className="space-y-4 border border-ink bg-raised p-5 sm:p-6">
+          <p className="s84-meta text-ink-3">
             Resultat, {chapterTitle}
           </p>
           <h2 id="quiz-result" ref={resultRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
-            <GfNum value={score} /> av <GfNum value={total} /> rätt
+            <StudyNumber value={score} /> av <StudyNumber value={total} /> rätt
           </h2>
           <ProgressMeter value={score} max={total} className={total > MAX_METER_BLOCKS ? 'gap-0' : ''} />
           <p className="text-ink-2">{resultMessage(percent)}</p>
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <button type="button" onClick={handleRetry} className="mb-btn mb-btn--primary">
+            <button type="button" onClick={handleRetry} className="s84-button">
               {retryLabel}
             </button>
             {missed.length > 0 && slug !== 'mina-fel' && (
-              <Link to="/ovning/mina-fel" className="mb-btn mb-btn--secondary">
+              <Link to="/ovning/mina-fel" className="s84-button s84-button--secondary">
                 Öva dina fel
               </Link>
             )}
@@ -272,8 +269,8 @@ export function QuizRunner({
                 const chapter = chapterMetaList.find((c) => c.number === x.source.chapter)
                 return (
                   <li key={x.id} className="surface-raised space-y-3 p-4 sm:p-5">
-                    <h3 className="text-[1.0625rem] font-semibold leading-snug">{x.prompt}</h3>
-                    <dl className="space-y-1 text-[0.9375rem]">
+                    <h3 className="s84-subhead">{x.prompt}</h3>
+                    <dl className="space-y-1 text-base">
                       <div className="flex gap-2">
                         <dt className="shrink-0 text-ink-3">Ditt svar:</dt>
                         <dd className="min-w-0 hyphens-auto">{chosenOpt ? chosenOpt.text : 'Inget svar'}</dd>
@@ -283,7 +280,7 @@ export function QuizRunner({
                         <dd className="min-w-0 hyphens-auto font-medium">{correctOpt?.text}</dd>
                       </div>
                     </dl>
-                    <p className="text-[0.9375rem] text-ink-2">{x.explanationSv}</p>
+                    <p className="text-base text-ink-2">{x.explanationSv}</p>
                     <SourceCitation source={x.source} className="text-sm text-ink-3" />
                     <BookmarkButton id={x.id} className="text-sm" />
                     {chapter && (
@@ -330,14 +327,14 @@ export function QuizRunner({
       <div ref={rootRef} className="scroll-mt-4 space-y-4">
         <section aria-label="Påbörjad övning" className="surface-raised space-y-3 p-4 sm:p-5">
           <p>
-            Du har en påbörjad övning. Du kom till fråga <GfNum value={resume.index + 1} /> av{' '}
-            <GfNum value={total} />.
+            Du har en påbörjad övning. Du kom till fråga <StudyNumber value={resume.index + 1} /> av{' '}
+            <StudyNumber value={total} />.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={() => continueSession(resume)} className="mb-btn mb-btn--primary">
+            <button type="button" onClick={() => continueSession(resume)} className="s84-button">
               Fortsätt där du slutade
             </button>
-            <button type="button" onClick={dismissSession} className="mb-btn mb-btn--secondary">
+            <button type="button" onClick={dismissSession} className="s84-button s84-button--secondary">
               Börja från början
             </button>
           </div>
@@ -348,38 +345,34 @@ export function QuizRunner({
 
   return (
     <div ref={rootRef} onKeyDown={handleKeyDown} className="scroll-mt-4 space-y-4">
-      {!ogPreview && (
-        <>
-          <div className="space-y-2">
-            <div className="flex items-baseline justify-between gap-4 text-sm">
-              <p ref={counterRef} tabIndex={-1} className="font-medium text-ink outline-none">
-                Fråga <GfNum value={index + 1} /> av <GfNum value={total} />
-              </p>
-              <p className="text-ink-3">
-                <GfNum value={correctSoFar} /> rätt
-              </p>
-            </div>
-            {total <= MAX_METER_BLOCKS ? (
-              <ProgressMeter value={index + (checked ? 1 : 0)} max={total} animated />
-            ) : (
-              <div aria-hidden="true" className="h-2.5 bg-[var(--line)]">
-                <div className="mb-fill" style={{ transform: `scaleX(${(index + (checked ? 1 : 0)) / total})` }} />
-              </div>
-            )}
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between gap-4 text-sm">
+          <p ref={counterRef} tabIndex={-1} className="font-medium text-ink outline-none">
+            Fråga <StudyNumber value={index + 1} /> av <StudyNumber value={total} />
+          </p>
+          <p className="text-ink-3">
+            <StudyNumber value={correctSoFar} /> rätt
+          </p>
+        </div>
+        {total <= MAX_METER_BLOCKS ? (
+          <ProgressMeter value={index + (checked ? 1 : 0)} max={total} />
+        ) : (
+          <div aria-hidden="true" className="h-2.5 bg-line">
+            <div className="mb-fill" style={{ transform: `scaleX(${(index + (checked ? 1 : 0)) / total})` }} />
           </div>
+        )}
+      </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <p className="hidden text-sm text-ink-3 sm:block">
-              Tips: välj svar med tangenterna A-D och tryck Enter.
-            </p>
-            <ListenButton
-              id={`${q.id}:${attempt}:fraga`}
-              parts={[q.prompt, ...options.map((o, i) => `${LETTERS[i]}. ${o.text}`)]}
-              label="Lyssna på frågan"
-            />
-          </div>
-        </>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <p className="hidden text-sm text-ink-3 sm:block">
+          Tips: välj svar med tangenterna A-D och tryck Enter.
+        </p>
+        <ListenButton
+          id={`${q.id}:${attempt}:fraga`}
+          parts={[q.prompt, ...options.map((o, i) => `${LETTERS[i]}. ${o.text}`)]}
+          label="Lyssna på frågan"
+        />
+      </div>
 
       {/* method="dialog" outside a dialog submits nowhere, so a tap on Svara before the page has
           finished loading does not reload it with the answer in the address. */}
@@ -387,19 +380,10 @@ export function QuizRunner({
         method="dialog"
         onSubmit={handleSubmit}
         noValidate
-        className={ogPreview ? 'space-y-2' : 'space-y-4'}
-        {...(ogPreview ? { 'data-og-quiz-capture': 'beat-b' } : {})}
+        className="space-y-4"
       >
         <fieldset key={`${attempt}-${q.id}`} className="surface-raised space-y-2 p-4 sm:p-5">
-          <legend
-            className={
-              ogPreview
-                ? 'og-preview-quiz-legend font-semibold leading-snug'
-                : 'text-lg font-semibold leading-snug text-balance sm:text-xl'
-            }
-          >
-            {q.prompt}
-          </legend>
+          <legend className="s84-title">{q.prompt}</legend>
           {options.map((opt, position) => {
             const id = `${q.id}-${opt.id}`
             const isAnswer = opt.id === q.correctOptionId
@@ -413,8 +397,6 @@ export function QuizRunner({
                 key={opt.id}
                 htmlFor={id}
                 className={`mb-choice ${state}`}
-                {...(ogPreview && opt.id === 'A' && !checked ? { 'data-og-quiz': 'option-A' } : {})}
-                {...(ogPreview && checked && isAnswer ? { 'data-og-quiz': 'reveal' } : {})}
               >
                 <input
                   id={id}
@@ -425,7 +407,7 @@ export function QuizRunner({
                   disabled={checked}
                   onChange={() => select(opt.id)}
                 />
-                <span className="w-4 shrink-0 font-mono text-sm font-medium text-ink-3">
+                <span className="w-4 shrink-0 font-mono text-sm font-medium">
                   {LETTERS[position]}
                 </span>
                 {/* On a phone the tag sits above the text, so long answers keep their width. */}
@@ -444,43 +426,23 @@ export function QuizRunner({
             ref={feedbackRef}
             tabIndex={-1}
             role="status"
-            className={
-              ogPreview
-                ? 'space-y-2 border-t border-line-strong pt-2 outline-none'
-                : 'mb-enter space-y-3 border-t border-line-strong pt-4 outline-none'
-            }
+            className="space-y-3 border-t border-line-strong pt-4 outline-none"
           >
-            <p className={`flex items-center gap-2 font-semibold ${ogPreview ? 'og-preview-feedback-title' : 'text-lg'}`}>
-              {isCorrect ? (
-                <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 shrink-0 text-[var(--ok)]">
-                  <circle cx="6" cy="6" r="6" fill="currentColor" />
-                </svg>
-              ) : (
-                <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 shrink-0 text-[var(--error)]">
-                  <rect width="12" height="12" fill="currentColor" />
-                  <path d="M3 3l6 6M9 3l-6 6" stroke="var(--bg-raised)" strokeWidth="1.5" />
-                </svg>
-              )}
+            <p className="s84-status" data-tone={isCorrect ? 'ok' : chosen ? 'fault' : 'off'}>
               {isCorrect ? 'Rätt' : chosen ? 'Inte rätt' : 'Du hoppade över frågan'}
             </p>
-            <p className={ogPreview ? 'og-preview-explanation' : undefined}>{q.explanationSv}</p>
-            {!ogPreview && (
-              <ListenButton
-                id={`${q.id}:${attempt}:forklaring`}
-                parts={[
-                  `Rätt svar: ${q.options.find((o) => o.id === q.correctOptionId)?.text ?? ''}.`,
-                  q.explanationSv,
-                ]}
-                label="Lyssna på förklaringen"
-              />
-            )}
-            <SourceCitation
-              source={q.source}
-              compact={ogPreview}
-              className={ogPreview ? 'og-preview-citation' : 'text-[0.9375rem] text-ink-2'}
+            <p>{q.explanationSv}</p>
+            <ListenButton
+              id={`${q.id}:${attempt}:forklaring`}
+              parts={[
+                `Rätt svar: ${q.options.find((o) => o.id === q.correctOptionId)?.text ?? ''}.`,
+                q.explanationSv,
+              ]}
+              label="Lyssna på förklaringen"
             />
-            {!ogPreview && <BookmarkButton id={q.id} />}
-            {q.explanationEn && !ogPreview && (
+            <SourceCitation source={q.source} className="text-base text-ink-2" />
+            <BookmarkButton id={q.id} />
+            {q.explanationEn && (
               <div>
                 <button
                   type="button"
@@ -492,7 +454,7 @@ export function QuizRunner({
                   <span lang="en">&nbsp;(English)</span>
                 </button>
                 {showEn && (
-                  <p lang="en" className="mb-enter text-ink-2">
+                  <p lang="en" className="text-ink-2">
                     {q.explanationEn}
                   </p>
                 )}
@@ -501,40 +463,35 @@ export function QuizRunner({
           </div>
         )}
 
-        {checked && !ogPreview && (
+        {checked && (
           <TutorHelp key={q.id} chapterSlug={slug} questionId={q.id} selectedOptionId={chosen ?? null} />
         )}
 
         {hint && (
-          <p role="alert" className="mb-enter text-[0.9375rem] text-[var(--error)]">
+          <p role="alert" className="text-base text-error">
             Välj ett svar först, eller hoppa över frågan.
           </p>
         )}
 
         {/* On a phone the buttons stay in reach at the bottom of the screen while the question shows. */}
-        {!ogPreview || !checked ? (
-          <div
-            className={`flex items-center gap-3 ${ogPreview ? '' : 'max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-line-strong max-sm:bg-paper max-sm:px-4 max-sm:py-3'}`}
+        <div className="flex items-center gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-line-strong max-sm:bg-paper max-sm:px-4 max-sm:py-3">
+          <button
+            type="submit"
+            className="s84-button flex-1 sm:min-w-44 sm:flex-none"
           >
+            {checked ? (isLast ? 'Visa resultat' : 'Nästa fråga') : 'Svara'}
+          </button>
+          {!checked && (
             <button
-              type="submit"
-              className="mb-btn mb-btn--primary flex-1 sm:min-w-44 sm:flex-none"
-              {...(ogPreview ? { 'data-og-quiz': checked ? 'next' : 'submit' } : {})}
+              type="button"
+              onClick={() => check(undefined)}
+              className="s84-button s84-button--secondary"
             >
-              {checked ? (isLast ? 'Visa resultat' : 'Nästa fråga') : 'Svara'}
+              Hoppa över
             </button>
-            {!checked && !ogPreview && (
-              <button
-                type="button"
-                onClick={() => check(undefined)}
-                className="mb-btn border-transparent bg-transparent text-ink-2 hover:bg-paper-muted hover:text-ink"
-              >
-                Hoppa över
-              </button>
-            )}
-          </div>
-        ) : null}
-        {checked && !ogPreview && (
+          )}
+        </div>
+        {checked && (
           <p className="text-sm text-ink-3">
             Hittat ett fel i frågan? Meddela via{' '}
             <a href={report.email} className="mb-link-quiet">

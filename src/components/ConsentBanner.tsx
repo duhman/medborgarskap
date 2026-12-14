@@ -4,7 +4,7 @@ import { analyticsConfigured, setAnalyticsConsent, useAnalyticsConsent, type Ana
 
 /**
  * Asks once whether visitor statistics may be sent. Nothing is sent before a yes. Sits in the page
- * flow under the menu (not over the content), so it never hides a quiz button. Both answers look
+ * flow before the footer (not over the content), so it never hides a quiz button. Both answers look
  * the same, so saying no is as easy as saying yes.
  */
 export function ConsentBanner() {
@@ -24,7 +24,7 @@ export function ConsentBanner() {
     const current = consent === 'granted' || consent === 'denied' ? consent : answered
     return (
       <section aria-label="Besöksstatistik" className="border-b border-line-strong bg-paper-muted text-sm">
-        <p ref={statusRef} tabIndex={-1} className="mb-enter mx-auto max-w-3xl px-4 py-3 text-ink-2 outline-none">
+        <p ref={statusRef} tabIndex={-1} className="mx-auto max-w-3xl px-4 py-3 text-ink-2 outline-none">
           {current === 'granted' ? 'Tack. Statistik skickas från den här webbläsaren.' : 'Ingen statistik skickas från den här webbläsaren.'}{' '}
           Du kan ändra valet på sidan{' '}
           <Link to="/integritet#statistik" className="mb-link-quiet underline underline-offset-2">
@@ -50,7 +50,7 @@ export function ConsentBanner() {
         <h2 id="consent-heading" className="font-semibold">
           Får vi räkna besök?
         </h2>
-        <p className="text-[0.9375rem] text-ink-2">
+        <p className="text-base text-ink-2">
           Vi vill se vilka sidor som används och om något går sönder. Då skickas sidvisningar och
           tekniska fel till PostHog i EU, med ett slumpat id. Inga cookies, och aldrig dina svar
           eller din studieplan. Sidan fungerar lika bra om du säger nej.{' '}
@@ -59,10 +59,10 @@ export function ConsentBanner() {
           </Link>
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <button type="button" onClick={() => answer('granted')} className="mb-btn mb-btn--secondary">
+          <button type="button" onClick={() => answer('granted')} className="s84-button s84-button--secondary">
             Ja, det går bra
           </button>
-          <button type="button" onClick={() => answer('denied')} className="mb-btn mb-btn--secondary">
+          <button type="button" onClick={() => answer('denied')} className="s84-button s84-button--secondary">
             Nej tack
           </button>
         </div>

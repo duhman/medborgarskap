@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
-import { GfNum } from '../components/GfNum'
+import { StudyNumber } from '../components/StudyNumber'
 import { QuizRunner } from '../components/QuizRunner'
 import { ReadinessBar } from '../components/ReadinessBar'
 import { useAllQuestions } from '../content/chapters/load'
@@ -59,8 +59,8 @@ export function OvningSmart() {
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <p className="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-3">Övning</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">Träna smart</h1>
+        <p className="s84-meta text-ink-3">Övning</p>
+        <h1 className="s84-heading">Träna smart</h1>
         <p className="text-ink-2">
           Här får du först frågor som du har svarat fel på, och frågor som är dags att repetera. En
           fråga du svarar rätt på kommer tillbaka efter en dag, sedan efter tre dagar, en vecka och
@@ -81,9 +81,9 @@ export function OvningSmart() {
                   key={n}
                   type="button"
                   onClick={() => start(n)}
-                  className="mb-btn mb-btn--secondary flex-col gap-0 px-2 py-3"
+                  className="s84-button s84-button--secondary flex-col gap-0 px-2 py-3"
                 >
-                  <GfNum value={n} className="text-2xl leading-tight" />
+                  <StudyNumber value={n} className="text-2xl leading-tight" />
                   <span className="text-sm text-ink-2">frågor</span>
                 </button>
               ))}
@@ -157,21 +157,21 @@ function Overview({ pool }: { pool: QuizQuestion[] }) {
       ) : (
         <>
           <p>
-            <GfNum value={all.known} /> av <GfNum value={all.total} /> frågor sitter säkert.
+            <StudyNumber value={all.known} /> av <StudyNumber value={all.total} /> frågor sitter säkert.
           </p>
           <ReadinessBar readiness={all} />
           <ul className="space-y-1 text-sm text-ink-2">
             <li>
-              Säkra (rätt minst två gånger i rad): <GfNum value={all.known} />
+              Säkra (rätt minst två gånger i rad): <StudyNumber value={all.known} />
             </li>
             <li>
-              Rätt en gång: <GfNum value={all.learning} />
+              Rätt en gång: <StudyNumber value={all.learning} />
             </li>
             <li>
-              Fel senast: <GfNum value={all.wrong} />
+              Fel senast: <StudyNumber value={all.wrong} />
             </li>
             <li>
-              Inte övade än: <GfNum value={all.new} />
+              Inte övade än: <StudyNumber value={all.new} />
             </li>
           </ul>
           <p className="border-t border-line-strong pt-4 font-medium">
@@ -179,7 +179,7 @@ function Overview({ pool }: { pool: QuizQuestion[] }) {
               'Inga frågor att repetera i dag. Öva på nya frågor.'
             ) : (
               <>
-                <GfNum value={due} /> {due === 1 ? 'fråga' : 'frågor'} att repetera i dag.
+                <StudyNumber value={due} /> {due === 1 ? 'fråga' : 'frågor'} att repetera i dag.
               </>
             )}
           </p>
@@ -209,10 +209,10 @@ function ChapterReadiness() {
               >
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="font-medium">
-                    <GfNum value={ch.number} />. {ch.title}
+                    <StudyNumber value={ch.number} />. {ch.title}
                   </span>
                   <span className="shrink-0 text-sm text-ink-2">
-                    <GfNum value={r.known} /> av <GfNum value={r.total} /> säkra
+                    <StudyNumber value={r.known} /> av <StudyNumber value={r.total} /> säkra
                   </span>
                 </span>
                 <ReadinessBar readiness={r} />

@@ -26,9 +26,9 @@ People preparing for Sweden’s medborgarskapsprov (samhällskunskap) need to st
 1. **Pathway triage** — “Behöver jag provet?” using Migrationsverket alternate paths (grades, SFI D, komvux/folkhögskola, age).
 2. **Reader + official audio, then quiz** — wired to UHR’s 13 chapters + intro MP3s and PDF.
 3. **Cite chapter (and page when known)** on every explanation.
-4. **Honest UHR status strip** — next sitting TBA; Aug 2026 was utprövningsprov; do **not** lock 60 Q / 90 min as permanent until UHR republishes.
+4. **UHR status strip**. Show the planned period, confirmed date and registration status separately. Keep the results of the August 2026 trial distinct from the rules for the next sitting.
 
-**Hygiene (not the wedge):** free forever, calm Grundform-ish UI, optional EN under explanations.
+**Hygiene (not the wedge):** free forever, Splice 84 reading interface, optional EN under explanations.
 
 **Kill for v1:** AI tutor; volume race; fake “real exam” 60/90 as default; scrape of any commercial bank; PDF mirror unless reuse terms checked; accounts; paid unlocks; pass guarantees; invented next-exam dates.
 
@@ -136,7 +136,7 @@ Never invent a next date.
 ## 7. UX / visual
 
 - Swedish UI primary; EN optional only inside explanations.
-- Calm, paper-ink, Bauhaus/Braun-adjacent (Grundform spirit): strong type hierarchy, generous whitespace, restrained color (ink + one accent). Not generic SaaS hero + testimonial carousel.
+- Use the [Splice 84 reading interface](./docs/splice-84.md). Lead with the study action and a question the learner can try.
 - Mobile-first; large tap targets for quiz options.
 - No dark-pattern urgency, countdown to “exam,” or fake social proof.
 

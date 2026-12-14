@@ -7,27 +7,23 @@ type Props = {
   parts: readonly string[]
   label: string
   className?: string
-  /** Isolated og:video stage: show the playing label without speechSynthesis. */
-  forcePlaying?: boolean
 }
 
 /** Reads text aloud with the device's Swedish voice. Renders nothing when there is none. */
-export function ListenButton({ id, parts, label, className = '', forcePlaying = false }: Props) {
-  const onPreview =
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/og-preview')
+export function ListenButton({ id, parts, label, className = '' }: Props) {
   const canSpeak = useCanSpeak()
   const speakingId = useSpeakingId()
-  const playing = forcePlaying || speakingId === id
+  const playing = speakingId === id
 
   // Stop when the text goes away, for example on the next question or another page.
   useEffect(() => () => stopSpeaking(id), [id])
 
-  if (!canSpeak && !(onPreview && forcePlaying)) return null
+  if (!canSpeak) return null
   return (
     <button
       type="button"
       onClick={() => (playing ? stopSpeaking() : speak(id, parts))}
-      className={`mb-link-quiet inline-flex min-h-11 items-center gap-2 text-[0.9375rem] ${className}`}
+      className={`mb-link-quiet inline-flex min-h-11 items-center gap-2 text-base ${className}`}
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
         {playing ? (
