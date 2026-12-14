@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const approved = {
   "profile": "splice-84.gate.json",
   "gateProfile": "splice-84.gate.json",
-  "settings": "cc3f837187fa5b8d38aa26a7fcb3248bdc5db725445d9b890ce6a198b111dec0",
+  "settings": "0e89da7646219576a64cac76195c6ff83ea879be48e02f2032b173983c80f384",
   "files": {
     "docs/media/og-edition/base.jpg": "05e2cabd9600859823e8ca5aa217b97eec8e94d09080abff7e2d0b7c1a023a64",
     "docs/media/og-edition/base.jpg.model.json": "2fa23e8bc2c31654ef17713f2235029f841957e9fd532b086e56eec07f3b67ec",
@@ -21,6 +21,7 @@ const approved = {
     {
       "url": "https://provamedborgarskap.se/",
       "target": "og-video",
+      "twitterCard": "summary_large_image",
       "artwork": [
         {
           "role": "wordmark",
@@ -37,6 +38,7 @@ const approved = {
     {
       "url": "https://provamedborgarskap.se/kapitel",
       "target": "poster",
+      "twitterCard": "summary_large_image",
       "artwork": [
         {
           "role": "wordmark",
@@ -72,7 +74,15 @@ function checkFooter(value, items) {
 }
 
 // prettier-ignore
-function cardFields(values, preview, artwork) {
+const cardFields = (function withTwitterCard(readFields) {
+  return (values, preview, artwork) => {
+    const card = readFields(values, preview, artwork);
+    if (preview.twitterCard && values.get("twitter:card")[0] !== preview.twitterCard) {
+      throw new Error("expected twitter:card=" + preview.twitterCard);
+    }
+    return card;
+  };
+})(function cardFields(values, preview, artwork) {
   function requireCheck(ok, message) {
     if (!ok) throw new Error(message);
   }
@@ -138,7 +148,7 @@ function cardFields(values, preview, artwork) {
   }
   if (values.has("twitter:player:stream")) requireCheck(address("twitter:player:stream") === video, "player stream differs from og:video");
   return { image, imageMeta, video, player, title };
-}
+});
 
 // prettier-ignore
 async function checkOutput(root, routes, hash, staticDir) {
