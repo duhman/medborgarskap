@@ -4,8 +4,8 @@ Prova medborgarskap exposes an anonymous, read-only Streamable HTTP MCP service 
 
 The integration has two public tools:
 
-- `search({ query })` searches chapter summaries and FAQs.
-- `fetch({ id })` returns a document from that allowlist with its site URL, official sources, dates where available, and limitations.
+- `search({ query })` searches chapter summaries, FAQs and the dated UHR status.
+- `fetch({ id })` returns a document from that allowlist with its site URL, sources, dates where available, and limitations. Use `status:uhr` for the next sitting and registration status. Quote the saved check date and link to UHR.
 
 The service is deliberately unable to open arbitrary URLs or read quiz answers, local progress, accounts, private documents, or any other personal data. It has no write tools. It only provides study material and cannot determine a person's legal citizenship or test eligibility.
 
