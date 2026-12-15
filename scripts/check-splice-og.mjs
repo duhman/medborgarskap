@@ -159,6 +159,7 @@ async function checkOutput(root, routes, hash, staticDir) {
   // TanStack Start exposes the same Request handler before the Cloudflare
   // or Vercel platform wrapper. No network, server, secrets or browser required.
   const layouts = [
+    ["dist/client", "dist/server/_ssr"],
     [".output/public", ".output/server/_ssr"],
     [".vercel/output/static", ".vercel/output/functions/__server.func/_ssr"],
     ["dist"], ["out"], ["build"],
