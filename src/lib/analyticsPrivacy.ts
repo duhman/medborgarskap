@@ -9,7 +9,8 @@ export type AnalyticsCapture = {
   timestamp?: Date
 }
 
-const canonicalOrigin = 'https://provamedborgarskap.se'
+const canonicalHost = 'provamedborgarskap.se'
+export const canonicalOrigin = `https://${canonicalHost}`
 const staticPaths = new Set([
   '/',
   '/behover-jag',
@@ -69,6 +70,8 @@ export function sanitizeAnalyticsCapture(capture: AnalyticsCapture | null, conse
   const properties: AnalyticsProperties = {
     token: projectToken,
     $current_url: `${canonicalOrigin}${path}`,
+    $host: canonicalHost,
+    $pathname: path,
     $geoip_disable: true,
     $ip: null,
     $process_person_profile: false,

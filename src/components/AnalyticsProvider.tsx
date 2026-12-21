@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { PostHog } from 'posthog-js'
-import { analyticsConfigured, hasAnalyticsConsent, purgeAnalyticsStorage, subscribeAnalyticsConsent } from '../lib/analyticsConsent'
+import { analyticsAvailable, hasAnalyticsConsent, purgeAnalyticsStorage, subscribeAnalyticsConsent } from '../lib/analyticsConsent'
 import { sanitizeAnalyticsCapture } from '../lib/analyticsPrivacy'
 
 type AnalyticsProviderProps = {
@@ -22,7 +22,7 @@ async function initPostHog(): Promise<PostHog | null> {
   const key = import.meta.env.VITE_PUBLIC_POSTHOG_KEY
   const host = import.meta.env.VITE_PUBLIC_POSTHOG_HOST
 
-  if (!key || !host || !analyticsConfigured) {
+  if (!key || !host || !analyticsAvailable()) {
     return null
   }
 
@@ -38,6 +38,8 @@ async function initPostHog(): Promise<PostHog | null> {
   }
   posthog.init(key, {
     api_host: host,
+    // A pending SDK batch can otherwise send an earlier pageview after withdrawal.
+    request_batching: false,
     autocapture: false,
     rageclick: false,
     capture_dead_clicks: false,

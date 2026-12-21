@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { analyticsConfigured, setAnalyticsConsent, useAnalyticsConsent, type AnalyticsConsent } from '../lib/analyticsConsent'
+import { analyticsAvailable, analyticsRetentionMonths, setAnalyticsConsent, useAnalyticsConsent, type AnalyticsConsent } from '../lib/analyticsConsent'
 
 /**
  * Asks once whether visitor statistics may be sent. Nothing is sent before a yes. Sits in the page
@@ -17,7 +17,7 @@ export function ConsentBanner() {
     if (answered) statusRef.current?.focus()
   }, [answered])
 
-  if (!analyticsConfigured) return null
+  if (consent === 'unknown' || !analyticsAvailable()) return null
 
   if (answered) {
     // The choice can change on /integritet while this confirmation is still on screen.
@@ -52,8 +52,8 @@ export function ConsentBanner() {
         </h2>
         <p className="text-base text-ink-2">
           Vi vill se vilka sidor som används och om något går sönder. Då skickas sidvisningar och
-          tekniska fel till PostHog i EU, med ett slumpat id. Inga cookies, och aldrig dina svar
-          eller din studieplan. Sidan fungerar lika bra om du säger nej.{' '}
+          tekniska fel till PostHog i EU, med ett tillfälligt id. PostHog sparar statistiken i {analyticsRetentionMonths} månader.
+          Vi skickar aldrig dina svar eller din studieplan och använder inga statistikkakor. Sidan fungerar lika bra om du säger nej.{' '}
           <Link to="/integritet#statistik" className="mb-link-quiet underline underline-offset-2">
             Läs mer
           </Link>

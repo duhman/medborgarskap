@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { canonicalOrigin } from './analyticsPrivacy'
 
 /**
  * Visitor statistics (PostHog) run only after the visitor says yes. The choice is kept in
@@ -6,7 +7,9 @@ import { useSyncExternalStore } from 'react'
  */
 export type AnalyticsConsent = 'granted' | 'denied'
 
-const CONSENT_STORE = 'medborgarskap-analytics-consent-v1'
+const CONSENT_STORE = 'medborgarskap-analytics-consent-v2'
+// A yes from before the retention notice needs to be renewed. Keep earlier refusals.
+const PREVIOUS_CONSENT = 'medborgarskap-analytics-consent-v1'
 /** Written by the opt-out checkbox before consent existed (2026-10-30). Counts as a no. */
 const LEGACY_OPT_OUT = 'medborgarskap-analytics-opt-out'
 
@@ -17,9 +20,9 @@ let memoryFallback: AnalyticsConsent | undefined
 export function getAnalyticsConsent(): AnalyticsConsent | null {
   if (memoryFallback !== undefined) return memoryFallback
   try {
+    if (localStorage.getItem(PREVIOUS_CONSENT) === 'denied' || localStorage.getItem(LEGACY_OPT_OUT) === '1') return 'denied'
     const value = localStorage.getItem(CONSENT_STORE)
-    if (value === 'granted' || value === 'denied') return value
-    return localStorage.getItem(LEGACY_OPT_OUT) === '1' ? 'denied' : null
+    return value === 'granted' || value === 'denied' ? value : null
   } catch {
     return null
   }
@@ -56,6 +59,7 @@ export function purgeAnalyticsStorage(): void {
 export function setAnalyticsConsent(consent: AnalyticsConsent): void {
   try {
     localStorage.setItem(CONSENT_STORE, consent)
+    localStorage.removeItem(PREVIOUS_CONSENT)
     localStorage.removeItem(LEGACY_OPT_OUT)
     memoryFallback = undefined
   } catch {
@@ -68,7 +72,7 @@ export function setAnalyticsConsent(consent: AnalyticsConsent): void {
 export function subscribeAnalyticsConsent(listener: () => void): () => void {
   listeners.add(listener)
   const onStorage = (e: StorageEvent) => {
-    if (e.key === CONSENT_STORE || e.key === LEGACY_OPT_OUT || e.key === null) listener()
+    if (e.key === CONSENT_STORE || e.key === PREVIOUS_CONSENT || e.key === LEGACY_OPT_OUT || e.key === null) listener()
   }
   if (typeof window !== 'undefined') window.addEventListener('storage', onStorage)
   return () => {
@@ -90,6 +94,12 @@ export const analyticsConfigured = Boolean(
     import.meta.env.VITE_PUBLIC_POSTHOG_HOST &&
     isAnalyticsRetentionConfigured(import.meta.env.VITE_PUBLIC_POSTHOG_RETENTION_MONTHS),
 )
+
+// The local browser suite uses a reserved, intercepted endpoint.
+export function analyticsAvailable(): boolean {
+  return analyticsConfigured && (window.location.origin === canonicalOrigin ||
+    import.meta.env.VITE_PUBLIC_POSTHOG_HOST === 'https://posthog.e2e.invalid')
+}
 
 /**
  * The visitor's choice for rendering. 'unknown' in the prerendered page and during hydration, so

@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { analyticsConfigured, analyticsRetentionMonths, setAnalyticsConsent, useAnalyticsConsent } from '../lib/analyticsConsent'
+import { analyticsAvailable, analyticsConfigured, analyticsRetentionMonths, setAnalyticsConsent, useAnalyticsConsent } from '../lib/analyticsConsent'
 import { clearAllProgress } from '../lib/progress'
 
 /** Yes or no to visitor statistics. Read after hydration like other saved state. */
 function AnalyticsChoice() {
   const consent = useAnalyticsConsent()
+  const available = consent === 'unknown' ? analyticsConfigured : analyticsAvailable()
   return (
     <fieldset className="space-y-2">
       <legend className="font-medium text-ink">Får sidan skicka besöksstatistik från den här webbläsaren?</legend>
-      {!analyticsConfigured && <p className="text-ink-2">Ny statistikinsamling är pausad. Du kan fortfarande välja nej och rensa äldre sparade statistik-id:n.</p>}
+      {!available && <p className="text-ink-2">Ny statistikinsamling är pausad. Du kan fortfarande välja nej och rensa äldre sparade statistik-id:n.</p>}
       <label className="mb-choice">
-        <input type="radio" name="statistik" disabled={!analyticsConfigured} checked={consent === 'granted'} onChange={() => setAnalyticsConsent('granted')} />
+        <input type="radio" name="statistik" disabled={!available} checked={consent === 'granted'} onChange={() => setAnalyticsConsent('granted')} />
         <span>Ja, skicka statistik</span>
       </label>
       <label className="mb-choice">
@@ -19,11 +20,11 @@ function AnalyticsChoice() {
         <span>Nej, skicka ingen statistik</span>
       </label>
       <p role="status" className="text-ink-2">
-        {consent === 'granted' && analyticsConfigured
+        {consent === 'granted' && available
           ? 'Statistik skickas. Du kan ändra dig när som helst.'
           : consent === 'denied'
             ? 'Ingen statistik skickas. Äldre sparade statistik-id:n är borttagna.'
-            : consent === 'granted' && !analyticsConfigured
+            : consent === 'granted' && !available
               ? 'Ingen statistik skickas medan insamlingen är pausad.'
               : consent === null
               ? 'Du har inte valt än, så ingen statistik skickas.'
@@ -59,7 +60,7 @@ export function Integritet() {
     <article className="space-y-8">
       <header className="space-y-3">
         <h1 className="text-3xl font-semibold">Integritetspolicy</h1>
-        <p className="text-sm text-ink-2">Senast uppdaterad: 10 november 2026</p>
+        <p className="text-sm text-ink-2">Senast uppdaterad: 21 december 2026</p>
         <p>
           Policyn gäller provamedborgarskap.se och appen Prova medborgarskap i ChatGPT,
           inklusive den skrivskyddade tjänsten på /api/mcp. Här beskriver vi vilka uppgifter
@@ -176,14 +177,14 @@ export function Integritet() {
       <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink" aria-labelledby="statistik">
         <h2 id="statistik" className="text-xl font-semibold text-ink">Frivillig besöksstatistik</h2>
         <p>
-          Besöksstatistik får skickas endast efter ett aktivt ja och när lagringstiden för
-          statistikprojektet har kontrollerats och angetts för den publicerade versionen.
+          Vi skickar besöksstatistik först när du har sagt ja. Om du sa ja före uppdateringen
+          den 21 december 2026 frågar vi dig igen. Ett tidigare nej gäller fortfarande.
           ChatGPT-verktygen skickar ingen PostHog-statistik.
         </p>
         <p>
           {analyticsConfigured
-            ? `Den här versionen är konfigurerad för ${analyticsRetentionMonths} månaders händelselagring hos PostHog, med leverantörens efterföljande raderingsprocess. Du väljer själv om statistik ska skickas.`
-            : 'Ny insamling är pausad tills lagringstiden har verifierats. Ett tidigare ja startar inte insamling medan den är pausad.'}
+            ? `PostHog sparar statistiken i ${analyticsRetentionMonths} månader enligt den lagringstid som vi kontrollerade den 21 december 2026.`
+            : 'Ny insamling är pausad i den här versionen. Ett tidigare ja startar inte insamlingen.'}
         </p>
         <p>
           När statistiken är på används PostHog för att förstå sidbesök, sidlämningar,
@@ -206,13 +207,9 @@ export function Integritet() {
           till dig, och vi begär inte dina studiesvar för att göra det.
         </p>
         <p>
-          Tidigare statistik kan finnas kvar hos PostHog enligt projektets då gällande
-          lagringstid. Den exakta projektinställningen har inte kunnat verifieras.
-          PostHog Cloud anger ett års händelselagring för gratisplanen och upp till sju år
-          för vissa betalplaner; utgångna händelser kan finnas kvar tills leverantören
-          genomför radering. Detta är inte ett löfte om att äldre händelser redan har raderats.
-          Vi återupptar inte insamling innan projektets lagringstid har verifierats och
-          denna policy har uppdaterats. Se{' '}
+          Äldre statistik kan finnas kvar enligt den lagringstid som gällde när den samlades in.
+          När lagringstiden har gått ut kan det dröja tills PostHog raderar uppgifterna vid
+          nästa schemalagda radering. Läs mer om{' '}
           <a href="https://posthog.com/docs/data/events-retention" className="text-accent underline underline-offset-2">PostHogs lagringstider</a>{' '}
           och <a href="https://posthog.com/privacy" className="text-accent underline underline-offset-2">integritetspolicy</a>.
         </p>
