@@ -8,7 +8,7 @@ export function Provfragor() {
   return (
     <article className="space-y-8">
       <header className="space-y-3">
-        <h1 className="s84-heading">UHR:s exempel på provfrågor</h1>
+        <h1 className="s84-heading">Exempelfrågor till medborgarskapsprovet från UHR</h1>
         <p className="text-lg leading-relaxed text-ink-2">
           Dessa fem frågor är publicerade av Universitets- och högskolerådet som exempel. De är
           inte våra egna övningsfrågor. UHR anger inte facit på webben. Vill du öva med rätt svar

@@ -24,6 +24,7 @@ describe('getDocumentDescription', () => {
 
   it('describes static pages', () => {
     expect(getDocumentDescription('/behover-jag')).toContain('medborgarskapsprov')
+    expect(getDocumentDescription('/vanliga-fragor')).toContain('datum, anmälan och avgift')
     expect(getDocumentDescription('/integritet')).toContain('Integritetspolicy')
   })
 
