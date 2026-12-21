@@ -122,13 +122,15 @@ export const faqEntries: FaqEntry[] = [
   },
   {
     id: 'exempelfragor',
-    question: 'Var hittar jag UHR:s exempelfrågor till medborgarskapsprovet?',
+    question: 'Var hittar jag UHR:s exempelfrågor och var kan jag öva gratis inför medborgarskapsprovet?',
     answer: [
       'UHR:s fem exempelfrågor finns samlade på vår sida UHR:s exempel på provfrågor. De är publicerade av UHR som exempel. UHR anger inte facit på webben.',
-      'Våra egna övningsfrågor och förklaringar är fristående studiehjälp. De är inte UHR:s officiella prov eller facit.',
+      'Du kan öva gratis med blandade övningsfrågor eller göra ett övningsprov här på sidan. Det är fristående studiehjälp, inte UHR:s officiella prov eller facit.',
     ],
     sources: [
       ...siteSource('/provfragor', 'UHR:s exempel på provfrågor', '2026-12-21'),
+      ...siteSource('/ovning/blandat', 'Öva gratis med blandade frågor', '2026-12-21'),
+      ...siteSource('/ovning/prov', 'Gör ett gratis övningsprov', '2026-12-21'),
       uhrExamples,
     ],
   },
