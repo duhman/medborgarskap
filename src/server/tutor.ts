@@ -544,7 +544,7 @@ type BenchmarkAdapterInput = {
 const UHR_OVERVIEW_URL = 'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/'
 
 export function resolveTutorPolicyContext(urls: string[]) {
-  const status = { sourceId: 'uhr:status:2026-11-01', quote: uhrStatus.nextSitting, authority: 'UHR', url: UHR_OVERVIEW_URL, checkedAt: uhrStatus.checkedAt }
+  const status = { sourceId: 'uhr:status:2026-12-21', quote: uhrStatus.nextSitting, authority: 'UHR', url: UHR_OVERVIEW_URL, checkedAt: uhrStatus.checkedAt }
   // FAQ answers may join claims from several sources. Do not admit any of that text
   // unless this fixture explicitly allows every source the authored answer depends on.
   const faqSources = faqEntries
