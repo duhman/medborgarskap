@@ -8,7 +8,7 @@ function AnalyticsChoice() {
   const consent = useAnalyticsConsent()
   const available = consent === 'unknown' ? analyticsConfigured : analyticsAvailable()
   return (
-    <fieldset className="space-y-2">
+    <fieldset className="space-y-2" disabled={consent === 'unknown'}>
       <legend className="font-medium text-ink">Får sidan skicka besöksstatistik från den här webbläsaren?</legend>
       {!available && <p className="text-ink-2">Ny statistikinsamling är pausad. Du kan fortfarande välja nej och rensa äldre sparade statistik-id:n.</p>}
       <label className="mb-choice">

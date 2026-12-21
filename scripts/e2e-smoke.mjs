@@ -70,7 +70,7 @@ async function checkFirstVisitOffline(browser) {
   await context.close()
 }
 
-async function checkChapterWithoutScripts(browser) {
+async function checkPagesWithoutScripts(browser) {
   const context = await browser.newContext({ ...viewports.mobile, javaScriptEnabled: false })
   const page = await context.newPage()
   await page.goto(BASE_URL + '/kapitel/landet-sverige')
@@ -78,6 +78,11 @@ async function checkChapterWithoutScripts(browser) {
   await audio.locator('audio[controls]').waitFor()
   if (await audio.locator('button:visible, input:visible, select:visible').count()) {
     fail('chapter without JavaScript: inactive custom controls shown next to the native player')
+  }
+  await page.goto(BASE_URL + '/integritet')
+  const choices = page.locator('input[name="statistik"]')
+  if (await choices.count() !== 2 || await page.locator('input[name="statistik"]:enabled').count()) {
+    fail('privacy without JavaScript: analytics choices must stay disabled until they can be saved')
   }
   await context.close()
 }
@@ -641,7 +646,7 @@ const browser = await chromium.launch(secureChromiumLaunchOptions())
 try {
   if (!process.argv.includes('--consent-only')) {
     await checkFirstVisitOffline(browser)
-    await checkChapterWithoutScripts(browser)
+    await checkPagesWithoutScripts(browser)
     await checkStudyNavigation(browser)
   }
   for (const name of Object.keys(viewports)) {
