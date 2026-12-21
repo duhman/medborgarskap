@@ -41,6 +41,8 @@ async function initPostHog(): Promise<PostHog | null> {
   }
   posthog.init(key, {
     api_host: host,
+    // A pending SDK batch can otherwise send an earlier pageview after withdrawal.
+    request_batching: false,
     autocapture: false,
     rageclick: false,
     capture_dead_clicks: false,

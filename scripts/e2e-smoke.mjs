@@ -618,13 +618,18 @@ async function checkConsent(browser, name) {
     .map(([key]) => key))
   if (savedCampaign.length) fail(`${name} consent: campaign parameters persisted in browser storage (${savedCampaign.join(', ')})`)
 
-  // No again: the id is deleted and sending stops.
+  // Reload with consent, then withdraw before the SDK's default batch would flush.
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.getByLabel('Ja, skicka statistik').waitFor()
+
   await page.getByLabel('Nej, skicka ingen statistik').check()
   const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => /^ph_.+_posthog$/.test(k) || k.startsWith('__ph_opt_in_out')))
   if (left.length) fail(`${name} consent: PostHog storage left in localStorage after no (${left.join(', ')})`)
   // The confirmation under the menu follows the new choice.
   if (await page.getByText('Tack. Statistik skickas från den här webbläsaren.').count()) fail(`${name} consent: banner still says statistics are sent after no`)
   const before = sent
+  await quiet()
+  if (sent !== before) fail(`${name} consent: queued analytics sent after withdrawal`)
   await page.goto(BASE_URL + '/kapitel', { waitUntil: 'networkidle' })
   await quiet()
   if (sent !== before) fail(`${name} consent: ${sent - before} analytics requests after changing to no`)
