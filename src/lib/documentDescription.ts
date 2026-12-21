@@ -22,7 +22,7 @@ const staticPageDescriptions: Record<string, string> = {
     'Gratis provsimulering inför medborgarskapsprovet: frågor från alla 13 kapitel utan facit förrän du lämnar in, med valfri klocka och resultat per kapitel.',
   '/ovning/sparade': 'Frågor du har sparat under övningarna, samlade för att öva igen. Sparas bara i din webbläsare.',
   '/vanliga-fragor':
-    'Svar om medborgarskapsprovet med myndighetskällor, plus hjälp med studieplan, Träna smart, uppläsning och ordkort på Prova medborgarskap.',
+    'Svar om medborgarskapsprovet: datum, anmälan och avgift, exempelfrågor och krav. Uppgifter om provet är länkade till UHR och Migrationsverket.',
   '/om': 'Om Medborgarskap, källor och hur sidan hänger ihop med UHR:s officiella material.',
   '/integritet': 'Integritetspolicy för Medborgarskap: vad som sparas i webbläsaren och besöksstatistik som bara skickas om du säger ja.',
   '/villkor': 'Användarvillkor för Medborgarskap, fristående studiehjälp till medborgarskapsprovet.',

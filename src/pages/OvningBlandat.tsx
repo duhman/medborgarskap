@@ -49,7 +49,7 @@ export function OvningBlandat() {
     <article className="space-y-8">
       <header className="space-y-3">
         <p className="s84-meta text-ink-3">Övning</p>
-        <h1 className="s84-heading">Blandade frågor från alla kapitel</h1>
+        <h1 className="s84-heading">Övningsfrågor till medborgarskapsprovet</h1>
         <p className="text-ink-2">
           Slumpade frågor ur alla <StudyNumber value={pool.length} /> övningsfrågor, från alla 13 kapitel
           i Sverige i fokus. Det här är inte en kopia av det riktiga provet: UHR har ännu inte

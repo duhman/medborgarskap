@@ -7,6 +7,12 @@ export const SITE_OG_IMAGE = `${SITE_ORIGIN}/og/study-v3.jpg`
 
 const SITE_OG_VIDEO = `${SITE_ORIGIN}/og/study-v3.mp4`
 
+/**
+ * These views only show progress stored in one visitor's browser. They remain directly usable,
+ * but search results cannot satisfy their intent for another visitor.
+ */
+const PERSONAL_PROGRESS_PATHS = new Set(['/ovning/mina-fel', '/ovning/sparade'])
+
 /** Canonical path for provamedborgarskap.se (no trailing slash except home). */
 export function canonicalPathname(pathname: string): string {
   if (!pathname || pathname === '/') return '/'
@@ -17,6 +23,11 @@ export function canonicalPathname(pathname: string): string {
 export function canonicalUrl(pathname: string): string {
   const path = canonicalPathname(pathname)
   return path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${path}`
+}
+
+export function robotsDirective(pathname: string, title = getDocumentTitle(pathname)): 'index, follow' | 'noindex, follow' {
+  const path = canonicalPathname(pathname)
+  return title.includes('hittades inte') || PERSONAL_PROGRESS_PATHS.has(path) ? 'noindex, follow' : 'index, follow'
 }
 
 function upsertLinkRel(rel: string, href: string): void {
@@ -63,7 +74,7 @@ export function applyRouteDocumentMeta(pathname: string): void {
   document.title = title
   upsertLinkRel('canonical', url)
   upsertMetaByName('description', description)
-  upsertMetaByName('robots', title.includes('hittades inte') ? 'noindex, follow' : 'index, follow')
+  upsertMetaByName('robots', robotsDirective(pathname, title))
   upsertMetaByProperty('og:title', socialTitle)
   upsertMetaByProperty('og:description', description)
   upsertMetaByProperty('og:url', url)

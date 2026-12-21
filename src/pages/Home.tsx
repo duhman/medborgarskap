@@ -121,6 +121,11 @@ export function Home() {
         <ExternalLink href={officialLinks.utbildningsmaterial} className="mb-link-quiet study-more">
           Hämta Sverige i fokus och ljudfilerna gratis hos UHR
         </ExternalLink>
+        <p>
+          <Link to="/vanliga-fragor" className="mb-link-quiet study-more">
+            Se datum, anmälan, avgift och vanliga frågor om provet
+          </Link>
+        </p>
       </section>
     </article>
   )

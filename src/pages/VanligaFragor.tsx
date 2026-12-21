@@ -6,11 +6,12 @@ export function VanligaFragor() {
   return (
     <article className="space-y-10">
       <header className="space-y-4">
-        <h1 className="s84-heading">Vanliga frågor om medborgarskapsprovet</h1>
+        <h1 className="s84-heading">Medborgarskapsprovet: datum, anmälan, avgift och frågor</h1>
         <p className="text-lg leading-relaxed text-ink-2">
-          Korta svar om provet, kraven för svenskt medborgarskap och hur du studerar här. Svar om
-          provet och kraven har källor från UHR och Migrationsverket. Svar om webbplatsens egna
-          funktioner länkar till Prova medborgarskap. Källorna har datum för vår kontroll. Vi är inte en myndighet: kontrollera alltid hos källan innan du fattar beslut.
+          Korta svar om nästa prov, datum, anmälan, avgift, exempelfrågor och kraven för svenskt
+          medborgarskap. Svar om provet och kraven har källor från UHR och Migrationsverket. Svar
+          om webbplatsens egna funktioner länkar till Prova medborgarskap. Källorna har datum för
+          vår kontroll. Vi är inte en myndighet: kontrollera alltid hos källan innan du fattar beslut.
         </p>
       </header>
 

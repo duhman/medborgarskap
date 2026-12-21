@@ -73,15 +73,19 @@ async function main() {
   const template = readFileSync(join(dist, 'index.html'), 'utf8')
   if (!template.includes('<div id="root"></div>')) fail('dist/index.html has no empty #root')
 
-  const routes = readSitemap(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'))
-  if (routes.length === 0) fail('sitemap has no routes')
+  const sitemapRoutes = readSitemap(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'))
+  if (sitemapRoutes.length === 0) fail('sitemap has no routes')
+  // Personal progress views need a static document for direct visits, but cannot answer a
+  // generic search because their useful state only exists in the visitor's browser.
+  const personalRoutes = ['/ovning/mina-fel', '/ovning/sparade'].map((path) => ({ path, loc: null }))
+  const routes = [...sitemapRoutes, ...personalRoutes]
   const pages = []
 
   for (const route of [...routes, { path: "/404", loc: render("/404").canonical }]) {
     const page = render(route.path, route.lastmod)
     if (route.path !== "/404" && /hittades inte/.test(page.html)) fail(`${route.path} rendered the not-found state`)
     if (page.html.includes('<!--$!-->')) fail(`${route.path} rendered a Suspense fallback instead of the page`)
-    if (page.canonical !== route.loc) fail(`${route.path} canonical ${page.canonical} differs from sitemap ${route.loc}`)
+    if (route.loc && page.canonical !== route.loc) fail(`${route.path} canonical ${page.canonical} differs from sitemap ${route.loc}`)
     let html = template
       .replace('  </head>', `${preloadLinks(page.pageName, route.path)}  </head>`)
       .replace('<div id="root"></div>', `<div id="root">${page.html}</div>`)
@@ -104,6 +108,7 @@ async function main() {
     ]) {
       html = setMeta(html, attr, key, value)
     }
+    html = setMeta(html, 'name', 'robots', page.robots)
     if (route.path !== '/') html = html.replace(/\s*<meta property="og:video[^"]*"[^>]*>/g, '')
     if (route.path === '/404') {
       html = setMeta(html, 'name', 'robots', 'noindex, follow')
@@ -113,7 +118,7 @@ async function main() {
     const file = route.path === '/' ? join(dist, 'index.html') : join(dist, route.path, 'index.html')
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, html)
-    pages.push({ ...route, title: page.title, description: page.description })
+    if (route.loc) pages.push({ ...route, title: page.title, description: page.description })
   }
 
   writeFileSync(join(dist, 'llms.txt'), llmsTxt(pages))

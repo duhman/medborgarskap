@@ -69,3 +69,13 @@ describe('missing-page navigation', () => {
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index, follow')
   })
 })
+
+describe('personal progress routes', () => {
+  it('keeps browser-only progress views out of search while keeping other exercise pages indexable', () => {
+    document.head.innerHTML = ''
+    applyRouteDocumentMeta('/ovning/mina-fel')
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, follow')
+    applyRouteDocumentMeta('/ovning/blandat')
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index, follow')
+  })
+})

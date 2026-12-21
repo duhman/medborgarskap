@@ -11,8 +11,14 @@ const sitemap = await read('/sitemap.xml')
 assert.equal(sitemap.response.status, 200)
 assert.match(sitemap.response.headers.get('content-type') ?? '', /xml/)
 const urls = [...sitemap.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-assert.equal(urls.length, 40, 'Every public route must remain in the sitemap')
+assert.equal(urls.length, 38, 'Every indexable route must remain in the sitemap')
 assert.equal(new Set(urls).size, urls.length)
+for (const path of ['/ovning/mina-fel', '/ovning/sparade']) {
+  assert.ok(!urls.includes(`${origin}${path}`), `Personal progress route must not be in sitemap: ${path}`)
+  const { response, text } = await read(path)
+  assert.equal(response.status, 200, path)
+  assert.match(text, /name="robots" content="noindex, follow"/, path)
+}
 for (const url of urls) {
   assert.equal(new URL(url).origin, origin, `Sitemap host: ${url}`)
   const { response, text } = await read(new URL(url).pathname)

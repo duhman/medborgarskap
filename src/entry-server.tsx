@@ -4,7 +4,7 @@ import { StaticRouter } from 'react-router-dom'
 import { loadAllChapters } from './content/chapters/load'
 import { getDocumentDescription } from './lib/documentDescription'
 import { getDocumentTitle } from './lib/documentTitle'
-import { canonicalUrl, shareTitle } from './lib/routeDocumentMeta'
+import { canonicalUrl, robotsDirective, shareTitle } from './lib/routeDocumentMeta'
 import { AppRoutes } from './App'
 import { serverPages } from './routes/server'
 import { pageName } from './routes/paths'
@@ -17,6 +17,7 @@ export type PrerenderResult = {
   socialTitle: string
   description: string
   canonical: string
+  robots: 'index, follow' | 'noindex, follow'
   jsonLd: Record<string, unknown>[]
 }
 
@@ -42,6 +43,7 @@ export function render(pathname: string, lastModified?: string): PrerenderResult
     socialTitle: shareTitle(pathname, title),
     description: getDocumentDescription(pathname),
     canonical: canonicalUrl(pathname),
+    robots: robotsDirective(pathname, title),
     jsonLd: routeJsonLd(pathname, lastModified),
   }
 }

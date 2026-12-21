@@ -10,6 +10,15 @@ describe('getDocumentTitle', () => {
   it('titles static pages', () => {
     expect(getDocumentTitle('/behover-jag')).toBe('Behöver jag provet? | Medborgarskap')
     expect(getDocumentTitle('/kapitel/')).toBe('Kapitel i Sverige i fokus | Medborgarskap')
+    expect(getDocumentTitle('/ovning/blandat')).toBe(
+      'Övningsfrågor till medborgarskapsprovet | Medborgarskap',
+    )
+    expect(getDocumentTitle('/ovning/prov')).toBe(
+      'Övningsprov inför medborgarskapsprovet | Medborgarskap',
+    )
+    expect(getDocumentTitle('/vanliga-fragor')).toBe(
+      'Medborgarskapsprovet: datum, anmälan, avgift och frågor | Medborgarskap',
+    )
     expect(getDocumentTitle('/villkor')).toBe('Användarvillkor | Medborgarskap')
   })
 
