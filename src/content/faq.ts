@@ -19,6 +19,12 @@ const MV_VUXNA =
   'https://www.migrationsverket.se/du-vill-ansoka/svenskt-medborgarskap/medborgarskap-for-vuxna/medborgarskap-for-vuxna.html'
 
 const uhrOm: OfficialSource = { publisher: 'UHR', label: 'Om medborgarskapsprovet', url: UHR_OM, checkedAt: CHECKED }
+const uhrExamples: OfficialSource = {
+  publisher: 'UHR',
+  label: 'Om medborgarskapsprovet: exempel på provfrågor',
+  url: UHR_OM,
+  checkedAt: '2026-12-21',
+}
 const uhrMaterial: OfficialSource = {
   publisher: 'UHR',
   label: 'Utbildningsmaterial',
@@ -113,6 +119,18 @@ export const faqEntries: FaqEntry[] = [
       'UHR står inte bakom övningsprov som andra har gjort, och det gäller också den här sidan. Våra övningsfrågor bygger på Sverige i fokus och visar var i materialet svaret står, men de är ett komplement till att läsa materialet.',
     ],
     sources: [uhrMaterial],
+  },
+  {
+    id: 'exempelfragor',
+    question: 'Var hittar jag UHR:s exempelfrågor till medborgarskapsprovet?',
+    answer: [
+      'UHR:s fem exempelfrågor finns samlade på vår sida UHR:s exempel på provfrågor. De är publicerade av UHR som exempel. UHR anger inte facit på webben.',
+      'Våra egna övningsfrågor och förklaringar är fristående studiehjälp. De är inte UHR:s officiella prov eller facit.',
+    ],
+    sources: [
+      ...siteSource('/provfragor', 'UHR:s exempel på provfrågor'),
+      uhrExamples,
+    ],
   },
   {
     id: 'kostnad',
