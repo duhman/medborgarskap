@@ -24,6 +24,7 @@ describe('analytics privacy filter', () => {
       properties: {
         token: fixture,
         $current_url: 'https://provamedborgarskap.se/ovning/landet-sverige',
+        $host: 'provamedborgarskap.se', $pathname: '/ovning/landet-sverige',
         $geoip_disable: true, $ip: null, $process_person_profile: false,
       },
     })
@@ -41,6 +42,7 @@ describe('analytics privacy filter', () => {
     expect(capture?.properties).toEqual({
       token: fixture,
       $current_url: 'https://provamedborgarskap.se/kapitel',
+      $host: 'provamedborgarskap.se', $pathname: '/kapitel',
       $geoip_disable: true, $ip: null, $process_person_profile: false,
       distinct_id: '550e8400-e29b-41d4-a716-446655440000',
       $session_id: '550e8400-e29b-41d4-a716-446655440000',

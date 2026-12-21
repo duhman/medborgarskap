@@ -6,7 +6,9 @@ import { useSyncExternalStore } from 'react'
  */
 export type AnalyticsConsent = 'granted' | 'denied'
 
-const CONSENT_STORE = 'medborgarskap-analytics-consent-v1'
+const CONSENT_STORE = 'medborgarskap-analytics-consent-v2'
+// A yes from before the retention notice needs to be renewed. Keep earlier refusals.
+const PREVIOUS_CONSENT = 'medborgarskap-analytics-consent-v1'
 /** Written by the opt-out checkbox before consent existed (2026-10-30). Counts as a no. */
 const LEGACY_OPT_OUT = 'medborgarskap-analytics-opt-out'
 
@@ -19,6 +21,7 @@ export function getAnalyticsConsent(): AnalyticsConsent | null {
   try {
     const value = localStorage.getItem(CONSENT_STORE)
     if (value === 'granted' || value === 'denied') return value
+    if (localStorage.getItem(PREVIOUS_CONSENT) === 'denied') return 'denied'
     return localStorage.getItem(LEGACY_OPT_OUT) === '1' ? 'denied' : null
   } catch {
     return null
@@ -56,6 +59,7 @@ export function purgeAnalyticsStorage(): void {
 export function setAnalyticsConsent(consent: AnalyticsConsent): void {
   try {
     localStorage.setItem(CONSENT_STORE, consent)
+    localStorage.removeItem(PREVIOUS_CONSENT)
     localStorage.removeItem(LEGACY_OPT_OUT)
     memoryFallback = undefined
   } catch {
@@ -68,7 +72,7 @@ export function setAnalyticsConsent(consent: AnalyticsConsent): void {
 export function subscribeAnalyticsConsent(listener: () => void): () => void {
   listeners.add(listener)
   const onStorage = (e: StorageEvent) => {
-    if (e.key === CONSENT_STORE || e.key === LEGACY_OPT_OUT || e.key === null) listener()
+    if (e.key === CONSENT_STORE || e.key === PREVIOUS_CONSENT || e.key === LEGACY_OPT_OUT || e.key === null) listener()
   }
   if (typeof window !== 'undefined') window.addEventListener('storage', onStorage)
   return () => {

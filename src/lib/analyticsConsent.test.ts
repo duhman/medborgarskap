@@ -24,17 +24,28 @@ describe('analytics consent', () => {
     expect(getAnalyticsConsent()).toBeNull()
     setAnalyticsConsent('granted')
     expect(getAnalyticsConsent()).toBe('granted')
-    expect(localStorage.getItem('medborgarskap-analytics-consent-v1')).toBe('granted')
+    expect(localStorage.getItem('medborgarskap-analytics-consent-v2')).toBe('granted')
     setAnalyticsConsent('denied')
     expect(getAnalyticsConsent()).toBe('denied')
-    expect(localStorage.getItem('medborgarskap-analytics-consent-v1')).toBe('denied')
+    expect(localStorage.getItem('medborgarskap-analytics-consent-v2')).toBe('denied')
+  })
+
+  it('asks again after an old yes, preserves an old no and accepts a fresh choice', () => {
+    const prior = 'medborgarskap-analytics-consent-v1'
+    localStorage.setItem(prior, 'granted')
+    expect(getAnalyticsConsent()).toBeNull()
+    localStorage.setItem(prior, 'denied')
+    expect(getAnalyticsConsent()).toBe('denied')
+    setAnalyticsConsent('granted')
+    expect(localStorage.getItem(prior)).toBeNull()
+    expect(getAnalyticsConsent()).toBe('granted')
   })
 
   it('treats an earlier opt-out as a no, and never treats unknown values as a yes', () => {
     localStorage.setItem('medborgarskap-analytics-opt-out', '1')
     expect(getAnalyticsConsent()).toBe('denied')
     localStorage.clear()
-    localStorage.setItem('medborgarskap-analytics-consent-v1', 'yes')
+    localStorage.setItem('medborgarskap-analytics-consent-v2', 'yes')
     expect(getAnalyticsConsent()).toBeNull()
   })
 

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { PostHog } from 'posthog-js'
 import { analyticsConfigured, hasAnalyticsConsent, purgeAnalyticsStorage, subscribeAnalyticsConsent } from '../lib/analyticsConsent'
-import { sanitizeAnalyticsCapture } from '../lib/analyticsPrivacy'
+import { canonicalOrigin, sanitizeAnalyticsCapture } from '../lib/analyticsPrivacy'
 
 type AnalyticsProviderProps = {
   children: ReactNode
@@ -25,6 +25,9 @@ async function initPostHog(): Promise<PostHog | null> {
   if (!key || !host || !analyticsConfigured) {
     return null
   }
+
+  // Local browser checks use a reserved, intercepted endpoint. Never forward preview traffic.
+  if (window.location.origin !== canonicalOrigin && host !== 'https://posthog.e2e.invalid') return null
 
   // Nothing is loaded or sent before the visitor says yes (ConsentBanner, /integritet).
   if (!hasAnalyticsConsent()) {
