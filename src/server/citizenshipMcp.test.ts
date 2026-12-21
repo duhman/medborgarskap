@@ -186,7 +186,11 @@ describe('Prova medborgarskap public MCP', () => {
   })
 
   it('finds UHR example questions before independent practice for Swedish and English searches', async () => {
-    for (const query of ['exempelfrågor', 'sample questions']) {
+    for (const query of [
+      'exempelfrågor',
+      'sample questions',
+      'Var hittar jag UHR:s exempelfrågor och var kan jag öva gratis inför medborgarskapsprovet?',
+    ]) {
       expect(searchPublicDocuments(query).results[0]?.id).toBe('faq:exempelfragor')
     }
     const response = await handleCitizenshipMcp(
@@ -195,14 +199,19 @@ describe('Prova medborgarskap public MCP', () => {
     const document = (await responseJson(response)).result?.structuredContent as PublicDocument | undefined
     expect(document).toMatchObject({
       id: 'faq:exempelfragor',
+      title: 'Var hittar jag UHR:s exempelfrågor och var kan jag öva gratis inför medborgarskapsprovet?',
       url: 'https://provamedborgarskap.se/vanliga-fragor#exempelfragor',
     })
     expect(document?.metadata.sourceURLs).toEqual([
       'https://provamedborgarskap.se/provfragor',
+      'https://provamedborgarskap.se/ovning/blandat',
+      'https://provamedborgarskap.se/ovning/prov',
       'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/',
     ])
     expect(document?.metadata.sourceDates).toEqual([
       { url: 'https://provamedborgarskap.se/provfragor', publisher: 'Prova medborgarskap', checkedAt: '2026-12-21' },
+      { url: 'https://provamedborgarskap.se/ovning/blandat', publisher: 'Prova medborgarskap', checkedAt: '2026-12-21' },
+      { url: 'https://provamedborgarskap.se/ovning/prov', publisher: 'Prova medborgarskap', checkedAt: '2026-12-21' },
       { url: 'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/', publisher: 'UHR', checkedAt: '2026-12-21' },
     ])
   })
