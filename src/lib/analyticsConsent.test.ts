@@ -24,14 +24,14 @@ describe('analytics consent', () => {
     expect(getAnalyticsConsent()).toBeNull()
     setAnalyticsConsent('granted')
     expect(getAnalyticsConsent()).toBe('granted')
-    expect(localStorage.getItem('medborgarskap-analytics-consent-v2')).toBe('granted')
+    expect(localStorage.getItem('medborgarskap-analytics-consent-v3')).toBe('granted')
     setAnalyticsConsent('denied')
     expect(getAnalyticsConsent()).toBe('denied')
-    expect(localStorage.getItem('medborgarskap-analytics-consent-v2')).toBe('denied')
+    expect(localStorage.getItem('medborgarskap-analytics-consent-v3')).toBe('denied')
   })
 
-  it('asks again after an old yes, preserves an old no and accepts a fresh choice', () => {
-    const prior = 'medborgarskap-analytics-consent-v1'
+  it.each(['v1', 'v2'])('renews a %s yes and preserves a no until a fresh choice', (version) => {
+    const prior = `medborgarskap-analytics-consent-${version}`
     localStorage.setItem(prior, 'granted')
     expect(getAnalyticsConsent()).toBeNull()
     localStorage.setItem(prior, 'denied')
@@ -41,9 +41,9 @@ describe('analytics consent', () => {
     expect(getAnalyticsConsent()).toBe('granted')
   })
 
-  it('honors a refusal from an older tab even after a renewed yes', () => {
+  it.each(['v1', 'v2'])('honors a refusal from a %s tab even after a renewed yes', (version) => {
     setAnalyticsConsent('granted')
-    localStorage.setItem('medborgarskap-analytics-consent-v1', 'denied')
+    localStorage.setItem(`medborgarskap-analytics-consent-${version}`, 'denied')
     expect(getAnalyticsConsent()).toBe('denied')
     setAnalyticsConsent('granted')
     expect(getAnalyticsConsent()).toBe('granted')
@@ -53,7 +53,7 @@ describe('analytics consent', () => {
     localStorage.setItem('medborgarskap-analytics-opt-out', '1')
     expect(getAnalyticsConsent()).toBe('denied')
     localStorage.clear()
-    localStorage.setItem('medborgarskap-analytics-consent-v2', 'yes')
+    localStorage.setItem('medborgarskap-analytics-consent-v3', 'yes')
     expect(getAnalyticsConsent()).toBeNull()
   })
 

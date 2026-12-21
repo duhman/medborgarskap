@@ -25,6 +25,7 @@ import {
   type ExamSession,
   type OptionId,
 } from '../lib/exam'
+import { countExercise } from '../lib/analyticsClient'
 import { recordAnswers } from '../lib/progress'
 import { displayOptions } from '../lib/quiz'
 
@@ -47,8 +48,10 @@ export function OvningProv() {
     const questions = pickExamQuestions(pool, count)
     const now = new Date()
     const deadline = timed ? new Date(now.getTime() + examMinutes(questions.length) * 60_000).toISOString() : null
+    if (!questions.length) return
     setFinished(null)
     saveExamSession({ ids: questions.map((q) => q.id), answers: {}, index: 0, startedAt: now.toISOString(), deadline })
+    countExercise('exercise_started', 'mock_exam')
   }
 
   function submit(s: ExamSession, questions: QuizQuestion[], byClock: boolean) {
@@ -58,11 +61,12 @@ export function OvningProv() {
     // the Web Locks API.
     const handIn = () => {
       if (parseExamSession(getExamSessionRaw())?.startedAt !== s.startedAt) return
-      const { score } = scoreExam(questions, s.answers)
+      const { score, unanswered } = scoreExam(questions, s.answers)
       addExamResult({ finishedAt: new Date().toISOString(), score, total: questions.length, timed: s.deadline !== null })
       // Right and wrong answers feed the mistakes list and smart practice, like other rounds.
       recordAnswers(questions.map((q) => ({ id: q.id, correct: s.answers[q.id] === undefined ? null : s.answers[q.id] === q.correctOptionId })))
       clearExamSession()
+      if (unanswered === 0) countExercise('exercise_completed', 'mock_exam')
     }
     setFinished({ questions, answers: s.answers, byClock })
     if (typeof navigator !== 'undefined' && navigator.locks) {

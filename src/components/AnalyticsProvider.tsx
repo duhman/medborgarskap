@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { PostHog } from 'posthog-js'
-import { analyticsAvailable, hasAnalyticsConsent, purgeAnalyticsStorage, subscribeAnalyticsConsent } from '../lib/analyticsConsent'
-import { sanitizeAnalyticsCapture } from '../lib/analyticsPrivacy'
+import { hasAnalyticsConsent, purgeAnalyticsStorage, subscribeAnalyticsConsent } from '../lib/analyticsConsent'
+import { getAnalyticsClient } from '../lib/analyticsClient'
 
 type AnalyticsProviderProps = {
   children: ReactNode
@@ -17,68 +17,6 @@ function scheduleDeferred(task: () => void): () => void {
   return () => window.clearTimeout(timer)
 }
 
-/** Loads posthog-js only when analytics will run, so it stays out of the first page load. */
-async function initPostHog(): Promise<PostHog | null> {
-  const key = import.meta.env.VITE_PUBLIC_POSTHOG_KEY
-  const host = import.meta.env.VITE_PUBLIC_POSTHOG_HOST
-
-  if (!key || !host || !analyticsAvailable()) {
-    return null
-  }
-
-  // Nothing is loaded or sent before the visitor says yes (ConsentBanner, /integritet).
-  if (!hasAnalyticsConsent()) {
-    return null
-  }
-
-  const { default: posthog } = await import('posthog-js')
-  // The visitor may have said no while the library was loading.
-  if (!hasAnalyticsConsent()) {
-    return null
-  }
-  posthog.init(key, {
-    api_host: host,
-    // A pending SDK batch can otherwise send an earlier pageview after withdrawal.
-    request_batching: false,
-    autocapture: false,
-    rageclick: false,
-    capture_dead_clicks: false,
-    capture_pageview: false,
-    capture_pageleave: true,
-    capture_performance: { network_timing: false, web_vitals: true, web_vitals_attribution: false },
-    // Uncaught errors and unhandled rejections, so a page that breaks for visitors shows up
-    // somewhere (there is no other runtime log for a static site).
-    capture_exceptions: true,
-    error_tracking: { captureExtensionExceptions: false, __capturePostHogExceptions: false },
-    person_profiles: 'never',
-    advanced_disable_flags: true,
-    advanced_disable_feature_flags: true,
-    save_campaign_params: false,
-    save_referrer: false,
-    disable_capture_url_hashes: true,
-    disableDeviceModel: true,
-    disable_session_recording: true,
-    disable_surveys: true,
-    enable_heatmaps: false,
-    // Keep analytics identifiers and queued telemetry in this tab only. Besides the site's own
-    // consent preference, posthog-js keeps its consent flag (`__ph_opt_in_out_<token>`, 0 or 1,
-    // no identifier) in localStorage while the answer is yes; a no removes it again.
-    persistence: 'memory',
-    // Without its stored flag posthog-js must stay stopped, so removing the flag after a no is safe.
-    opt_out_capturing_by_default: true,
-    disable_persistence: true,
-    // A last guard: drop anything captured after the visitor said no.
-    before_send: (event) => sanitizeAnalyticsCapture(event, hasAnalyticsConsent(), key),
-  })
-
-  // posthog-js can start with its own consent state pending. Our explicit, separate
-  // site consent is already affirmative at this point, so resolve that state before
-  // the first pageview is captured. Suppress PostHog's default opt-in event.
-  posthog.opt_in_capturing({ captureEventName: false })
-
-  return posthog
-}
-
 export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
   const location = useLocation()
   const [posthog, setPostHog] = useState<PostHog | null>(null)
@@ -86,7 +24,7 @@ export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
   useEffect(() => {
     let cancelled = false
     const cancelTask = scheduleDeferred(() => {
-      initPostHog()
+      getAnalyticsClient()
         .then((client) => {
           if (!cancelled && client) setPostHog(client)
         })
@@ -112,7 +50,7 @@ export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
       } else if (posthog) {
         posthog.opt_in_capturing({ captureEventName: false })
       } else {
-        initPostHog()
+        getAnalyticsClient()
           .then((client) => {
             if (!cancelled && client) setPostHog(client)
           })

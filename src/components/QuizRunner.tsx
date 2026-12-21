@@ -13,6 +13,7 @@ import {
   subscribeProgress,
   type QuizSession,
 } from '../lib/progress'
+import { countExercise } from '../lib/analyticsClient'
 import { reportErrorLinks } from '../lib/report'
 import { readShowEn, subscribeShowEn, writeShowEn } from '../lib/showEn'
 import { BookmarkButton } from './BookmarkButton'
@@ -128,6 +129,8 @@ export function QuizRunner({
   }
 
   function check(choice: OptionId | undefined) {
+    const alreadyAnswered = Object.values(answers).some((answer) => answer !== undefined)
+    if (!alreadyAnswered && choice !== undefined) countExercise('exercise_started', 'practice')
     const nextAnswers = { ...answers, [q.id]: choice }
     setAnswers(nextAnswers)
     setChecked(true)
@@ -136,6 +139,7 @@ export function QuizRunner({
     if (index + 1 === total) {
       // The run is complete once the last answer is in, even if the visitor leaves before
       // pressing "Visa resultat", so save the result now instead of in next().
+      if (alreadyAnswered || choice !== undefined) countExercise('exercise_completed', 'practice')
       if (persistSession) clearQuizSession(slug)
       if (saveResult) {
         const { score } = scoreQuiz(questions, nextAnswers)

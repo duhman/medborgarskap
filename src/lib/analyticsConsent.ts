@@ -7,9 +7,9 @@ import { canonicalOrigin } from './analyticsPrivacy'
  */
 export type AnalyticsConsent = 'granted' | 'denied'
 
-const CONSENT_STORE = 'medborgarskap-analytics-consent-v2'
-// A yes from before the retention notice needs to be renewed. Keep earlier refusals.
-const PREVIOUS_CONSENT = 'medborgarskap-analytics-consent-v1'
+const CONSENT_STORE = 'medborgarskap-analytics-consent-v3'
+// Previous notices did not cover exercise counts. Keep refusals, ask again after a yes.
+const PREVIOUS_CHOICES = ['medborgarskap-analytics-consent-v1', 'medborgarskap-analytics-consent-v2']
 /** Written by the opt-out checkbox before consent existed (2026-10-30). Counts as a no. */
 const LEGACY_OPT_OUT = 'medborgarskap-analytics-opt-out'
 
@@ -20,7 +20,7 @@ let memoryFallback: AnalyticsConsent | undefined
 export function getAnalyticsConsent(): AnalyticsConsent | null {
   if (memoryFallback !== undefined) return memoryFallback
   try {
-    if (localStorage.getItem(PREVIOUS_CONSENT) === 'denied' || localStorage.getItem(LEGACY_OPT_OUT) === '1') return 'denied'
+    if (PREVIOUS_CHOICES.some((key) => localStorage.getItem(key) === 'denied') || localStorage.getItem(LEGACY_OPT_OUT) === '1') return 'denied'
     const value = localStorage.getItem(CONSENT_STORE)
     return value === 'granted' || value === 'denied' ? value : null
   } catch {
@@ -59,7 +59,7 @@ export function purgeAnalyticsStorage(): void {
 export function setAnalyticsConsent(consent: AnalyticsConsent): void {
   try {
     localStorage.setItem(CONSENT_STORE, consent)
-    localStorage.removeItem(PREVIOUS_CONSENT)
+    for (const key of PREVIOUS_CHOICES) localStorage.removeItem(key)
     localStorage.removeItem(LEGACY_OPT_OUT)
     memoryFallback = undefined
   } catch {
@@ -72,7 +72,7 @@ export function setAnalyticsConsent(consent: AnalyticsConsent): void {
 export function subscribeAnalyticsConsent(listener: () => void): () => void {
   listeners.add(listener)
   const onStorage = (e: StorageEvent) => {
-    if (e.key === CONSENT_STORE || e.key === PREVIOUS_CONSENT || e.key === LEGACY_OPT_OUT || e.key === null) listener()
+    if (e.key === null || e.key === CONSENT_STORE || PREVIOUS_CHOICES.includes(e.key) || e.key === LEGACY_OPT_OUT) listener()
   }
   if (typeof window !== 'undefined') window.addEventListener('storage', onStorage)
   return () => {

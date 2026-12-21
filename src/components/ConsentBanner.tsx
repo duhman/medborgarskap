@@ -51,9 +51,10 @@ export function ConsentBanner() {
           Får vi räkna besök?
         </h2>
         <p className="text-base text-ink-2">
-          Vi vill se vilka sidor som används och om något går sönder. Då skickas sidvisningar och
-          tekniska fel till PostHog i EU, med ett tillfälligt id. PostHog sparar statistiken i {analyticsRetentionMonths} månader.
-          Vi skickar aldrig dina svar eller din studieplan och använder inga statistikkakor. Sidan fungerar lika bra om du säger nej.{' '}
+          Vi vill räkna sidbesök, tekniska fel och hur många övningar och provsimuleringar
+          som påbörjas och avslutas. PostHog i EU sparar statistiken i {analyticsRetentionMonths} månader.
+          Vi använder tillfälliga id:n och inga statistikkakor. Dina svar, resultat och din studieplan
+          skickas aldrig till PostHog. Sidan fungerar lika bra om du säger nej.{' '}
           <Link to="/integritet#statistik" className="mb-link-quiet underline underline-offset-2">
             Läs mer
           </Link>

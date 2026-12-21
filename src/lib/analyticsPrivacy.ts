@@ -63,7 +63,20 @@ function safeIdentifier(value: unknown): string | undefined {
  * payload so study content and identifiers cannot enter analytics when a library default changes.
  */
 export function sanitizeAnalyticsCapture(capture: AnalyticsCapture | null, consent: boolean, projectToken: string): AnalyticsCapture | null {
-  if (!consent || !capture || !allowedEvents.has(capture.event)) return null
+  if (!consent || !capture) return null
+  if (capture.event === 'exercise_started' || capture.event === 'exercise_completed') {
+    const type = capture.properties.exercise_type
+    if (type !== 'practice' && type !== 'mock_exam') return null
+    // Count actions without linking them to a browser, a session or a chapter.
+    return {
+      event: capture.event, uuid: capture.uuid, timestamp: capture.timestamp,
+      properties: {
+        token: projectToken, $host: canonicalHost, exercise_type: type,
+        distinct_id: crypto.randomUUID(), $geoip_disable: true, $ip: null, $process_person_profile: false,
+      },
+    }
+  }
+  if (!allowedEvents.has(capture.event)) return null
   const path = currentPath(capture.properties)
   if (!path) return null
 
