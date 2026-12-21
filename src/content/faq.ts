@@ -48,8 +48,8 @@ const mvVuxna: OfficialSource = {
  * Provregler återger myndighetskällorna; webbplatsens funktioner har egna källor.
  * Gissa aldrig: står det "kommer" hos UHR, skriv det.
  */
-const siteSource = (path: string, label: string): FaqEntry['sources'] => [
-  { publisher: 'Prova medborgarskap', label, url: `https://provamedborgarskap.se${path}`, checkedAt: '2026-10-28' },
+const siteSource = (path: string, label: string, checkedAt = '2026-10-28'): FaqEntry['sources'] => [
+  { publisher: 'Prova medborgarskap', label, url: `https://provamedborgarskap.se${path}`, checkedAt },
 ]
 
 export const faqEntries: FaqEntry[] = [
@@ -128,7 +128,7 @@ export const faqEntries: FaqEntry[] = [
       'Våra egna övningsfrågor och förklaringar är fristående studiehjälp. De är inte UHR:s officiella prov eller facit.',
     ],
     sources: [
-      ...siteSource('/provfragor', 'UHR:s exempel på provfrågor'),
+      ...siteSource('/provfragor', 'UHR:s exempel på provfrågor', '2026-12-21'),
       uhrExamples,
     ],
   },

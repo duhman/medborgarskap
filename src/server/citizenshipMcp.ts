@@ -203,7 +203,6 @@ const englishSearchAliases = new Map<string, readonly string[]>([
   ['registration', ['anmalan']],
   ['rights', ['rattigheter']],
   ['sample', ['exempelfragor']],
-  ['questions', ['exempelfragor']],
   ['study', ['studie']],
   ['sweden', ['sverige']],
   ['test', ['medborgarskapsprov']],

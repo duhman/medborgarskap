@@ -202,7 +202,7 @@ describe('Prova medborgarskap public MCP', () => {
       'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/',
     ])
     expect(document?.metadata.sourceDates).toEqual([
-      { url: 'https://provamedborgarskap.se/provfragor', publisher: 'Prova medborgarskap', checkedAt: '2026-10-28' },
+      { url: 'https://provamedborgarskap.se/provfragor', publisher: 'Prova medborgarskap', checkedAt: '2026-12-21' },
       { url: 'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/', publisher: 'UHR', checkedAt: '2026-12-21' },
     ])
   })
