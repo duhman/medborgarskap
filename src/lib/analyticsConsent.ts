@@ -7,9 +7,9 @@ import { canonicalOrigin } from './analyticsPrivacy'
  */
 export type AnalyticsConsent = 'granted' | 'denied'
 
-const CONSENT_STORE = 'medborgarskap-analytics-consent-v3'
-// Previous notices did not cover exercise counts. Keep refusals, ask again after a yes.
-const PREVIOUS_CHOICES = ['medborgarskap-analytics-consent-v1', 'medborgarskap-analytics-consent-v2']
+const CONSENT_STORE = 'medborgarskap-analytics-consent-v4'
+// Previous notices did not cover the aggregate directory-open count. Keep refusals, ask again after a yes.
+const PREVIOUS_CHOICES = ['medborgarskap-analytics-consent-v1', 'medborgarskap-analytics-consent-v2', 'medborgarskap-analytics-consent-v3']
 /** Written by the opt-out checkbox before consent existed (2026-10-30). Counts as a no. */
 const LEGACY_OPT_OUT = 'medborgarskap-analytics-opt-out'
 

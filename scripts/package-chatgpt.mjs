@@ -12,7 +12,14 @@ const packageDir = path.join(root, 'integrations', 'chatgpt')
 const plugin = JSON.parse(await readFile(path.join(packageDir, 'plugin.json'), 'utf8'))
 const outputDir = path.join(root, 'dist', 'chatgpt')
 const archive = path.join(outputDir, `${plugin.name}-${plugin.version}.zip`)
-const allowlist = ['plugin.json', 'mcp.json', 'README.md', 'assets/icon.png']
+const allowlist = [
+  'plugin.json',
+  'mcp.json',
+  'README.md',
+  'assets/icon.png',
+  'skills/source-cited-citizenship-study/SKILL.md',
+  'skills/source-cited-citizenship-study/agents/openai.yaml',
+]
 
 await execute(process.execPath, ['scripts/check-chatgpt-package.mjs'], { cwd: root })
 await mkdir(outputDir, { recursive: true })

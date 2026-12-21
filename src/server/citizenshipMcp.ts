@@ -106,7 +106,15 @@ const publicDocuments: PublicDocument[] = [
 
 const documentsById = new Map(publicDocuments.map((document) => [document.id, document]))
 
-export const searchInputSchema = z.object({ query: z.string().trim().min(1).max(MAX_QUERY_LENGTH) }).strict()
+export const searchInputSchema = z.object({
+  query: z
+    .string()
+    .trim()
+    .min(1)
+    .max(MAX_QUERY_LENGTH)
+    .describe('A Swedish or English topic, for example "mänskliga rättigheter" or "next citizenship test".')
+    .meta({ examples: ['mänskliga rättigheter', 'next citizenship test', 'citizenship exam registration'] }),
+}).strict()
 export const fetchInputSchema = z
   .object({
     id: z
@@ -114,6 +122,8 @@ export const fetchInputSchema = z
       .trim()
       .min(1)
       .max(128)
+      .describe('An allowlisted document ID returned by search, or status:uhr for the dated UHR exam status.')
+      .meta({ examples: ['chapter:manskliga-rattigheter', 'status:uhr'] })
       .refine((id): id is PublicDocument['id'] => documentsById.has(id as PublicDocument['id']), 'Unknown public document ID.'),
   })
   .strict()
@@ -159,9 +169,42 @@ const stopWords = new Set([
   'pa',
   'som',
   'the',
+  'when',
+  'where',
+  'with',
+  'from',
+  'and',
+  'are',
+  'can',
+  'how',
+  'is',
+  'of',
+  'to',
   'till',
   'vad',
   'vilka',
+])
+
+/**
+ * The source corpus is Swedish, while the public plugin can be invoked in either language.
+ * Keep the expansion intentionally small and source-domain-specific rather than translating
+ * arbitrary sentences or sending a user query to a third party.
+ */
+const englishSearchAliases = new Map<string, readonly string[]>([
+  ['chapter', ['kapitel']],
+  ['citizenship', ['medborgarskapsprov']],
+  ['democracy', ['demokratiska']],
+  ['exam', ['medborgarskapsprov']],
+  ['government', ['regeringen']],
+  ['governed', ['styrs']],
+  ['human', ['manskliga']],
+  ['next', ['nasta']],
+  ['register', ['anmalan']],
+  ['registration', ['anmalan']],
+  ['rights', ['rattigheter']],
+  ['study', ['studie']],
+  ['sweden', ['sverige']],
+  ['test', ['medborgarskapsprov']],
 ])
 
 function normalizedTokens(value: string) {
@@ -174,8 +217,13 @@ function normalizedTokens(value: string) {
     .filter((token) => token.length > 1 && !stopWords.has(token))
 }
 
-export function searchPublicDocuments(query: string) {
+function searchTokens(query: string) {
   const tokens = normalizedTokens(query)
+  return [...new Set(tokens.flatMap((token) => [token, ...(englishSearchAliases.get(token) ?? [])]))]
+}
+
+export function searchPublicDocuments(query: string) {
+  const tokens = searchTokens(query)
   if (tokens.length === 0) return { results: [] }
   const results = publicDocuments
     .map((document) => {
@@ -318,10 +366,10 @@ function withSafetyHeaders(response: Response, corsOrigin?: string) {
 
 function createServer() {
   const server = new McpServer(
-    { name: 'provamedborgarskap', version: '1.0.3' },
+    { name: 'provamedborgarskap', version: '1.1.0' },
     {
       instructions:
-        'Use public study chapters, FAQs and the dated UHR status. For the next exam or registration, fetch status:uhr and report its saved check date. Cite the returned canonical page and source URLs. Distinguish official UHR or Migrationsverket sources from descriptions of the site features. The service is read-only and cannot access quiz answers, progress, accounts, or private data. It cannot decide personal eligibility for citizenship or the test.',
+        'Use public study chapters, FAQs and the dated UHR status. Search accepts Swedish and common English citizenship-study terms. For the next exam or registration, fetch status:uhr and report its saved check date. Cite the returned canonical page and source URLs. Answer in the user\'s language while keeping Swedish source titles intact. Distinguish official UHR or Migrationsverket sources from descriptions of the site features. The service is read-only and cannot access quiz answers, progress, accounts, or private data. It cannot decide personal eligibility for citizenship or the test.',
     },
   )
   const annotations = {
@@ -337,7 +385,7 @@ function createServer() {
     {
       title: 'Search public citizenship-study material',
       description:
-        'Search Prova medborgarskap for Swedish citizenship study chapters, FAQs and dated UHR exam information. Use Swedish search terms. Returns at most ten document IDs, titles and canonical page URLs. Use fetch with a result ID for the source-linked text.',
+        'Use this when the user wants public Swedish citizenship-study material or dated UHR exam information. Search accepts Swedish and common English terms, returns at most ten document IDs, titles and canonical page URLs, and does not search the web or private data. Use fetch with a result ID for source-linked text.',
       inputSchema: searchInputSchema.shape,
       outputSchema: searchOutputSchema.shape,
       annotations,
@@ -353,7 +401,7 @@ function createServer() {
     {
       title: 'Fetch public citizenship-study material',
       description:
-        'Fetch a public study chapter or FAQ by search result ID, or use status:uhr for the next Swedish citizenship exam and registration. It never fetches arbitrary URLs and returns source URLs, dates and limitations. Sources for site features are Prova medborgarskap pages, not official guidance.',
+        'Use this when a search result needs its published text and sources, or when the user asks about the next Swedish citizenship exam or registration. Pass an ID from search, or status:uhr for dated UHR status. It never fetches arbitrary URLs and returns source URLs, dates and limitations. Sources for site features are Prova medborgarskap pages, not official guidance.',
       inputSchema: fetchInputSchema.shape,
       outputSchema: fetchOutputSchema.shape,
       annotations,

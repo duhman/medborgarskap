@@ -24,13 +24,13 @@ describe('analytics consent', () => {
     expect(getAnalyticsConsent()).toBeNull()
     setAnalyticsConsent('granted')
     expect(getAnalyticsConsent()).toBe('granted')
-    expect(localStorage.getItem('medborgarskap-analytics-consent-v3')).toBe('granted')
+    expect(localStorage.getItem('medborgarskap-analytics-consent-v4')).toBe('granted')
     setAnalyticsConsent('denied')
     expect(getAnalyticsConsent()).toBe('denied')
-    expect(localStorage.getItem('medborgarskap-analytics-consent-v3')).toBe('denied')
+    expect(localStorage.getItem('medborgarskap-analytics-consent-v4')).toBe('denied')
   })
 
-  it.each(['v1', 'v2'])('renews a %s yes and preserves a no until a fresh choice', (version) => {
+  it.each(['v1', 'v2', 'v3'])('renews a %s yes and preserves a no until a fresh choice', (version) => {
     const prior = `medborgarskap-analytics-consent-${version}`
     localStorage.setItem(prior, 'granted')
     expect(getAnalyticsConsent()).toBeNull()
@@ -41,7 +41,7 @@ describe('analytics consent', () => {
     expect(getAnalyticsConsent()).toBe('granted')
   })
 
-  it.each(['v1', 'v2'])('honors a refusal from a %s tab even after a renewed yes', (version) => {
+  it.each(['v1', 'v2', 'v3'])('honors a refusal from a %s tab even after a renewed yes', (version) => {
     setAnalyticsConsent('granted')
     localStorage.setItem(`medborgarskap-analytics-consent-${version}`, 'denied')
     expect(getAnalyticsConsent()).toBe('denied')
@@ -53,7 +53,7 @@ describe('analytics consent', () => {
     localStorage.setItem('medborgarskap-analytics-opt-out', '1')
     expect(getAnalyticsConsent()).toBe('denied')
     localStorage.clear()
-    localStorage.setItem('medborgarskap-analytics-consent-v3', 'yes')
+    localStorage.setItem('medborgarskap-analytics-consent-v4', 'yes')
     expect(getAnalyticsConsent()).toBeNull()
   })
 

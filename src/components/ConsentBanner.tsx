@@ -51,8 +51,9 @@ export function ConsentBanner() {
           Får vi räkna besök?
         </h2>
         <p className="text-base text-ink-2">
-          Vi vill räkna sidbesök, tekniska fel och hur många övningar och provsimuleringar
-          som påbörjas och avslutas. PostHog i EU sparar statistiken i {analyticsRetentionMonths} månader.
+          Vi vill räkna sidbesök, tekniska fel, hur många övningar och provsimuleringar
+          som påbörjas och avslutas, och hur ofta länken till Prova medborgarskap i ChatGPT öppnas.
+          PostHog i EU sparar statistiken i {analyticsRetentionMonths} månader.
           Vi använder tillfälliga id:n och inga statistikkakor. Dina svar, resultat och din studieplan
           skickas aldrig till PostHog. Sidan fungerar lika bra om du säger nej.{' '}
           <Link to="/integritet#statistik" className="mb-link-quiet underline underline-offset-2">

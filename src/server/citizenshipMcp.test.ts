@@ -31,7 +31,13 @@ async function responseJson(response: Response) {
   return (await response.json()) as {
     error?: { code: number }
     result?: {
-      tools?: Array<{ name: string; annotations?: Record<string, unknown>; _meta?: Record<string, unknown> }>
+      tools?: Array<{
+        name: string
+        annotations?: Record<string, unknown>
+        _meta?: Record<string, unknown>
+        inputSchema?: { properties?: Record<string, { description?: string; examples?: string[] }> }
+        outputSchema?: Record<string, unknown>
+      }>
       structuredContent?: unknown
     }
   }
@@ -104,7 +110,18 @@ describe('Prova medborgarskap public MCP', () => {
         openWorldHint: false,
       })
       expect(tool._meta).toEqual({ securitySchemes: [{ type: 'noauth' }] })
+      expect(tool.outputSchema).toBeDefined()
     }
+    const search = payload.result?.tools?.find((tool) => tool.name === 'search')
+    const fetch = payload.result?.tools?.find((tool) => tool.name === 'fetch')
+    expect(search?.inputSchema?.properties?.query).toMatchObject({
+      description: expect.stringContaining('Swedish or English'),
+      examples: expect.arrayContaining(['next citizenship test']),
+    })
+    expect(fetch?.inputSchema?.properties?.id).toMatchObject({
+      description: expect.stringContaining('allowlisted document ID'),
+      examples: expect.arrayContaining(['status:uhr']),
+    })
   })
 
   it('finds chapter and FAQ content and retains source dates', async () => {
@@ -156,6 +173,15 @@ describe('Prova medborgarskap public MCP', () => {
     ]) {
       expect(searchPublicDocuments(query).results[0]?.id).toBe('status:uhr')
     }
+  })
+
+  it('finds Swedish study material from equivalent English requests', () => {
+    expect(searchPublicDocuments('human rights').results[0]?.id).toBe('chapter:manskliga-rattigheter')
+    expect(searchPublicDocuments('next citizenship test').results[0]?.id).toBe('status:uhr')
+    expect(searchPublicDocuments('citizenship exam registration').results[0]?.id).toBe('status:uhr')
+    expect(searchPublicDocuments('When is the next citizenship test in Sweden?').results[0]?.id).toBe('status:uhr')
+    expect(searchPublicDocuments('how Sweden is governed').results[0]?.id).toBe('chapter:sa-har-styrs-sverige')
+    expect(searchPublicDocuments('democracy').results[0]?.id).toBe('chapter:sveriges-demokratiska-system')
   })
 
   it('keeps the dated UHR status separate from chapter and FAQ source dates', async () => {

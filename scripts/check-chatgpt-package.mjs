@@ -7,7 +7,14 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packageDir = path.join(root, 'integrations', 'chatgpt')
 const schemaBase = 'https://agent-plugins.org/schemas/1.0.0/'
-const expectedFiles = ['README.md', 'assets/icon.png', 'mcp.json', 'plugin.json']
+const expectedFiles = [
+  'README.md',
+  'assets/icon.png',
+  'mcp.json',
+  'plugin.json',
+  'skills/source-cited-citizenship-study/SKILL.md',
+  'skills/source-cited-citizenship-study/agents/openai.yaml',
+]
 const expectedMcpUrl = 'https://provamedborgarskap.se/api/mcp'
 
 function object(value, label) {
@@ -40,12 +47,14 @@ async function inventory(directory, relative = '') {
   return files.sort()
 }
 
-const [pluginText, mcpText, readme, files, icon] = await Promise.all([
+const [pluginText, mcpText, readme, files, icon, openaiAgent, skill] = await Promise.all([
   readFile(path.join(packageDir, 'plugin.json'), 'utf8'),
   readFile(path.join(packageDir, 'mcp.json'), 'utf8'),
   readFile(path.join(packageDir, 'README.md'), 'utf8'),
   inventory(packageDir),
   readFile(path.join(packageDir, 'assets', 'icon.png')),
+  readFile(path.join(packageDir, 'skills', 'source-cited-citizenship-study', 'agents', 'openai.yaml'), 'utf8'),
+  readFile(path.join(packageDir, 'skills', 'source-cited-citizenship-study', 'SKILL.md'), 'utf8'),
 ])
 const plugin = object(JSON.parse(pluginText), 'plugin.json')
 const mcp = object(JSON.parse(mcpText), 'mcp.json')
@@ -53,6 +62,7 @@ const mcp = object(JSON.parse(mcpText), 'mcp.json')
 assert.deepEqual(files, expectedFiles, 'ChatGPT package must use the explicit portable-file allowlist')
 assert.equal(plugin.$schema, `${schemaBase}plugin.schema.json`)
 assert.equal(text(plugin.name, 'name', 64), 'prova-medborgarskap')
+assert.equal(text(plugin.version, 'version', 64), '1.1.0')
 assert.match(text(plugin.version, 'version', 64), /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
 text(plugin.description, 'description', 4000)
 assert.equal(text(object(plugin.author, 'author').name, 'author.name', 120), 'Adrian Martén')
@@ -73,6 +83,7 @@ assert(Array.isArray(ui.defaultPrompt) && ui.defaultPrompt.length >= 1 && ui.def
 assert.match(text(ui.brandColor, 'brandColor', 7), /^#[0-9a-fA-F]{6}$/)
 assert.equal(ui.composerIcon, './assets/icon.png')
 assert.equal(ui.logo, './assets/icon.png')
+assert(ui.defaultPrompt.some((prompt) => /next Swedish citizenship test/i.test(prompt)), 'starter prompts must show English retrieval')
 
 assert(icon.length <= 5 * 1024 * 1024, 'icon must be 5 MiB or smaller')
 assert(icon.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), 'icon must be PNG')
@@ -117,9 +128,16 @@ for (const testCase of cases.negative) {
   text(testCase.expected_behavior, 'negative expected behavior')
 }
 text(object(openai.publication, 'publication').release_notes, 'release_notes')
+assert.match(skill, /^---\r?\nname: source-cited-citizenship-study\r?\ndescription: .+\r?\n---/m, 'skill requires valid frontmatter')
+for (const phrase of ['search before fetch', 'status:uhr', 'user\'s language', 'personal eligibility']) {
+  assert(skill.includes(phrase), `skill must document ${phrase}`)
+}
+assert.match(openaiAgent, /type: "mcp"/, 'skill dependency must declare an MCP server')
+assert.match(openaiAgent, /value: "prova-medborgarskap"/, 'skill dependency must name this MCP server')
+assert.match(openaiAgent, /url: "https:\/\/provamedborgarskap\.se\/api\/mcp"/, 'skill dependency must use production MCP URL')
 
-const packageText = `${pluginText}\n${mcpText}\n${readme}`
+const packageText = `${pluginText}\n${mcpText}\n${readme}\n${openaiAgent}\n${skill}`
 assert(!/(?:api[_-]?key|authorization|bearer|client[_-]?secret|password)\s*[:=]/i.test(packageText), 'package contains credential-like configuration')
 for (const phrase of ['zip -r', 'domain verification', 'review case']) assert(readme.includes(phrase), `README must document ${phrase}`)
 
-console.log('ChatGPT package: manifest, endpoint declaration, icon, review coverage, and allowlisted inventory passed.')
+console.log('ChatGPT package: manifest, MCP dependency, skill, icon, review coverage, and allowlisted inventory passed.')

@@ -178,7 +178,8 @@ export function Integritet() {
         <h2 id="statistik" className="text-xl font-semibold text-ink">Frivillig besöksstatistik</h2>
         <p>
           Vi skickar statistik först när du har sagt ja. Om du tidigare sa ja till besöksstatistik
-          frågar vi dig igen eftersom vi nu även räknar övningar. Ett tidigare nej gäller fortfarande.
+          frågar vi dig igen eftersom vi nu även räknar öppningar av länken till Prova medborgarskap i ChatGPT.
+          Ett tidigare nej gäller fortfarande.
           ChatGPT-verktygen skickar ingen PostHog-statistik.
         </p>
         <p>
@@ -202,7 +203,9 @@ export function Integritet() {
           Då skickas kända sidvägar utan URL-parametrar eller fragment, slumpade tekniska
           id:n och begränsade tekniska mätvärden.
           Klickinnehåll, övningssvar, resultat, studieplaner, fri text, fullständiga hänvisningsadresser
-          och råa felmeddelanden skickas inte. Personprofiler, inspelning av sessioner,
+          och råa felmeddelanden skickas inte. För öppningen av ChatGPT-länken skickas bara
+          händelsetyp, domän och ett nytt slumpmässigt engångs-id, utan länkadress eller sidväg.
+          Personprofiler, inspelning av sessioner,
           värmekartor och automatisk klickinsamling är avstängda. IP-baserad platsberäkning
           begärs avstängd; PostHog behöver ändå behandla anslutningens IP-adress för att ta
           emot nätverkstrafiken. Inga statistikkakor sätts.
