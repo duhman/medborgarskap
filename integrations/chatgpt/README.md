@@ -7,15 +7,17 @@ This is the portable Agent Plugins package for Prova medborgarskap's public, rea
 - `plugin.json` is the portable plugin manifest and OpenAI presentation metadata.
 - `mcp.json` configures one public, unauthenticated Streamable HTTP endpoint: `https://provamedborgarskap.se/api/mcp`.
 - `assets/icon.png` is the public site icon.
+- `skills/source-cited-citizenship-study/SKILL.md` guides source-cited study help.
+- `skills/source-cited-citizenship-study/agents/openai.yaml` declares that skill's public MCP dependency.
 
 The service exposes two read-only tools:
 
-- `search({ query })` searches public chapter summaries, FAQs and the dated UHR exam status and returns no more than ten document IDs, titles and canonical URLs.
+- `search({ query })` searches public chapter summaries, FAQs and the dated UHR exam status from Swedish or common English study terms, then returns no more than ten document IDs, titles and canonical URLs.
 - `fetch({ id })` returns one allowlisted public chapter, FAQ or status record with its text, canonical URL, source URLs and publishers, source check dates where present, and limitations. Exam guidance cites UHR or Migrationsverket; feature help cites Prova medborgarskap.
 
 `fetch` never accepts URLs. The service has no accounts, quiz answers, progress, private documents, or write tools. It cannot decide whether a person qualifies for citizenship or must take the test. Dates and requirements can change, so users must check the linked official UHR or Migrationsverket source before acting.
 
-For questions about the next exam or registration, fetch `status:uhr` and include `metadata.checkedAt`. The date records when the site checked the linked sources. Direct readers to UHR for changes since that check.
+For questions about the next exam or registration, fetch `status:uhr` and include `metadata.checkedAt`. The date records when the site checked the linked sources. Direct readers to UHR for changes since that check. The bundled skill tells ChatGPT to search before fetching a study topic, provide the answer in the user's language, cite the canonical page and official sources, and keep personal eligibility outside the workflow.
 
 ## Privacy
 
@@ -23,7 +25,7 @@ The published [privacy policy](https://provamedborgarskap.se/integritet#chatgpt)
 
 ## Review evidence
 
-The [walkthrough](https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html) shows the original ChatGPT workflow. To verify version 1.0.3, search for `UHR anmälan` and fetch the first result, `status:uhr`. Check that it includes the next sitting, registration status, the saved check date and UHR links. The original recording predates this change.
+The [walkthrough](https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html) shows the original ChatGPT tool workflow. To verify version 1.1.0, search for `human rights` and fetch the first result, then search `next citizenship test` and fetch `status:uhr`. Check that the results retain the canonical page, UHR sources, saved check date and limitations. The original recording predates the bundled skill.
 
 ## Local checks
 
@@ -54,6 +56,8 @@ plugin.json
 mcp.json
 README.md
 assets/icon.png
+skills/source-cited-citizenship-study/SKILL.md
+skills/source-cited-citizenship-study/agents/openai.yaml
 ```
 
 ## Submission sequence

@@ -75,6 +75,21 @@ describe('analytics privacy filter', () => {
     expect(sanitizeAnalyticsCapture({ ...capture, properties: { exercise_type: 'k1-q1' } }, true, fixture)).toBeNull()
   })
 
+  it('counts a consented directory open without sending the page, link, or study data', () => {
+    const capture = sanitizeAnalyticsCapture({
+      event: 'chatgpt_plugin_directory_opened', uuid: 'event', properties: {
+        href: 'https://chatgpt.com/plugins/plugin_asdk_app_6ade10efb1c081918b034537ecffb334',
+        $current_url: sentinels.url, answer: sentinels.answer, $referrer: sentinels.referrer,
+      },
+    }, true, fixture)
+    expect(capture?.properties).toEqual({
+      token: fixture, $host: 'provamedborgarskap.se', distinct_id: expect.any(String),
+      $geoip_disable: true, $ip: null, $process_person_profile: false,
+    })
+    expect(JSON.stringify(capture)).not.toContain('SENSITIVE_')
+    expect(sanitizeAnalyticsCapture({ event: 'chatgpt_plugin_directory_opened', uuid: 'event', properties: {} }, false, fixture)).toBeNull()
+  })
+
   it('recognizes only canonical public routes', () => {
     expect(canonicalAnalyticsPath('/')).toBe('/')
     expect(canonicalAnalyticsPath('/kapitel/landet-sverige')).toBe('/kapitel/landet-sverige')

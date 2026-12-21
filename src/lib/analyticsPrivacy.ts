@@ -76,6 +76,17 @@ export function sanitizeAnalyticsCapture(capture: AnalyticsCapture | null, conse
       },
     }
   }
+  if (capture.event === 'chatgpt_plugin_directory_opened') {
+    // A single aggregate count for the fixed public listing. It carries no page, link, browser,
+    // session, or study information and is only emitted after the visitor opted in.
+    return {
+      event: capture.event, uuid: capture.uuid, timestamp: capture.timestamp,
+      properties: {
+        token: projectToken, $host: canonicalHost,
+        distinct_id: crypto.randomUUID(), $geoip_disable: true, $ip: null, $process_person_profile: false,
+      },
+    }
+  }
   if (!allowedEvents.has(capture.event)) return null
   const path = currentPath(capture.properties)
   if (!path) return null

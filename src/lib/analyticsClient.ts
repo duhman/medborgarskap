@@ -21,6 +21,15 @@ export function countExercise(event: 'exercise_started' | 'exercise_completed', 
   })
 }
 
+/** Counts a consented opening of this fixed public directory listing without recording link data. */
+export function countChatGptPluginDirectoryOpen() {
+  void getAnalyticsClient().then((ready) => {
+    if (ready && hasAnalyticsConsent()) ready.capture('chatgpt_plugin_directory_opened')
+  }).catch(() => {
+    // A blocked analytics client must never prevent the public listing from opening.
+  })
+}
+
 /** Loads posthog-js only when analytics will run, so it stays out of the first page load. */
 async function initPostHog(): Promise<PostHog | null> {
   const key = import.meta.env.VITE_PUBLIC_POSTHOG_KEY
