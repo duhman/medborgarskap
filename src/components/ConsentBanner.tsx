@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { analyticsConfigured, analyticsRetentionMonths, setAnalyticsConsent, useAnalyticsConsent, type AnalyticsConsent } from '../lib/analyticsConsent'
+import { analyticsAvailable, analyticsRetentionMonths, setAnalyticsConsent, useAnalyticsConsent, type AnalyticsConsent } from '../lib/analyticsConsent'
 
 /**
  * Asks once whether visitor statistics may be sent. Nothing is sent before a yes. Sits in the page
@@ -17,7 +17,7 @@ export function ConsentBanner() {
     if (answered) statusRef.current?.focus()
   }, [answered])
 
-  if (!analyticsConfigured) return null
+  if (consent === 'unknown' || !analyticsAvailable()) return null
 
   if (answered) {
     // The choice can change on /integritet while this confirmation is still on screen.

@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { analyticsConfigured, analyticsRetentionMonths, setAnalyticsConsent, useAnalyticsConsent } from '../lib/analyticsConsent'
+import { analyticsAvailable, analyticsConfigured, analyticsRetentionMonths, setAnalyticsConsent, useAnalyticsConsent } from '../lib/analyticsConsent'
 import { clearAllProgress } from '../lib/progress'
 
 /** Yes or no to visitor statistics. Read after hydration like other saved state. */
 function AnalyticsChoice() {
   const consent = useAnalyticsConsent()
+  const available = consent === 'unknown' ? analyticsConfigured : analyticsAvailable()
   return (
     <fieldset className="space-y-2">
       <legend className="font-medium text-ink">Får sidan skicka besöksstatistik från den här webbläsaren?</legend>
-      {!analyticsConfigured && <p className="text-ink-2">Ny statistikinsamling är pausad. Du kan fortfarande välja nej och rensa äldre sparade statistik-id:n.</p>}
+      {!available && <p className="text-ink-2">Ny statistikinsamling är pausad. Du kan fortfarande välja nej och rensa äldre sparade statistik-id:n.</p>}
       <label className="mb-choice">
-        <input type="radio" name="statistik" disabled={!analyticsConfigured} checked={consent === 'granted'} onChange={() => setAnalyticsConsent('granted')} />
+        <input type="radio" name="statistik" disabled={!available} checked={consent === 'granted'} onChange={() => setAnalyticsConsent('granted')} />
         <span>Ja, skicka statistik</span>
       </label>
       <label className="mb-choice">
@@ -19,11 +20,11 @@ function AnalyticsChoice() {
         <span>Nej, skicka ingen statistik</span>
       </label>
       <p role="status" className="text-ink-2">
-        {consent === 'granted' && analyticsConfigured
+        {consent === 'granted' && available
           ? 'Statistik skickas. Du kan ändra dig när som helst.'
           : consent === 'denied'
             ? 'Ingen statistik skickas. Äldre sparade statistik-id:n är borttagna.'
-            : consent === 'granted' && !analyticsConfigured
+            : consent === 'granted' && !available
               ? 'Ingen statistik skickas medan insamlingen är pausad.'
               : consent === null
               ? 'Du har inte valt än, så ingen statistik skickas.'

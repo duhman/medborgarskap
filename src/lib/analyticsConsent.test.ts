@@ -41,6 +41,14 @@ describe('analytics consent', () => {
     expect(getAnalyticsConsent()).toBe('granted')
   })
 
+  it('honors a refusal from an older tab even after a renewed yes', () => {
+    setAnalyticsConsent('granted')
+    localStorage.setItem('medborgarskap-analytics-consent-v1', 'denied')
+    expect(getAnalyticsConsent()).toBe('denied')
+    setAnalyticsConsent('granted')
+    expect(getAnalyticsConsent()).toBe('granted')
+  })
+
   it('treats an earlier opt-out as a no, and never treats unknown values as a yes', () => {
     localStorage.setItem('medborgarskap-analytics-opt-out', '1')
     expect(getAnalyticsConsent()).toBe('denied')

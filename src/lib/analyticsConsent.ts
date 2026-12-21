@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { canonicalOrigin } from './analyticsPrivacy'
 
 /**
  * Visitor statistics (PostHog) run only after the visitor says yes. The choice is kept in
@@ -19,10 +20,9 @@ let memoryFallback: AnalyticsConsent | undefined
 export function getAnalyticsConsent(): AnalyticsConsent | null {
   if (memoryFallback !== undefined) return memoryFallback
   try {
+    if (localStorage.getItem(PREVIOUS_CONSENT) === 'denied' || localStorage.getItem(LEGACY_OPT_OUT) === '1') return 'denied'
     const value = localStorage.getItem(CONSENT_STORE)
-    if (value === 'granted' || value === 'denied') return value
-    if (localStorage.getItem(PREVIOUS_CONSENT) === 'denied') return 'denied'
-    return localStorage.getItem(LEGACY_OPT_OUT) === '1' ? 'denied' : null
+    return value === 'granted' || value === 'denied' ? value : null
   } catch {
     return null
   }
@@ -94,6 +94,12 @@ export const analyticsConfigured = Boolean(
     import.meta.env.VITE_PUBLIC_POSTHOG_HOST &&
     isAnalyticsRetentionConfigured(import.meta.env.VITE_PUBLIC_POSTHOG_RETENTION_MONTHS),
 )
+
+// The local browser suite uses a reserved, intercepted endpoint.
+export function analyticsAvailable(): boolean {
+  return analyticsConfigured && (window.location.origin === canonicalOrigin ||
+    import.meta.env.VITE_PUBLIC_POSTHOG_HOST === 'https://posthog.e2e.invalid')
+}
 
 /**
  * The visitor's choice for rendering. 'unknown' in the prerendered page and during hydration, so
