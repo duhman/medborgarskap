@@ -618,6 +618,7 @@ async function checkConsent(browser, name) {
   let sent = 0
   let configurationRequests = 0
   const exercises = []
+  const analyticsEvents = []
   let eventRequests = 0
   const requests = []
   const diagnostics = []
@@ -629,7 +630,9 @@ async function checkConsent(browser, name) {
     else if (request.method() === 'POST') {
       eventRequests += 1
       try {
-        exercises.push(...decodeAnalyticsEvents(request).filter((e) => e.event.startsWith('exercise_')))
+        const events = decodeAnalyticsEvents(request)
+        analyticsEvents.push(...events)
+        exercises.push(...events.filter((e) => e.event.startsWith('exercise_')))
       } catch {
         fail('Could not decode the analytics event body')
       }
@@ -711,10 +714,36 @@ async function checkConsent(browser, name) {
   const before = sent
   await quiet()
   if (sent !== before) fail(`${name} consent: queued analytics sent after withdrawal`)
+  await page.locator('a[href="/vanliga-fragor"]').first().click()
+  await page.waitForURL(BASE_URL + '/vanliga-fragor')
+  await quiet()
+  if (sent !== before) fail(`${name} consent: ${sent - before} analytics requests after changing to no`)
+
+  // Re-consenting in the same tab must record the page that is already open, then later
+  // client-side navigation. This catches a stale opted-out SDK instance that resumes silently.
+  await page.locator('a[href="/integritet"]').first().click()
+  await page.waitForURL(BASE_URL + '/integritet')
+  analyticsEvents.length = 0
+  await page.getByLabel('Ja, skicka statistik').check()
+  const resumeDeadline = Date.now() + 10_000
+  while (!analyticsEvents.some((event) => event.event === '$pageview' && event.properties?.$pathname === '/integritet') && Date.now() < resumeDeadline) await page.waitForTimeout(100)
+  if (!analyticsEvents.some((event) => event.event === '$pageview' && event.properties?.$pathname === '/integritet')) fail(`${name} consent: no /integritet pageview after re-consenting in the same tab`)
+
+  await page.locator('a[href="/vanliga-fragor"]').first().click()
+  await page.waitForURL(BASE_URL + '/vanliga-fragor')
+  const routeDeadline = Date.now() + 10_000
+  while (!analyticsEvents.some((event) => event.event === '$pageview' && event.properties?.$pathname === '/vanliga-fragor') && Date.now() < routeDeadline) await page.waitForTimeout(100)
+  if (!analyticsEvents.some((event) => event.event === '$pageview' && event.properties?.$pathname === '/vanliga-fragor')) fail(`${name} consent: no /vanliga-fragor pageview after a client-side route change`)
+
+  // Exercise activity remains silent after a later withdrawal too.
+  await page.locator('a[href="/integritet"]').first().click()
+  await page.waitForURL(BASE_URL + '/integritet')
+  await page.getByLabel('Nej, skicka ingen statistik').check()
+  const afterSecondWithdrawal = sent
   await page.goto(BASE_URL + '/ovning/landet-sverige', { waitUntil: 'networkidle' })
   await answerCurrent(page)
   await quiet()
-  if (sent !== before) fail(`${name} consent: ${sent - before} analytics requests after changing to no`)
+  if (sent !== afterSecondWithdrawal) fail(`${name} consent: ${sent - afterSecondWithdrawal} analytics requests after withdrawing again`)
 
   await context.close()
 }

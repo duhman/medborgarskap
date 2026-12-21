@@ -48,7 +48,9 @@ export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
         // opt_out_capturing writes posthog-js's own consent flag; a no leaves nothing of it behind.
         purgeAnalyticsStorage()
       } else if (posthog) {
+        const wasOptedOut = posthog.has_opted_out_capturing()
         posthog.opt_in_capturing({ captureEventName: false })
+        if (wasOptedOut) posthog.capture('$pageview')
       } else {
         getAnalyticsClient()
           .then((client) => {
