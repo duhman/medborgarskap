@@ -8,6 +8,7 @@ import {
   handleCitizenshipMcp,
   searchInputSchema,
   searchPublicDocuments,
+  type PublicDocument,
 } from './citizenshipMcp.js'
 
 function rpcRequest(
@@ -182,6 +183,28 @@ describe('Prova medborgarskap public MCP', () => {
     expect(searchPublicDocuments('When is the next citizenship test in Sweden?').results[0]?.id).toBe('status:uhr')
     expect(searchPublicDocuments('how Sweden is governed').results[0]?.id).toBe('chapter:sa-har-styrs-sverige')
     expect(searchPublicDocuments('democracy').results[0]?.id).toBe('chapter:sveriges-demokratiska-system')
+  })
+
+  it('finds UHR example questions before independent practice for Swedish and English searches', async () => {
+    for (const query of ['exempelfrågor', 'sample questions']) {
+      expect(searchPublicDocuments(query).results[0]?.id).toBe('faq:exempelfragor')
+    }
+    const response = await handleCitizenshipMcp(
+      rpcRequest('tools/call', { name: 'fetch', arguments: { id: 'faq:exempelfragor' } }),
+    )
+    const document = (await responseJson(response)).result?.structuredContent as PublicDocument | undefined
+    expect(document).toMatchObject({
+      id: 'faq:exempelfragor',
+      url: 'https://provamedborgarskap.se/vanliga-fragor#exempelfragor',
+    })
+    expect(document?.metadata.sourceURLs).toEqual([
+      'https://provamedborgarskap.se/provfragor',
+      'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/',
+    ])
+    expect(document?.metadata.sourceDates).toEqual([
+      { url: 'https://provamedborgarskap.se/provfragor', publisher: 'Prova medborgarskap', checkedAt: '2026-12-21' },
+      { url: 'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/', publisher: 'UHR', checkedAt: '2026-12-21' },
+    ])
   })
 
   it('keeps the dated UHR status separate from chapter and FAQ source dates', async () => {
