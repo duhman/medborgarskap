@@ -177,8 +177,8 @@ export function Integritet() {
       <section className="surface-raised space-y-3 p-5 text-sm leading-relaxed text-ink" aria-labelledby="statistik">
         <h2 id="statistik" className="text-xl font-semibold text-ink">Frivillig besöksstatistik</h2>
         <p>
-          Vi skickar besöksstatistik först när du har sagt ja. Om du sa ja före uppdateringen
-          den 21 december 2026 frågar vi dig igen. Ett tidigare nej gäller fortfarande.
+          Vi skickar statistik först när du har sagt ja. Om du tidigare sa ja till besöksstatistik
+          frågar vi dig igen eftersom vi nu även räknar övningar. Ett tidigare nej gäller fortfarande.
           ChatGPT-verktygen skickar ingen PostHog-statistik.
         </p>
         <p>
@@ -187,10 +187,21 @@ export function Integritet() {
             : 'Ny insamling är pausad i den här versionen. Ett tidigare ja startar inte insamlingen.'}
         </p>
         <p>
-          När statistiken är på används PostHog för att förstå sidbesök, sidlämningar,
-          prestanda och antal tekniska fel. Endast kända sidvägar utan URL-parametrar eller
-          fragment, slumpade tekniska id:n och begränsade tekniska mätvärden skickas.
-          Klickinnehåll, övningssvar, studieplaner, fri text, fullständiga hänvisningsadresser
+          Vi räknar en övning som påbörjad när du lämnar ditt första svar och som avslutad
+          när du har gått igenom den sista frågan. Om du hoppar över alla frågor räknas inte
+          övningen. En provsimulering börjar när du väljer antal frågor. Den räknas som
+          avslutad om alla frågor är besvarade vid inlämningen, även när tiden går ut.
+        </p>
+        <p>
+          För varje sådan händelse skickar vi händelsetyp, om det gäller en övning eller
+          en provsimulering, webbplatsens domän och ett nytt slumpmässigt engångs-id.
+          Vi skickar ingen kapitel- eller frågeinformation, inga svar och inga poäng med händelsen.
+        </p>
+        <p>
+          PostHog mäter även sidbesök, sidlämningar, prestanda och antal tekniska fel.
+          Då skickas kända sidvägar utan URL-parametrar eller fragment, slumpade tekniska
+          id:n och begränsade tekniska mätvärden.
+          Klickinnehåll, övningssvar, resultat, studieplaner, fri text, fullständiga hänvisningsadresser
           och råa felmeddelanden skickas inte. Personprofiler, inspelning av sessioner,
           värmekartor och automatisk klickinsamling är avstängda. IP-baserad platsberäkning
           begärs avstängd; PostHog behöver ändå behandla anslutningens IP-adress för att ta

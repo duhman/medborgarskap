@@ -13,6 +13,7 @@
  * Fails with E2E_FAILED and a list of problems.
  */
 import { mkdirSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { chromium, devices } from 'playwright'
 import { getA11yRoutes } from './a11y-routes.mjs'
 import { secureChromiumLaunchOptions } from './playwright-launch.mjs'
@@ -531,6 +532,71 @@ async function checkFlows(browser, name) {
 /** The analytics host the consent check builds with (see check:all). Never a real server. */
 const ANALYTICS_HOST = 'posthog.e2e.invalid'
 
+function decodeAnalyticsEvents(request) {
+  const body = request.postDataBuffer()
+  if (!body) return []
+  const data = body[0] === 0x1f && body[1] === 0x8b ? gunzipSync(body) : body
+  const payload = JSON.parse(data.toString())
+  return Array.isArray(payload) ? payload : payload.batch ?? [payload]
+}
+
+async function checkExerciseAnalytics(page, events) {
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const expected = []
+  async function expectCounts(...added) {
+    expected.push(...added)
+    const deadline = Date.now() + 5000
+    while (events.length < expected.length && Date.now() < deadline) await page.waitForTimeout(50)
+    const actual = events.map(({ event, properties }) => properties.exercise_type + '/' + event)
+    if (actual.join() !== expected.join()) fail(`Exercise counts: expected ${expected}, got ${actual}`)
+  }
+
+  await page.goto(BASE_URL + '/ovning/blandat', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: /^10\s*frågor$/ }).click()
+  await button('Hoppa över').click()
+  await button('Nästa fråga').click()
+  await expectCounts()
+  await answerCurrent(page)
+  await expectCounts('practice/exercise_started')
+  await page.reload({ waitUntil: 'networkidle' })
+  await button('Fortsätt där du slutade').click()
+  for (let i = 3; i <= 10; i++) {
+    await button('Hoppa över').click()
+    if (i < 10) await button('Nästa fråga').click()
+  }
+  await expectCounts('practice/exercise_completed')
+  await button('Visa resultat').click()
+
+  await page.goto(BASE_URL + '/ovning/prov', { waitUntil: 'networkidle' })
+  const startExam = page.getByRole('button', { name: /^20\s*frågor, 30 min$/ })
+  await startExam.click()
+  await expectCounts('mock_exam/exercise_started')
+  await page.reload({ waitUntil: 'networkidle' })
+  await button('Lämna in nu').click()
+  await button('Lämna in och se resultat').click()
+  await button('Nytt prov').click()
+  await expectCounts()
+  await startExam.click()
+  for (let i = 1; i <= 20; i++) {
+    await page.locator('fieldset .mb-choice').first().click()
+    if (i < 20) await button('Nästa').click()
+  }
+  await button('Lämna in').click()
+  await button('Lämna in och se resultat').click()
+  await expectCounts('mock_exam/exercise_started', 'mock_exam/exercise_completed')
+  await page.goto(BASE_URL + '/integritet', { waitUntil: 'networkidle' })
+  await expectCounts()
+
+  const allowed = new Set(['token', '$host', '$geoip_disable', '$ip', '$process_person_profile', 'distinct_id', 'exercise_type'])
+  for (const { properties } of events) {
+    if (properties.$host !== 'provamedborgarskap.se' || !properties.distinct_id) fail('Exercise event missing host or ID')
+    for (const key of Object.keys(properties)) {
+      if (!allowed.has(key)) fail(`Unexpected exercise property: ${key}`)
+    }
+  }
+  if (new Set(events.map((e) => e.properties.distinct_id)).size !== events.length) fail('Exercise events reused an ID')
+}
+
 /**
  * Consent: nothing goes to the analytics host before a yes or after a no; a yes starts sending;
  * a no deletes the PostHog id. Needs a build with VITE_PUBLIC_POSTHOG_KEY and
@@ -551,6 +617,7 @@ async function checkConsent(browser, name) {
   })
   let sent = 0
   let configurationRequests = 0
+  const exercises = []
   let eventRequests = 0
   const requests = []
   const diagnostics = []
@@ -559,7 +626,14 @@ async function checkConsent(browser, name) {
     const request = route.request()
     requests.push(`${request.method()} ${new URL(request.url()).pathname}`)
     if (/^\/(flags|decide)(\/|$)/.test(new URL(request.url()).pathname)) configurationRequests += 1
-    else if (request.method() === 'POST') eventRequests += 1
+    else if (request.method() === 'POST') {
+      eventRequests += 1
+      try {
+        exercises.push(...decodeAnalyticsEvents(request).filter((e) => e.event.startsWith('exercise_')))
+      } catch {
+        fail('Could not decode the analytics event body')
+      }
+    }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
   })
   const page = await context.newPage()
@@ -623,6 +697,8 @@ async function checkConsent(browser, name) {
     .map(([key]) => key))
   if (savedCampaign.length) fail(`${name} consent: campaign parameters persisted in browser storage (${savedCampaign.join(', ')})`)
 
+  if (name === 'desktop') await checkExerciseAnalytics(page, exercises)
+
   // Reload with consent, then withdraw before the SDK's default batch would flush.
   await page.reload({ waitUntil: 'networkidle' })
   await page.getByLabel('Ja, skicka statistik').waitFor()
@@ -635,7 +711,8 @@ async function checkConsent(browser, name) {
   const before = sent
   await quiet()
   if (sent !== before) fail(`${name} consent: queued analytics sent after withdrawal`)
-  await page.goto(BASE_URL + '/kapitel', { waitUntil: 'networkidle' })
+  await page.goto(BASE_URL + '/ovning/landet-sverige', { waitUntil: 'networkidle' })
+  await answerCurrent(page)
   await quiet()
   if (sent !== before) fail(`${name} consent: ${sent - before} analytics requests after changing to no`)
 

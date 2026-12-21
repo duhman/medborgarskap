@@ -57,6 +57,24 @@ describe('analytics privacy filter', () => {
     expect(sanitizeAnalyticsCapture({ ...capture, event: '$pageview', properties: { $current_url: 'https://provamedborgarskap.se/private/SENSITIVE' } }, true, fixture)).toBeNull()
   })
 
+  it.each(['exercise_started', 'exercise_completed'])('sends only an unlinkable %s count and exercise type', (event) => {
+    const capture = { event, uuid: 'event', properties: {
+      exercise_type: 'practice', $current_url: sentinels.url, $pathname: '/ovning/landet-sverige',
+      distinct_id: '550e8400-e29b-41d4-a716-446655440000', $session_id: '550e8400-e29b-41d4-a716-446655440000',
+      answer: sentinels.answer, score: 18, questionId: 'k1-q1', $referrer: sentinels.referrer,
+    } }
+    const clean = sanitizeAnalyticsCapture(capture, true, fixture)
+    expect(clean?.properties).toEqual({
+      token: fixture, $host: 'provamedborgarskap.se', exercise_type: 'practice',
+      $geoip_disable: true, $ip: null, $process_person_profile: false, distinct_id: expect.any(String),
+    })
+    expect(clean?.properties.distinct_id).not.toBe(capture.properties.distinct_id)
+    expect(sanitizeAnalyticsCapture(capture, true, fixture)?.properties.distinct_id).not.toBe(clean?.properties.distinct_id)
+    expect(sanitizeAnalyticsCapture(capture, false, fixture)).toBeNull()
+    expect(sanitizeAnalyticsCapture({ ...capture, properties: { exercise_type: 'mock_exam' } }, true, fixture)?.properties.exercise_type).toBe('mock_exam')
+    expect(sanitizeAnalyticsCapture({ ...capture, properties: { exercise_type: 'k1-q1' } }, true, fixture)).toBeNull()
+  })
+
   it('recognizes only canonical public routes', () => {
     expect(canonicalAnalyticsPath('/')).toBe('/')
     expect(canonicalAnalyticsPath('/kapitel/landet-sverige')).toBe('/kapitel/landet-sverige')
