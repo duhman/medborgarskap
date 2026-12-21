@@ -13,12 +13,13 @@ const CHECKED = '2026-12-14'
 const UHR_OM = 'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/'
 const UHR_MATERIAL = 'https://www.uhr.se/medborgarskapsprovet/utbildningsmaterial/'
 const UHR_ANPASSNINGAR = 'https://www.uhr.se/medborgarskapsprovet/anpassningar/'
+const UHR_REGISTRATION = 'https://www.uhr.se/medborgarskapsprovet/anmalan/'
 const UHR_RESULT =
   'https://www.uhr.se/om-uhr/nyheter/2026-nyheter/resultaten-fran-medborgarskapsprovet-i-samhallskunskap-klara/'
 const MV_VUXNA =
   'https://www.migrationsverket.se/du-vill-ansoka/svenskt-medborgarskap/medborgarskap-for-vuxna/medborgarskap-for-vuxna.html'
 
-const uhrOm: OfficialSource = { publisher: 'UHR', label: 'Om medborgarskapsprovet', url: UHR_OM, checkedAt: CHECKED }
+const uhrOm: OfficialSource = { publisher: 'UHR', label: 'Om medborgarskapsprovet', url: UHR_OM, checkedAt: '2026-12-21' }
 const uhrExamples: OfficialSource = {
   publisher: 'UHR',
   label: 'Om medborgarskapsprovet: exempel på provfrågor',
@@ -30,6 +31,12 @@ const uhrMaterial: OfficialSource = {
   label: 'Utbildningsmaterial',
   url: UHR_MATERIAL,
   checkedAt: CHECKED,
+}
+const uhrRegistration: OfficialSource = {
+  publisher: 'UHR',
+  label: 'Anmälan till medborgarskapsprovet',
+  url: UHR_REGISTRATION,
+  checkedAt: '2026-12-21',
 }
 const uhrResult: OfficialSource = {
   publisher: 'UHR',
@@ -61,6 +68,15 @@ export const faqEntries: FaqEntry[] = [
       'Anmälan är stängd. UHR har meddelat att information om när anmälan öppnar kommer.',
     ],
     sources: [uhrOm],
+  },
+  {
+    id: 'anmalan',
+    question: 'Hur anmäler jag mig till medborgarskapsprovet?',
+    answer: [
+      'Anmälan är stängd. UHR har inte publicerat när den öppnar inför nästa provtillfälle.',
+      'Du kan bara anmäla dig om du har fått ett anvisningsbrev från Migrationsverket. När anmälan öppnar skapar du ett konto med BankID eller Freja eID. Om du saknar e-legitimation använder du ditt personnummer och den personliga kod som står i brevet, och anmäler dig där.',
+    ],
+    sources: [uhrOm, uhrRegistration],
   },
   {
     id: 'hur-ser-provet-ut',

@@ -18,4 +18,13 @@ describe('uhrStatus', () => {
     expect(entry!.sources.some((source) => source.url.includes('resultaten-fran-medborgarskapsprovet'))).toBe(true)
     expect(officialLinks.trialResults).toContain('resultaten-fran-medborgarskapsprovet')
   })
+
+  it('makes the closed registration route explicit and source-linked', () => {
+    const entry = faqEntries.find((item) => item.id === 'anmalan')
+    expect(entry?.answer.join(' ')).toMatch(/Anmälan är stängd/)
+    expect(entry?.answer.join(' ')).toMatch(/anvisningsbrev från Migrationsverket/)
+    expect(entry?.answer.join(' ')).toMatch(/personnummer/)
+    expect(entry?.answer.join(' ')).toMatch(/personliga kod/)
+    expect(entry?.sources.some((source) => source.url === officialLinks.registration)).toBe(true)
+  })
 })

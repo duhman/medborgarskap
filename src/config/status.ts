@@ -8,10 +8,10 @@ export type UhrStatusConfig = {
 
 /**
  * Uppdatera här när UHR publicerar ny information. Hitta aldrig på provdatum.
- * Källor: UHR:s översikt och resultatnyhet, kontrollerade 2026-12-14.
+ * Källor: UHR:s översikt, frågor och svar samt anmälningssida, kontrollerade 2026-12-21.
  */
 export const uhrStatus: UhrStatusConfig = {
-  checkedAt: '2026-12-14',
+  checkedAt: '2026-12-21',
   nextSitting: 'planeras till april-maj 2027',
   registrationOpen: false,
   notes:
@@ -26,7 +26,7 @@ export const officialLinks = {
   trialResults:
     'https://www.uhr.se/om-uhr/nyheter/2026-nyheter/resultaten-fran-medborgarskapsprovet-i-samhallskunskap-klara/',
   faq: 'https://www.uhr.se/medborgarskapsprovet/fragor-och-svar/',
-  registration: 'https://medborgarskapsprovet.uhr.se/',
+  registration: 'https://www.uhr.se/medborgarskapsprovet/anmalan/',
   migrationsverket:
     'https://www.migrationsverket.se/du-vill-ansoka/svenskt-medborgarskap/medborgarskap-for-vuxna/medborgarskap-for-vuxna.html',
   reformNotice:
