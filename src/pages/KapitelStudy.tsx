@@ -1,5 +1,5 @@
 import { NotFound } from './NotFound'
-import { useEffect } from 'react'
+import { Fragment, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useChapter } from '../content/chapters/load'
 import { chapterPageRanges, getAllChapters, pdfPageUrl, SOURCE_PDF_VERSION } from '../content/chapters/meta'
@@ -30,7 +30,7 @@ export function KapitelStudy() {
   const prev = chapters[position - 1]
   const next = chapters[position + 1]
   const illustrated = chapterPrints.has(slug)
-  const intro = <p className="text-lg leading-relaxed text-ink-2">{chapter.intro}</p>
+  const intro = <p className="max-w-(--s84-measure) text-lg leading-relaxed text-ink-2">{chapter.intro}</p>
   const pages = chapterPageRanges[chapter.number]
 
   return (
@@ -117,11 +117,16 @@ export function KapitelStudy() {
             Kapitlet på lätt svenska
           </h2>
           <ListenButton id={`${chapter.slug}:latt-svenska`} parts={chapter.summaryEasy} label="Lyssna på texten" />
-          {slug === 'landet-sverige' && <SwedenMap />}
           {chapter.summaryEasy.map((p) => (
-            <p key={p} className="text-lg leading-relaxed">
-              {p}
-            </p>
+            <Fragment key={p}>
+              {slug === 'landet-sverige' && p.startsWith('Sverige delas in i tre landsdelar') && (
+                <figure className="mx-auto w-fit max-w-full break-inside-avoid sm:float-right sm:mb-3 sm:ml-6">
+                  <SwedenMap />
+                  <figcaption className="mt-2 text-center text-sm text-ink-2">Sveriges tre landsdelar</figcaption>
+                </figure>
+              )}
+              <p className="text-lg leading-relaxed">{p}</p>
+            </Fragment>
           ))}
           <p className="text-sm text-ink-3">
             En kort sammanfattning med enkla ord. Läs också kapitlet i Sverige i fokus, eftersom
