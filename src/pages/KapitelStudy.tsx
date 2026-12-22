@@ -1,9 +1,12 @@
 import { NotFound } from './NotFound'
-import { useEffect } from 'react'
+import { Fragment, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useChapter } from '../content/chapters/load'
 import { chapterPageRanges, getAllChapters, pdfPageUrl, SOURCE_PDF_VERSION } from '../content/chapters/meta'
 import { ExternalLink } from '../components/ExternalLink'
+import { chapterPrints } from '../content/chapterPrints'
+import { ChapterPrint } from '../components/ChapterPrint'
+import { SwedenMap } from '../components/SwedenMap'
 import { ChapterAudio } from '../components/ChapterAudio'
 import { StudyNumber } from '../components/StudyNumber'
 import { ListenButton } from '../components/ListenButton'
@@ -26,16 +29,18 @@ export function KapitelStudy() {
   const position = chapters.findIndex((c) => c.slug === chapter.slug)
   const prev = chapters[position - 1]
   const next = chapters[position + 1]
+  const illustrated = chapterPrints.has(slug)
+  const intro = <p className="max-w-(--s84-measure) text-lg leading-relaxed text-ink-2">{chapter.intro}</p>
   const pages = chapterPageRanges[chapter.number]
 
   return (
     <article className="space-y-10">
-      <header className="space-y-3">
-        <p className="s84-meta text-ink-3">
+      <header className={illustrated ? 'mb-5 flex flex-wrap items-center gap-x-6 gap-y-2' : 'space-y-3'}>
+        <p className="s84-meta w-full text-ink-3">
           Kapitel <StudyNumber value={chapter.number} /> av <StudyNumber value={chapters.length} />
         </p>
-        <h1 className="s84-heading">{chapter.title}</h1>
-        <p className="text-lg leading-relaxed text-ink-2">{chapter.intro}</p>
+        <h1 className="s84-heading w-full">{chapter.title}</h1>
+        {illustrated ? <ChapterPrint slug={slug} /> : intro}
         <Link to={`/ovning/${chapter.slug}`} className="s84-button s84-button--secondary w-full sm:w-auto">
           <span>
             Öva direkt (<StudyNumber value={chapter.questions.length} /> frågor)
@@ -65,7 +70,7 @@ export function KapitelStudy() {
         ) : null}
       </header>
 
-      <section aria-labelledby="listen-read" className="space-y-4">
+      <section aria-labelledby="listen-read" className={illustrated ? 'space-y-2' : 'space-y-4'}>
         <h2 id="listen-read" className="mb-section-head">
           Lyssna och läs
         </h2>
@@ -91,6 +96,8 @@ export function KapitelStudy() {
         </ul>
       </section>
 
+      {illustrated && intro}
+
       {chapter.bullets && (
         <section aria-labelledby="key-points" className="space-y-3">
           <h2 id="key-points" className="mb-section-head">
@@ -111,9 +118,15 @@ export function KapitelStudy() {
           </h2>
           <ListenButton id={`${chapter.slug}:latt-svenska`} parts={chapter.summaryEasy} label="Lyssna på texten" />
           {chapter.summaryEasy.map((p) => (
-            <p key={p} className="text-lg leading-relaxed">
-              {p}
-            </p>
+            <Fragment key={p}>
+              {slug === 'landet-sverige' && p.startsWith('Sverige delas in i tre landsdelar') && (
+                <figure className="mx-auto w-fit max-w-full break-inside-avoid sm:float-right sm:mb-3 sm:ml-6">
+                  <SwedenMap />
+                  <figcaption className="mt-2 text-center text-sm text-ink-2">Sveriges tre landsdelar</figcaption>
+                </figure>
+              )}
+              <p className="text-lg leading-relaxed">{p}</p>
+            </Fragment>
           ))}
           <p className="text-sm text-ink-3">
             En kort sammanfattning med enkla ord. Läs också kapitlet i Sverige i fokus, eftersom

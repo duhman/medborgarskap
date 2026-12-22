@@ -50,14 +50,26 @@ async function store(cacheName, key, response) {
   }
 }
 
-async function assetFirst(request) {
+function isAsset(url) {
+  return url.pathname.startsWith('/assets/') || url.pathname.startsWith('/chapter-prints/')
+}
+
+async function loadAsset(request, url) {
   const cached = await caches.match(request)
-  if (cached) return cached
-  const response = await fetch(request)
-  // Never keep an HTML page (a host fallback for a file that no longer exists) as a script or style.
-  const isHtml = (response.headers.get('Content-Type') ?? '').includes('text/html')
-  if (response.ok && !isHtml) await store(ASSETS, request, response.clone())
-  return response
+  // Print filenames can be reused. Refresh them online, unlike hashed bundles.
+  const print = url.pathname.startsWith('/chapter-prints/')
+  if (cached && !print) return cached
+  try {
+    const response = await fetch(request)
+    const type = response.headers.get('Content-Type') ?? ''
+    // A missing file may return the host's HTML fallback with status 200.
+    if (!response.ok || type.includes('text/html')) return cached ?? response
+    await store(ASSETS, request, response.clone())
+    return response
+  } catch (error) {
+    if (cached) return cached
+    throw error
+  }
 }
 
 const OFFLINE_PAGE = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
@@ -117,11 +129,10 @@ async function savePages(paths) {
 // The first document finished downloading before this worker was installed.
 // Reuse those exact assets from the browser's HTTP cache where possible.
 async function saveInitialAssets(assets) {
-  const prefix = self.location.origin + '/assets/'
   await Promise.allSettled([...new Set(assets)].slice(0, MAX_ASSETS).map(async (href) => {
     const url = new URL(href)
-    if (!url.href.startsWith(prefix) || url.search || url.hash) return
-    await assetFirst(new Request(url, { cache: 'force-cache' }))
+    if (url.origin !== self.location.origin || !isAsset(url) || url.search || url.hash) return
+    await loadAsset(new Request(url, { cache: 'force-cache' }), url)
   }))
 }
 
@@ -142,7 +153,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(pageNetworkFirst(event))
   } else if (url.pathname === '/favicon.svg') {
     event.respondWith(fetch(request).catch(() => caches.match('/favicon.svg')))
-  } else if (url.pathname.startsWith('/assets/')) {
-    event.respondWith(assetFirst(request))
+  } else if (isAsset(url)) {
+    event.respondWith(loadAsset(request, url))
   }
 })
