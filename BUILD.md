@@ -121,14 +121,7 @@ For each of 13 chapters:
 - Store as typed JSON/TS modules under `src/content/`
 
 ### 6.4 Status strip (every page)
-Editable config object:
-```ts
-{
-  nextSitting: "Information kommer på uhr.se",
-  registrationOpen: false,
-  notes: "Första tillfället aug 2026 var utprövningsprov. Godkäntgräns sätts i efterhand."
-}
-```
+The type and current values live in `src/config/status.ts`. Update `checkedAt` when you have compared them with uhr.se.
 Never invent a next date.
 
 ---
@@ -164,6 +157,8 @@ Domain after deploy: attach `provamedborgarskap.se` on Vercel (CNAME/DNS as need
 ---
 
 ## 10. Scaffold acceptance criteria (this Cursor run)
+
+These were the criteria for the first scaffold run, which is built. All chapters now have content, so the stub allowance in items 2 and 3 no longer describes the repo.
 
 1. Repo boots with `npm install && npm run dev` / `npm run build`.
 2. All routes in §5 exist (can be stub content for some chapters).
