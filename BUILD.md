@@ -158,7 +158,7 @@ Domain after deploy: attach `provamedborgarskap.se` on Vercel (CNAME/DNS as need
 
 ## 10. Scaffold acceptance criteria (this Cursor run)
 
-These were the criteria for the first scaffold run, which is built. All chapters now have content, so the stub allowance in items 2 and 3 no longer describes the repo.
+Chapter status: all 13 chapters have content, and none uses the stub allowance in items 2 and 3.
 
 1. Repo boots with `npm install && npm run dev` / `npm run build`.
 2. All routes in §5 exist (can be stub content for some chapters).
