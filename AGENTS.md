@@ -35,8 +35,8 @@ bun run verify
 ## Dual writers (Lovable and coding agents)
 
 - This repo may receive commits from **Lovable** and coding agents (Claude Code, Codex, Antigravity) on shared branches. Merge `main` into the PR branch before push; never rebase or amend commits already on the remote PR head.
-- Agents change app code via PR; do not edit `supabase/migrations/`, `drizzle/`, lockfiles, or `.github/workflows/` unless the PR has GitHub label `infra-approved` or adds `docs/agent-scope-infra-approved.md` in the same change set.
-- `npm run check:agent-scope` (also in `lint:ci`) fails with `AGENT_SCOPE_VIOLATION` when those paths change without that escape.
+- Agents change app code via PR; do not edit `supabase/migrations/`, `drizzle/`, lockfiles, or `.github/workflows/` unless Adrian's approval is already in `docs/agent-scope-infra-approved.md` on `origin/main`, with the exact scope, the date and a link or quote of where Adrian gave it. Record it in its own PR first: a branch that edits that file cannot use it, and labels and environment variables approve nothing. Never write one Adrian did not give. The check cannot see who wrote it, so the reviewer opens the source.
+- `npm run check:agent-scope` (also in `lint:ci`) fails with `AGENT_SCOPE_VIOLATION` when those paths change without an approval on `main`.
 - Lockfile changes pass when the same PR changes the matching `package.json`; Dependabot PRs (identified by PR author `dependabot[bot]`, never by branch name) may change lockfiles and majors (not workflows or migrations). Guard tests live in `scripts/__tests__/check-agent-scope.test.mjs` and run with the unit tests. If the PR base cannot be resolved, the guard fails with `AGENT_SCOPE_BASE_UNRESOLVED`; fetch `origin/main` (with `--unshallow` in a shallow clone) and run it again.
 
 ## House rules

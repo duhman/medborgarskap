@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Class 4 PR diff guard: agents must not touch infra paths without an escape.
+ * Class 4 PR diff guard: infra paths change only with Adrian's approval, already on main.
  * Fails with stable prefix AGENT_SCOPE_VIOLATION (grep-friendly).
  */
 import { execFileSync } from "node:child_process";
@@ -28,13 +28,14 @@ const LOCKFILE_NAMES = new Set([
 
 export const SHALLOW_ERROR = "AGENT_SCOPE_BASE_UNRESOLVED";
 
-/** Documented human escape path (must be added in the same PR as infra edits). */
+/** Where approvals are recorded. Only the copy on MAIN_REF counts, never the branch's own. */
 export const INFRA_DOC = "docs/agent-scope-infra-approved.md";
 
-function truthyEnv(name) {
-  const v = process.env[name];
-  return v === "1" || v === "true" || v === "yes";
-}
+/**
+ * Fixed on purpose. A ref, label or environment variable that a branch can choose would let the
+ * branch approve itself.
+ */
+const MAIN_REF = "refs/remotes/origin/main";
 
 function readGithubEvent() {
   const path = process.env.GITHUB_EVENT_PATH;
@@ -44,10 +45,6 @@ function readGithubEvent() {
   } catch {
     return null;
   }
-}
-
-function labelNames(labels) {
-  return (labels ?? []).map((l) => (typeof l === "string" ? l : l?.name)).filter(Boolean);
 }
 
 export const DEPENDABOT_LOGIN = "dependabot[bot]";
@@ -64,10 +61,8 @@ export function isDependabot({ author = "", actor = "" } = {}) {
 }
 
 /**
- * Read the PR's current labels and author from the GitHub API. On a re-run the event
- * payload still holds the labels from when the run was first triggered, so a label added
- * or removed since then would be missed. Falls back to the payload (with a warning) when
- * the API is unreachable.
+ * Read the PR's author from the GitHub API. Falls back to the event payload (with a warning)
+ * when the API is unreachable. PR labels are not read: anyone who can push can add one.
  */
 export async function resolvePullRequestContext({
   env = process.env,
@@ -76,7 +71,6 @@ export async function resolvePullRequestContext({
 } = {}) {
   const pr = event?.pull_request;
   const payload = {
-    labels: labelNames(pr?.labels),
     author: pr?.user?.login ?? "",
     actor: env.GITHUB_ACTOR ?? "",
     source: pr ? "event" : "none",
@@ -97,14 +91,13 @@ export async function resolvePullRequestContext({
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const fresh = await res.json();
     return {
-      labels: labelNames(fresh.labels),
       author: fresh.user?.login ?? payload.author,
       actor: payload.actor,
       source: "api",
     };
   } catch (err) {
     console.warn(
-      `check-agent-scope: could not read PR #${pr.number} from the GitHub API (${err?.message ?? err}); using event payload labels`,
+      `check-agent-scope: could not read PR #${pr.number} from the GitHub API (${err?.message ?? err}); using the event payload`,
     );
     return payload;
   } finally {
@@ -112,12 +105,67 @@ export async function resolvePullRequestContext({
   }
 }
 
-export function hasInfraEscape(changedFiles = [], deletedFiles = [], labels = []) {
-  if (truthyEnv("AGENT_SCOPE_INFRA_APPROVED")) return true;
-  if (labelNames(labels).includes("infra-approved")) return true;
-  // Deleting the approval doc is not an approval; it must be added or edited in this PR.
-  if (changedFiles.includes(INFRA_DOC) && !deletedFiles.includes(INFRA_DOC)) return true;
-  return false;
+/** The one value of a `- Name: value` line, or null when it is missing or repeated. */
+function field(section, name) {
+  const values = [...section.matchAll(new RegExp(`^[-*] ${name}:[ \\t]*(.+)$`, "gm"))];
+  return values.length === 1 ? values[0][1].trim() : null;
+}
+
+function isPastDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) return false;
+  const time = Date.parse(value);
+  // The round trip rejects 2026-02-31. One day of slack covers Swedish time being ahead of UTC.
+  return (
+    !Number.isNaN(time) &&
+    new Date(time).toISOString().startsWith(value) &&
+    time <= Date.now() + 24 * 60 * 60 * 1000
+  );
+}
+
+/**
+ * Read complete approvals. Each `## ` section is one approval and needs all four fields:
+ * `Approved by: Adrian`, `Date`, `Source` (a link, or Adrian's words in quotes) and `Scope`.
+ * Anything else in the file, including older prose records, approves nothing.
+ */
+export function parseApprovals(markdown) {
+  const text = markdown.replace(/<!--[\s\S]*?-->/g, "").replace(/^```[\s\S]*?^```/gm, "");
+  return text
+    .split(/^## /m)
+    .slice(1)
+    .flatMap((section) => {
+      const date = field(section, "Date");
+      const source = field(section, "Source") ?? "";
+      const scopes = [...section.matchAll(/^[-*] Scope:[ \t]*`([^`]+)`[ \t]*$/gm)].map((m) => m[1]);
+      const complete =
+        field(section, "Approved by") === "Adrian" &&
+        isPastDate(date) &&
+        /https:\/\/\S+\.\S+|["\u201c][^"\u201c\u201d]{10,}["\u201d]/.test(source) &&
+        scopes.length > 0;
+      return complete ? [{ date, source, scopes }] : [];
+    });
+}
+
+/** Scopes approved in main's copy of the file. No main, or no file there, means no approvals. */
+export function approvedScopesOnMain(cwd = repoRoot) {
+  let markdown;
+  try {
+    markdown = runGit(["show", `${MAIN_REF}:${INFRA_DOC}`], cwd);
+  } catch {
+    return new Set();
+  }
+  return new Set(parseApprovals(markdown).flatMap((approval) => approval.scopes));
+}
+
+/**
+ * The file's version on main, or "new". It is part of the scope, so an approval covers one change
+ * to an existing file and is spent when that change lands.
+ */
+function versionOnMain(file, cwd) {
+  try {
+    return runGit(["rev-parse", "--verify", "--quiet", `${MAIN_REF}:${file}`], cwd).slice(0, 12);
+  } catch {
+    return "new";
+  }
 }
 
 function normalizeRepoPath(file) {
@@ -196,43 +244,40 @@ function manifestDirs(changedFiles) {
   return dirs;
 }
 
-export function evaluateScope({ changedFiles, infraApproved, majorBumps = [], dependabot = false }) {
-  if (infraApproved) return [];
-
+/** Infra changes that `approvedScopes` does not cover, each with the exact scope to approve. */
+export function evaluateScope({
+  changedFiles,
+  majorBumps = [],
+  dependabot = false,
+  approvedScopes = new Set(),
+  versionOf = () => "new",
+}) {
   const violations = [];
   const manifestChanged = manifestDirs(changedFiles);
   for (const file of changedFiles) {
     const reason = forbiddenReasonForPath(file, { manifestChanged, dependabot });
     if (reason) {
-      violations.push({ file, reason });
+      const path = normalizeRepoPath(file);
+      violations.push({ file, reason, scope: `${path}@${versionOf(path)}` });
     }
   }
   for (const bump of dependabot ? [] : majorBumps) {
     violations.push({
       file: "package.json",
       reason: `major dependency bump (${bump.section} ${bump.name}: ${bump.from} → ${bump.to})`,
+      scope: `package.json ${bump.section} ${bump.name} ${bump.from} -> ${bump.to}`,
     });
   }
-  return violations;
+  return violations.filter((violation) => !approvedScopes.has(violation.scope));
 }
 
 function runGit(args, cwd = repoRoot) {
-  // execFileSync: refs from GITHUB_BASE_REF / AGENT_SCOPE_BASE never reach a shell.
+  // execFileSync: refs and file names never reach a shell.
   return execFileSync("git", args, {
     cwd,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
-}
-
-function resolveBaseRef() {
-  if (process.env.AGENT_SCOPE_BASE) {
-    return process.env.AGENT_SCOPE_BASE.replace(/^origin\//, "");
-  }
-  if (process.env.GITHUB_BASE_REF) {
-    return process.env.GITHUB_BASE_REF;
-  }
-  return "main";
 }
 
 export class BaseUnresolvedError extends Error {}
@@ -291,12 +336,12 @@ function hasGit(cwd) {
   }
 }
 
-function diffNames(mergeBase, extra, cwd) {
+function diffNames(mergeBase, cwd) {
   // -z: NUL-delimited so unusual file names cannot split or merge entries.
   // --no-renames: a move shows as delete + add, so a protected source path is still seen.
   const out = execFileSync(
     "git",
-    ["diff", "--name-only", "-z", "--no-renames", ...extra, `${mergeBase}...HEAD`],
+    ["diff", "--name-only", "-z", "--no-renames", `${mergeBase}...HEAD`],
     { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
   return out.split("\0").filter(Boolean);
@@ -305,12 +350,7 @@ function diffNames(mergeBase, extra, cwd) {
 export function listChangedFiles({ baseRef = "main", cwd = repoRoot } = {}) {
   // No git metadata (for example a hosted builder export): nothing to diff.
   if (!hasGit(cwd)) return [];
-  return diffNames(resolveMergeBase({ baseRef, cwd }), [], cwd);
-}
-
-export function listDeletedFiles({ baseRef = "main", cwd = repoRoot } = {}) {
-  if (!hasGit(cwd)) return [];
-  return diffNames(resolveMergeBase({ baseRef, cwd }), ["--diff-filter=D"], cwd);
+  return diffNames(resolveMergeBase({ baseRef, cwd }), cwd);
 }
 
 function readPackageJsonAtRef(ref, cwd) {
@@ -332,37 +372,34 @@ export function collectMajorBumps(changedFiles, { baseRef = "main", cwd = repoRo
 }
 
 export function checkAgentScope(options = {}) {
-  const baseRef = options.baseRef ?? resolveBaseRef();
+  // Always main: a base branch taken from the environment could hide the change from the diff.
+  const baseRef = options.baseRef ?? "main";
   const cwd = options.cwd ?? repoRoot;
   const changedFiles = options.changedFiles ?? listChangedFiles({ baseRef, cwd });
-  const deletedFiles = options.deletedFiles ?? (options.changedFiles ? [] : listDeletedFiles({ baseRef, cwd }));
-  const pr = options.pullRequest ?? { labels: [], author: "", actor: process.env.GITHUB_ACTOR ?? "" };
-  const infraApproved =
-    options.infraApproved ?? hasInfraEscape(changedFiles, deletedFiles, pr.labels);
+  const pr = options.pullRequest ?? { author: "", actor: process.env.GITHUB_ACTOR ?? "" };
   const majorBumps =
     options.majorBumps ??
     collectMajorBumps(changedFiles, { baseRef, cwd });
 
   const dependabot = options.dependabot ?? isDependabot(pr);
 
-  return evaluateScope({ changedFiles, infraApproved, majorBumps, dependabot });
-}
+  // A branch that edits the approvals cannot use any of them, even one main already has.
+  const approvedScopes = changedFiles.includes(INFRA_DOC) ? new Set() : approvedScopesOnMain(cwd);
 
-function isPullRequestContext() {
-  const event = process.env.GITHUB_EVENT_NAME;
-  // Outside Actions (local verify) we always check. In Actions only PR events have a PR diff.
-  return !event || event === "pull_request" || event === "pull_request_target";
+  return evaluateScope({
+    changedFiles,
+    majorBumps,
+    dependabot,
+    approvedScopes,
+    versionOf: (file) => versionOnMain(file, cwd),
+  });
 }
 
 function formatViolation(v) {
-  return `  ${v.file}: ${v.reason}`;
+  return `  ${v.file}: ${v.reason}\n    needs: - Scope: \`${v.scope}\``;
 }
 
 async function main() {
-  if (!isPullRequestContext()) {
-    console.log(`check-agent-scope: skipped (${process.env.GITHUB_EVENT_NAME} event has no PR diff)`);
-    return;
-  }
   const pullRequest = await resolvePullRequestContext();
   let violations;
   try {
@@ -379,14 +416,15 @@ async function main() {
     return;
   }
 
-  console.error(`${ERROR}: agent PR touches infra without infra-approved escape.\n`);
-  console.error("Forbidden unless the PR has GitHub label `infra-approved`, env AGENT_SCOPE_INFRA_APPROVED=1,");
-  console.error(`or adds ${INFRA_DOC} documenting the change.\n`);
-  console.error("Violations:\n");
+  console.error(`${ERROR}: this branch changes infrastructure without an approval on main.\n`);
   for (const v of violations) {
     console.error(formatViolation(v));
   }
-  console.error("");
+  console.error(
+    `\nOnly Adrian can approve this. The approval must already be in ${INFRA_DOC} on origin/main,`,
+  );
+  console.error("with the scope shown above. The file explains the format. A branch that edits that");
+  console.error("file cannot use it. If the approval has just been merged, run git fetch origin main.\n");
   process.exit(1);
 }
 
