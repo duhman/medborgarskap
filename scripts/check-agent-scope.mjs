@@ -1,22 +1,24 @@
 #!/usr/bin/env node
 /**
- * Class 4 PR diff guard: agents must not touch infra paths without an escape.
+ * Class 4 PR diff guard: infra paths change only with Adrian's approval, already on main.
  * Fails with stable prefix AGENT_SCOPE_VIOLATION (grep-friendly).
+ *
+ * This script cannot protect itself. A change to it, or to how it is run, needs its own review.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, existsSync } from "node:fs";
-import { join, dirname, basename, normalize } from "node:path";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-
-export const ERROR = "AGENT_SCOPE_VIOLATION";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const FORBIDDEN_PREFIXES = [
-  "supabase/migrations/",
-  "drizzle/",
-  ".github/workflows/",
-];
+/** Adrian's approvals. Only the copy on origin/main counts. The .md file beside it explains them. */
+export const APPROVALS_FILE = "docs/agent-scope-infra-approved.json";
+
+const MAIN_REF = "refs/remotes/origin/main";
+
+const FORBIDDEN_PREFIXES = ["supabase/migrations/", "drizzle/", ".github/workflows/"];
 
 const LOCKFILE_NAMES = new Set([
   "bun.lock",
@@ -26,118 +28,173 @@ const LOCKFILE_NAMES = new Set([
   "yarn.lock",
 ]);
 
-export const SHALLOW_ERROR = "AGENT_SCOPE_BASE_UNRESOLVED";
+class BaseUnresolvedError extends Error {}
 
-/** Documented human escape path (must be added in the same PR as infra edits). */
-export const INFRA_DOC = "docs/agent-scope-infra-approved.md";
-
-function truthyEnv(name) {
-  const v = process.env[name];
-  return v === "1" || v === "true" || v === "yes";
+function runGit(args, cwd) {
+  // execFileSync: file names never reach a shell. No prompt: a fetch must fail, not wait.
+  // No replace objects: a local stand-in for a commit or file on main must not count.
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_NO_REPLACE_OBJECTS: "1" },
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+    timeout: 120_000,
+  });
 }
 
-function readGithubEvent() {
-  const path = process.env.GITHUB_EVENT_PATH;
-  if (!path || !existsSync(path)) return null;
+/** Update origin/main, with full history. Returns false when origin cannot be reached. */
+function fetchMain(cwd) {
   try {
-    return JSON.parse(readFileSync(path, "utf8"));
+    const shallow = runGit(["rev-parse", "--is-shallow-repository"], cwd).trim() === "true";
+    const depth = shallow ? ["--unshallow"] : [];
+    runGit(["fetch", "--quiet", "--no-tags", ...depth, "origin", `+refs/heads/main:${MAIN_REF}`], cwd);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The commit origin/main points at and where this branch left it, or null. */
+function findBase(cwd) {
+  try {
+    // show-ref --verify takes only the full name. rev-parse would also accept a local branch or
+    // tag called origin/main, which could hide the whole change.
+    const main = runGit(["show-ref", "--verify", "--hash", MAIN_REF], cwd).trim();
+    return { main, mergeBase: runGit(["merge-base", "HEAD", main], cwd).trim() };
   } catch {
     return null;
   }
 }
 
-function labelNames(labels) {
-  return (labels ?? []).map((l) => (typeof l === "string" ? l : l?.name)).filter(Boolean);
-}
-
-export const DEPENDABOT_LOGIN = "dependabot[bot]";
-
-/**
- * Dependabot PRs legitimately bump manifests, lockfiles and majors.
- * Identity is the PR author login (from the GitHub API or event payload), falling back to
- * GITHUB_ACTOR when there is no PR author. Branch names are never trusted: anyone can push
- * a `dependabot/...` branch.
- */
-export function isDependabot({ author = "", actor = "" } = {}) {
-  if (author) return author === DEPENDABOT_LOGIN;
-  return actor === DEPENDABOT_LOGIN;
-}
-
-/**
- * Read the PR's current labels and author from the GitHub API. On a re-run the event
- * payload still holds the labels from when the run was first triggered, so a label added
- * or removed since then would be missed. Falls back to the payload (with a warning) when
- * the API is unreachable.
- */
-export async function resolvePullRequestContext({
-  env = process.env,
-  event = readGithubEvent(),
-  fetchImpl = globalThis.fetch,
-} = {}) {
-  const pr = event?.pull_request;
-  const payload = {
-    labels: labelNames(pr?.labels),
-    author: pr?.user?.login ?? "",
-    actor: env.GITHUB_ACTOR ?? "",
-    source: pr ? "event" : "none",
-  };
-  const repo = env.GITHUB_REPOSITORY;
-  if (!pr?.number || !repo || typeof fetchImpl !== "function") return payload;
-  const api = (env.GITHUB_API_URL || "https://api.github.com").replace(/\/+$/, "");
-  const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
-  if (env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
-  // AbortController + timer rather than AbortSignal.timeout(): test DOM environments (jsdom) lack it.
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10_000);
-  try {
-    const res = await fetchImpl(`${api}/repos/${repo}/pulls/${pr.number}`, {
-      headers,
-      signal: controller.signal,
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const fresh = await res.json();
-    return {
-      labels: labelNames(fresh.labels),
-      author: fresh.user?.login ?? payload.author,
-      actor: payload.actor,
-      source: "api",
-    };
-  } catch (err) {
-    console.warn(
-      `check-agent-scope: could not read PR #${pr.number} from the GitHub API (${err?.message ?? err}); using event payload labels`,
+function resolveBase(cwd) {
+  let base = findBase(cwd);
+  // The default checkout in GitHub Actions has neither main nor its history.
+  if (!base && process.env.GITHUB_ACTIONS === "true" && fetchMain(cwd)) base = findBase(cwd);
+  if (!base) {
+    throw new BaseUnresolvedError(
+      `AGENT_SCOPE_BASE_UNRESOLVED: cannot compare with ${MAIN_REF}. Run git fetch origin main (with --unshallow in a shallow clone).`,
     );
-    return payload;
-  } finally {
-    clearTimeout(timer);
   }
+  return base;
 }
 
-export function hasInfraEscape(changedFiles = [], deletedFiles = [], labels = []) {
-  if (truthyEnv("AGENT_SCOPE_INFRA_APPROVED")) return true;
-  if (labelNames(labels).includes("infra-approved")) return true;
-  // Deleting the approval doc is not an approval; it must be added or edited in this PR.
-  if (changedFiles.includes(INFRA_DOC) && !deletedFiles.includes(INFRA_DOC)) return true;
-  return false;
+function changedFilesSince(mergeBase, cwd) {
+  // -z: NUL-delimited, so git reports every name exactly.
+  // --no-renames: a move shows as delete + add, so a protected source path is still seen.
+  return runGit(["diff-tree", "-r", "--name-only", "-z", "--no-renames", mergeBase, "HEAD"], cwd)
+    .split("\0")
+    .filter(Boolean);
 }
 
-function normalizeRepoPath(file) {
-  return normalize(file).replace(/\\/g, "/").replace(/^\.\//, "");
+/**
+ * A fingerprint of every commit on main that touched the file, or "new". It is part of the scope,
+ * so an approval is spent when its change lands. The list only grows, so no later rollback,
+ * deletion or merge brings an old fingerprint back. The last commit alone would: git goes back to
+ * the old one when a merge restores the old text.
+ */
+function versionOnMain(file, main, cwd) {
+  const args = ["--literal-pathspecs", "rev-list", "--full-history", main, "--", file];
+  const commits = runGit(args, cwd).split("\n").filter(Boolean).sort();
+  if (commits.length === 0) return "new";
+  return createHash("sha256").update(commits.join()).digest("hex").slice(0, 12);
 }
 
-export function forbiddenReasonForPath(file, { manifestChanged = false, dependabot = false } = {}) {
-  const p = normalizeRepoPath(file);
+function isPastDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(value);
+  // The round trip rejects 2026-02-31. One day of slack covers Swedish time being ahead of UTC.
+  return (
+    !Number.isNaN(time) &&
+    new Date(time).toISOString().startsWith(value) &&
+    time <= Date.now() + 24 * 60 * 60 * 1000
+  );
+}
+
+/** A complete https address that a reviewer can open. Judged by its form only, never fetched. */
+function isLink(link) {
+  if (typeof link !== "string" || !/^https:\/\/\S+\.\S+$/.test(link)) return false;
+  // URL repairs extra slashes and backslashes and drops an empty user name. They are mistakes here.
+  if (!/^https:\/\/[^/\\@?#]+([/?#]|$)/.test(link) || !URL.canParse(link)) return false;
+  const { hostname, port } = new URL(link);
+  return /^[^.]+(\.[^.]+)+$/.test(hostname) && port !== "0";
+}
+
+/** What is wrong with one entry of the approval file, or null. */
+function entryProblem(entry) {
+  if (!/^approvedBy,date,(link|quote),scopes$/.test(Object.keys(entry ?? {}).join())) {
+    return "needs exactly approvedBy, date, link or quote, and scopes, in that order";
+  }
+  const { approvedBy, date, link, quote, scopes } = entry;
+  if (approvedBy !== "Adrian") return 'approvedBy must be "Adrian"';
+  if (!isPastDate(date)) return "date must be a real day, not in the future, as YYYY-MM-DD";
+  if ("link" in entry && !isLink(link)) {
+    return "link must be a complete https address, without a user name or password";
+  }
+  if ("quote" in entry && !(typeof quote === "string" && quote.trim().length >= 10)) {
+    return "quote must hold Adrian's words, at least 10 characters";
+  }
+  const isScope = (scope) => typeof scope === "string" && /[^/]@(new|[0-9a-f]{12})$/.test(scope);
+  if (!Array.isArray(scopes) || scopes.length === 0 || !scopes.every(isScope)) {
+    return "scopes must be a list of scopes exactly as this check prints them";
+  }
+  return null;
+}
+
+/** Reads the approval file. One mistake anywhere in it and nothing in it counts. */
+export function readApprovals(text) {
+  const invalid = (problem) => ({ scopes: [], problem });
+  // U+FFFD stands for bytes that are not text, so different names could look the same.
+  if (text.includes("\uFFFD")) return invalid("it has characters that are not valid text");
+  let entries;
+  try {
+    entries = JSON.parse(text);
+  } catch {
+    return invalid("it is not JSON");
+  }
+  if (!Array.isArray(entries)) return invalid("it is not a list");
+  // JSON.parse silently drops a repeated key. Written back, the file would then differ.
+  const withoutSpaces = text.replace(/("(?:[^"\\]|\\.)*")|\s+/g, "$1");
+  if (withoutSpaces !== JSON.stringify(entries)) {
+    return invalid("a key is repeated, or a character is written as an unneeded escape");
+  }
+  for (const [index, entry] of entries.entries()) {
+    const problem = entryProblem(entry);
+    if (problem) return invalid(`entry ${index + 1}: ${problem}`);
+  }
+  const scopes = entries.flatMap((entry) => entry.scopes);
+  const repeated = scopes.find((scope, index) => scopes.indexOf(scope) !== index);
+  if (repeated) return invalid(`${JSON.stringify(repeated)} is listed twice`);
+  return { scopes, problem: null };
+}
+
+function readApprovalsAt(commit, cwd) {
+  let text;
+  try {
+    text = runGit(["cat-file", "blob", `${commit}:${APPROVALS_FILE}`], cwd);
+  } catch {
+    return { scopes: [], problem: "it cannot be read" };
+  }
+  return readApprovals(text);
+}
+
+/** Splits a git path into its folder and name. A backslash is part of the name in git, but it is
+ *  a folder on Windows, so it separates here too and both readings stay protected. */
+function splitPath(file) {
+  const name = file.split(/[\\/]/).at(-1);
+  return { dir: file.slice(0, file.length - name.length), name };
+}
+
+export function forbiddenReasonForPath(file, { manifestDirs = new Set(), dependabot = false } = {}) {
+  const slashed = file.replaceAll("\\", "/");
   for (const prefix of FORBIDDEN_PREFIXES) {
-    if (p === prefix.slice(0, -1) || p.startsWith(prefix)) {
+    if (slashed === prefix.slice(0, -1) || slashed.startsWith(prefix)) {
       return `forbidden path (${prefix}*)`;
     }
   }
-  const base = basename(p);
-  if (LOCKFILE_NAMES.has(base)) {
-    // A lockfile that moves with its package.json is a normal dependency change.
-    const dir = p.slice(0, p.length - base.length);
-    if (dependabot || manifestChanged === true || (manifestChanged instanceof Set && manifestChanged.has(dir))) {
-      return null;
-    }
+  const { dir, name } = splitPath(file);
+  // A lockfile that moves with its package.json is a normal dependency change.
+  if (LOCKFILE_NAMES.has(name) && !dependabot && !manifestDirs.has(dir)) {
     return "lockfile change without package.json change";
   }
   return null;
@@ -187,215 +244,120 @@ export function findMajorDependencyBumps(beforePkg, afterPkg) {
   return bumps;
 }
 
-function manifestDirs(changedFiles) {
-  const dirs = new Set();
-  for (const file of changedFiles) {
-    const p = normalizeRepoPath(file);
-    if (basename(p) === "package.json") dirs.add(p.slice(0, p.length - "package.json".length));
+function collectMajorBumps(changedFiles, mergeBase, cwd) {
+  if (!changedFiles.includes("package.json")) return [];
+  const afterPath = join(cwd, "package.json");
+  if (!existsSync(afterPath)) return [];
+  let before;
+  try {
+    before = JSON.parse(runGit(["show", `${mergeBase}:package.json`], cwd));
+  } catch {
+    return [];
   }
-  return dirs;
+  return findMajorDependencyBumps(before, JSON.parse(readFileSync(afterPath, "utf8")));
 }
 
-export function evaluateScope({ changedFiles, infraApproved, majorBumps = [], dependabot = false }) {
-  if (infraApproved) return [];
-
+/** Changes that need approval, each with the exact scope to approve. */
+export function evaluateScope({
+  changedFiles,
+  majorBumps = [],
+  dependabot = false,
+  versionOf = () => "new",
+}) {
+  const manifestDirs = new Set(
+    changedFiles.map(splitPath).filter(({ name }) => name === "package.json").map(({ dir }) => dir),
+  );
   const violations = [];
-  const manifestChanged = manifestDirs(changedFiles);
   for (const file of changedFiles) {
-    const reason = forbiddenReasonForPath(file, { manifestChanged, dependabot });
-    if (reason) {
-      violations.push({ file, reason });
-    }
+    const reason = forbiddenReasonForPath(file, { manifestDirs, dependabot });
+    if (reason) violations.push({ file, reason, scope: `${file}@${versionOf(file)}` });
   }
   for (const bump of dependabot ? [] : majorBumps) {
     violations.push({
       file: "package.json",
-      reason: `major dependency bump (${bump.section} ${bump.name}: ${bump.from} → ${bump.to})`,
+      reason: "major dependency bump",
+      scope: `package.json ${bump.section} ${bump.name} ${bump.from} -> ${bump.to}@${versionOf("package.json")}`,
     });
   }
   return violations;
 }
 
-function runGit(args, cwd = repoRoot) {
-  // execFileSync: refs from GITHUB_BASE_REF / AGENT_SCOPE_BASE never reach a shell.
-  return execFileSync("git", args, {
-    cwd,
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  }).trim();
-}
-
-function resolveBaseRef() {
-  if (process.env.AGENT_SCOPE_BASE) {
-    return process.env.AGENT_SCOPE_BASE.replace(/^origin\//, "");
-  }
-  if (process.env.GITHUB_BASE_REF) {
-    return process.env.GITHUB_BASE_REF;
-  }
-  return "main";
-}
-
-export class BaseUnresolvedError extends Error {}
-
-function isShallow(cwd) {
-  try {
-    return runGit(["rev-parse", "--is-shallow-repository"], cwd) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function tryMergeBase(baseRef, cwd) {
-  for (const ref of [`origin/${baseRef}`, baseRef]) {
-    try {
-      return runGit(["merge-base", "HEAD", ref], cwd);
-    } catch {
-      // try next candidate
-    }
-  }
-  return null;
-}
-
 /**
- * Resolve the PR merge base. In GitHub Actions the default checkout is shallow
- * (fetch-depth 1), so fetch the base branch with full history first. Never fall
- * back to "no diff": an unresolved base throws BaseUnresolvedError.
+ * Dependabot may change lockfiles and majors. Only the pull request author in the GitHub event
+ * counts: anyone can set GITHUB_ACTOR or push a `dependabot/...` branch.
  */
-export function resolveMergeBase({ baseRef = "main", cwd = repoRoot } = {}) {
-  let mergeBase = tryMergeBase(baseRef, cwd);
-  if (!mergeBase && process.env.GITHUB_ACTIONS === "true") {
-    const refspec = `+refs/heads/${baseRef}:refs/remotes/origin/${baseRef}`;
-    try {
-      const unshallow = isShallow(cwd) ? ["--unshallow"] : [];
-      runGit(["fetch", "--no-tags", "--quiet", ...unshallow, "origin", refspec], cwd);
-    } catch {
-      // reported below
-    }
-    mergeBase = tryMergeBase(baseRef, cwd);
-  }
-  if (!mergeBase) {
-    const hint = isShallow(cwd)
-      ? "shallow checkout; use actions/checkout fetch-depth: 0 or git fetch --unshallow origin"
-      : `base origin/${baseRef} not found; run git fetch origin ${baseRef}`;
-    throw new BaseUnresolvedError(`${SHALLOW_ERROR}: cannot compute PR diff (${hint}).`);
-  }
-  return mergeBase;
-}
-
-function hasGit(cwd) {
+function isDependabotPullRequest() {
+  const path = process.env.GITHUB_EVENT_PATH;
+  if (!path || !existsSync(path)) return false;
   try {
-    runGit(["rev-parse", "--git-dir"], cwd);
-    return true;
+    const event = JSON.parse(readFileSync(path, "utf8"));
+    return event?.pull_request?.user?.login === "dependabot[bot]";
   } catch {
     return false;
   }
 }
 
-function diffNames(mergeBase, extra, cwd) {
-  // -z: NUL-delimited so unusual file names cannot split or merge entries.
-  // --no-renames: a move shows as delete + add, so a protected source path is still seen.
-  const out = execFileSync(
-    "git",
-    ["diff", "--name-only", "-z", "--no-renames", ...extra, `${mergeBase}...HEAD`],
-    { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-  );
-  return out.split("\0").filter(Boolean);
+function changesNeedingApproval(cwd) {
+  const { main, mergeBase } = resolveBase(cwd);
+  const changedFiles = changedFilesSince(mergeBase, cwd);
+  const violations = evaluateScope({
+    changedFiles,
+    majorBumps: collectMajorBumps(changedFiles, mergeBase, cwd),
+    dependabot: isDependabotPullRequest(),
+    versionOf: (file) => versionOnMain(file, main, cwd),
+  });
+  return { main, changedFiles, violations };
 }
 
-export function listChangedFiles({ baseRef = "main", cwd = repoRoot } = {}) {
-  // No git metadata (for example a hosted builder export): nothing to diff.
-  if (!hasGit(cwd)) return [];
-  return diffNames(resolveMergeBase({ baseRef, cwd }), [], cwd);
-}
+function checkAgentScope(cwd = repoRoot) {
+  // No git metadata (for example a hosted builder export): nothing to compare.
+  if (!existsSync(join(cwd, ".git"))) return { violations: [] };
 
-export function listDeletedFiles({ baseRef = "main", cwd = repoRoot } = {}) {
-  if (!hasGit(cwd)) return [];
-  return diffNames(resolveMergeBase({ baseRef, cwd }), ["--diff-filter=D"], cwd);
-}
+  const stored = changesNeedingApproval(cwd);
+  // An ordinary change stops here, so it needs no network.
+  if (stored.violations.length === 0) return stored;
 
-function readPackageJsonAtRef(ref, cwd) {
-  try {
-    const raw = runGit(["show", `${ref}:package.json`], cwd);
-    return JSON.parse(raw);
-  } catch {
-    return null;
+  if (!fetchMain(cwd)) {
+    return {
+      ...stored,
+      note: "Main could not be fetched from origin, so no approval was accepted. It may have been withdrawn.",
+    };
   }
-}
-
-export function collectMajorBumps(changedFiles, { baseRef = "main", cwd = repoRoot } = {}) {
-  if (!changedFiles.includes("package.json")) return [];
-  const before = readPackageJsonAtRef(resolveMergeBase({ baseRef, cwd }), cwd);
-  const afterPath = join(cwd, "package.json");
-  if (!before || !existsSync(afterPath)) return [];
-  const after = JSON.parse(readFileSync(afterPath, "utf8"));
-  return findMajorDependencyBumps(before, after);
-}
-
-export function checkAgentScope(options = {}) {
-  const baseRef = options.baseRef ?? resolveBaseRef();
-  const cwd = options.cwd ?? repoRoot;
-  const changedFiles = options.changedFiles ?? listChangedFiles({ baseRef, cwd });
-  const deletedFiles = options.deletedFiles ?? (options.changedFiles ? [] : listDeletedFiles({ baseRef, cwd }));
-  const pr = options.pullRequest ?? { labels: [], author: "", actor: process.env.GITHUB_ACTOR ?? "" };
-  const infraApproved =
-    options.infraApproved ?? hasInfraEscape(changedFiles, deletedFiles, pr.labels);
-  const majorBumps =
-    options.majorBumps ??
-    collectMajorBumps(changedFiles, { baseRef, cwd });
-
-  const dependabot = options.dependabot ?? isDependabot(pr);
-
-  return evaluateScope({ changedFiles, infraApproved, majorBumps, dependabot });
-}
-
-function isPullRequestContext() {
-  const event = process.env.GITHUB_EVENT_NAME;
-  // Outside Actions (local verify) we always check. In Actions only PR events have a PR diff.
-  return !event || event === "pull_request" || event === "pull_request_target";
-}
-
-function formatViolation(v) {
-  return `  ${v.file}: ${v.reason}`;
-}
-
-async function main() {
-  if (!isPullRequestContext()) {
-    console.log(`check-agent-scope: skipped (${process.env.GITHUB_EVENT_NAME} event has no PR diff)`);
-    return;
+  const { main, changedFiles, violations } = changesNeedingApproval(cwd);
+  if (changedFiles.includes(APPROVALS_FILE)) {
+    return { violations, note: `This branch edits ${APPROVALS_FILE}, so no approval in it counts here.` };
   }
-  const pullRequest = await resolvePullRequestContext();
-  let violations;
+  const { scopes, problem } = readApprovalsAt(main, cwd);
+  return {
+    violations: violations.filter(({ scope }) => !scopes.includes(scope)),
+    note: problem && `No approval counts, because ${APPROVALS_FILE} on main is not valid: ${problem}.`,
+  };
+}
+
+function main() {
+  let result;
   try {
-    violations = checkAgentScope({ pullRequest });
+    result = checkAgentScope();
   } catch (err) {
-    if (err instanceof BaseUnresolvedError) {
-      console.error(err.message);
-      process.exit(2);
-    }
-    throw err;
+    if (!(err instanceof BaseUnresolvedError)) throw err;
+    console.error(err.message);
+    process.exit(2);
   }
-  if (violations.length === 0) {
+  if (result.violations.length === 0) {
     console.log("check-agent-scope: ok");
     return;
   }
 
-  console.error(`${ERROR}: agent PR touches infra without infra-approved escape.\n`);
-  console.error("Forbidden unless the PR has GitHub label `infra-approved`, env AGENT_SCOPE_INFRA_APPROVED=1,");
-  console.error(`or adds ${INFRA_DOC} documenting the change.\n`);
-  console.error("Violations:\n");
-  for (const v of violations) {
-    console.error(formatViolation(v));
+  console.error("AGENT_SCOPE_VIOLATION: this branch changes infrastructure without an approval on main.\n");
+  for (const { file, reason, scope } of result.violations) {
+    console.error(`  ${file}: ${reason}\n    scope to approve: ${JSON.stringify(scope)}`);
   }
-  console.error("");
+  if (result.note) console.error(`\n${result.note}`);
+  console.error(
+    `\nOnly Adrian can approve this. The approval must already be in ${APPROVALS_FILE} on main.\nSee docs/agent-scope-infra-approved.md.\n`,
+  );
   process.exit(1);
 }
 
-const isMain =
-  process.argv[1] &&
-  fileURLToPath(import.meta.url) === process.argv[1];
-if (isMain) {
-  main().catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
-}
+// realpath: started through a linked folder, the check must still run.
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) main();

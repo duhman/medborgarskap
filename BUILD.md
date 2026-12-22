@@ -30,7 +30,7 @@ People preparing for Sweden’s medborgarskapsprov (samhällskunskap) need to st
 
 **Hygiene (not the wedge):** free forever, Splice 84 reading interface, optional EN under explanations.
 
-**Kill for v1:** AI tutor; volume race; fake “real exam” 60/90 as default; scrape of any commercial bank; PDF mirror unless reuse terms checked; accounts; paid unlocks; pass guarantees; invented next-exam dates.
+**Kill for v1:** volume race; fake “real exam” 60/90 as default; scrape of any commercial bank; PDF mirror unless reuse terms checked; accounts; paid unlocks; pass guarantees; invented next-exam dates.
 
 ---
 
@@ -169,10 +169,25 @@ Chapter status: all 13 chapters have content, and none uses the stub allowance i
 7. localStorage progress for quizzes completed.
 8. README documents sources, non-affiliation, and content update process.
 9. `vercel.json` if needed for SPA fallback.
-10. No copied commercial site copy/UI; no AI tutor; no fake 60/90 timer as default.
+10. No copied commercial site copy/UI; the AI tutor stays within the limits in §12; no fake 60/90 timer as default.
 
 ---
 
 ## 11. Out of scope (explicit)
 
-Accounts, payments, AI chat, scraping, PDF hosting, full question bank to 1000, Product Hunt launch, email capture funnels.
+Accounts, payments, free-text AI chat, scraping, PDF hosting, full question bank to 1000, Product Hunt launch, email capture funnels.
+
+---
+
+## 12. AI tutor
+
+The AI tutor stays (Adrian, 2026-12-22). It is an optional help panel, "Få extra hjälp", that explains a practice question after the learner has checked an answer. The pilot covers one chapter, Landet Sverige.
+
+**Status:** built and deployed, but switched off for visitors. On 2026-12-22 `https://provamedborgarskap.se/api/tutor` answered `available: false`, and the privacy page says it is not activated for general use. It opens only when both feature flags are on, the key and the Redis store are configured, and the human review gate in `src/server/tutor.ts` is approved. [Tutor operations](./docs/medborgarskap-tutor-operations.md) has the steps.
+
+**Limits:**
+
+- **Sources.** The model gets the question, our own explanation and lesson text, and the approved excerpts for that question. An answer must carry one to three citations whose quotes match an excerpt word for word. If it does not, or if the call fails, the learner sees our own explanation instead. A matching quote does not prove that the explanation is right.
+- **Cost.** By default USD 1 a day and USD 20 a month in reserved cost for all visitors together, and ten uncached generations per hashed IP address per UTC day. Answers from the cache do not count, a generation that fails does, and people behind one address share the limit. The reserved cost is our own estimate, not the invoice. It is reserved before the model is called, and without the store there is no call.
+- **Privacy.** The learner agrees separately for each question. The browser sends the question id, the chosen option, the language, the kind of help, the consent and the privacy version. It sends no free text and no study history. The IP address is used only as a keyed hash for the daily limit. We ask OpenAI not to store the response, which is not the same as zero retention, and we do not promise processing within the EU.
+- **Claims.** It must not give exam dates, scores, legal advice or a view on whether someone qualifies, or state facts the excerpts do not support. It does not change the answer key, the scoring or the progress. Do not present it as an authority, or as reviewed by experts before that review is recorded.
