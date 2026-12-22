@@ -6,6 +6,7 @@
  * This script cannot protect itself. A change to it, or to how it is run, needs its own review.
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,10 +32,11 @@ class BaseUnresolvedError extends Error {}
 
 function runGit(args, cwd) {
   // execFileSync: file names never reach a shell. No prompt: a fetch must fail, not wait.
+  // No replace objects: a local stand-in for a commit or file on main must not count.
   return execFileSync("git", args, {
     cwd,
     encoding: "utf8",
-    env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+    env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_NO_REPLACE_OBJECTS: "1" },
     maxBuffer: 64 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
     timeout: 120_000,
@@ -86,12 +88,16 @@ function changedFilesSince(mergeBase, cwd) {
 }
 
 /**
- * The last commit on main that touched the file, or "new". It is part of the scope, so an approval
- * covers one change and is spent when that change lands, even if the file is later removed.
+ * A fingerprint of every commit on main that touched the file, or "new". It is part of the scope,
+ * so an approval is spent when its change lands. The list only grows, so no later rollback,
+ * deletion or merge brings an old fingerprint back. The last commit alone would: git goes back to
+ * the old one when a merge restores the old text.
  */
 function versionOnMain(file, main, cwd) {
-  const args = ["--literal-pathspecs", "rev-list", "-1", main, "--", file];
-  return runGit(args, cwd).trim().slice(0, 12) || "new";
+  const args = ["--literal-pathspecs", "rev-list", "--full-history", main, "--", file];
+  const commits = runGit(args, cwd).split("\n").filter(Boolean).sort();
+  if (commits.length === 0) return "new";
+  return createHash("sha256").update(commits.join()).digest("hex").slice(0, 12);
 }
 
 function isPastDate(value) {
@@ -105,36 +111,62 @@ function isPastDate(value) {
   );
 }
 
-function isComplete(entry) {
-  const hasLink = typeof entry?.link === "string" && /^https:\/\/\S+\.\S+$/.test(entry.link);
-  const hasQuote = typeof entry?.quote === "string" && entry.quote.trim().length >= 10;
-  return (
-    entry?.approvedBy === "Adrian" &&
-    isPastDate(entry.date) &&
-    (hasLink || hasQuote) &&
-    Array.isArray(entry.scopes) &&
-    entry.scopes.every((scope) => typeof scope === "string")
-  );
+/** What is wrong with one entry of the approval file, or null. */
+function entryProblem(entry) {
+  if (!/^approvedBy,date,(link|quote),scopes$/.test(Object.keys(entry ?? {}).join())) {
+    return "needs exactly approvedBy, date, link or quote, and scopes, in that order";
+  }
+  const { approvedBy, date, link, quote, scopes } = entry;
+  if (approvedBy !== "Adrian") return 'approvedBy must be "Adrian"';
+  if (!isPastDate(date)) return "date must be a real day, not in the future, as YYYY-MM-DD";
+  if ("link" in entry && !(typeof link === "string" && /^https:\/\/\S+\.\S+$/.test(link))) {
+    return "link must be an https address";
+  }
+  if ("quote" in entry && !(typeof quote === "string" && quote.trim().length >= 10)) {
+    return "quote must hold Adrian's words, at least 10 characters";
+  }
+  const isScope = (scope) => typeof scope === "string" && /[^/]@(new|[0-9a-f]{12})$/.test(scope);
+  if (!Array.isArray(scopes) || scopes.length === 0 || !scopes.every(isScope)) {
+    return "scopes must be a list of scopes exactly as this check prints them";
+  }
+  return null;
 }
 
-/** Scopes in the complete entries of the approval file. Text that is not a JSON list has none. */
-export function approvedScopes(text) {
+/** Reads the approval file. One mistake anywhere in it and nothing in it counts. */
+export function readApprovals(text) {
+  const invalid = (problem) => ({ scopes: [], problem });
+  // U+FFFD stands for bytes that are not text, so different names could look the same.
+  if (text.includes("\uFFFD")) return invalid("it has characters that are not valid text");
   let entries;
   try {
     entries = JSON.parse(text);
   } catch {
-    return new Set();
+    return invalid("it is not JSON");
   }
-  if (!Array.isArray(entries)) return new Set();
-  return new Set(entries.filter(isComplete).flatMap((entry) => entry.scopes));
+  if (!Array.isArray(entries)) return invalid("it is not a list");
+  // JSON.parse silently drops a repeated key. Written back, the file would then differ.
+  const withoutSpaces = text.replace(/("(?:[^"\\]|\\.)*")|\s+/g, "$1");
+  if (withoutSpaces !== JSON.stringify(entries)) {
+    return invalid("a key is repeated, or a character is written as an unneeded escape");
+  }
+  for (const [index, entry] of entries.entries()) {
+    const problem = entryProblem(entry);
+    if (problem) return invalid(`entry ${index + 1}: ${problem}`);
+  }
+  const scopes = entries.flatMap((entry) => entry.scopes);
+  const repeated = scopes.find((scope, index) => scopes.indexOf(scope) !== index);
+  if (repeated) return invalid(`${JSON.stringify(repeated)} is listed twice`);
+  return { scopes, problem: null };
 }
 
-function approvedScopesAt(commit, cwd) {
+function readApprovalsAt(commit, cwd) {
+  let text;
   try {
-    return approvedScopes(runGit(["show", `${commit}:${APPROVALS_FILE}`], cwd));
+    text = runGit(["cat-file", "blob", `${commit}:${APPROVALS_FILE}`], cwd);
   } catch {
-    return new Set();
+    return { scopes: [], problem: "it cannot be read" };
   }
+  return readApprovals(text);
 }
 
 /** Splits a git path into its folder and name. A backslash is part of the name in git, but it is
@@ -235,7 +267,7 @@ export function evaluateScope({
     violations.push({
       file: "package.json",
       reason: "major dependency bump",
-      scope: `package.json ${bump.section} ${bump.name} ${bump.from} -> ${bump.to}`,
+      scope: `package.json ${bump.section} ${bump.name} ${bump.from} -> ${bump.to}@${versionOf("package.json")}`,
     });
   }
   return violations;
@@ -286,8 +318,11 @@ function checkAgentScope(cwd = repoRoot) {
   if (changedFiles.includes(APPROVALS_FILE)) {
     return { violations, note: `This branch edits ${APPROVALS_FILE}, so no approval in it counts here.` };
   }
-  const approved = approvedScopesAt(main, cwd);
-  return { violations: violations.filter(({ scope }) => !approved.has(scope)) };
+  const { scopes, problem } = readApprovalsAt(main, cwd);
+  return {
+    violations: violations.filter(({ scope }) => !scopes.includes(scope)),
+    note: problem && `No approval counts, because ${APPROVALS_FILE} on main is not valid: ${problem}.`,
+  };
 }
 
 function main() {

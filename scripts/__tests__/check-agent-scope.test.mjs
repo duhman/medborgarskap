@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   APPROVALS_FILE,
-  approvedScopes,
   evaluateScope,
   findMajorDependencyBumps,
   forbiddenReasonForPath,
+  readApprovals,
 } from "../check-agent-scope.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -36,7 +36,8 @@ const entry = (fields = {}) => ({
   scopes: [`${MIGRATION}@new`],
   ...fields,
 });
-const approvals = (...entries) => ({ [APPROVALS_FILE]: JSON.stringify(entries, null, 2) });
+const approvalFile = (text) => ({ [APPROVALS_FILE]: text });
+const approvals = (...entries) => approvalFile(JSON.stringify(entries, null, 2));
 const approve = (...scopes) => approvals(entry({ scopes }));
 
 // The caller's own CI and git settings must not leak into the cases.
@@ -112,7 +113,14 @@ function makeRepo(mainFiles = {}) {
       git(other, "push", "-q", "origin", "main");
     },
     landFeature: () => git(dir, "push", "-q", "origin", "HEAD:main"),
-    versionOnMain: (file) => git(dir, "log", "-1", "--format=%H", "origin/main", "--", file).slice(0, 12),
+    /** Approve on main exactly what the check prints now, then bring main into this branch. */
+    approvePrinted() {
+      const printed = runIn(dir).out.matchAll(/scope to approve: (.*)/g);
+      const scopes = [...printed].map(([, scope]) => JSON.parse(scope));
+      this.changeMain(approve(...scopes));
+      git(dir, "pull", "-q", "--no-rebase", "--no-edit", "origin", "main");
+      return scopes;
+    },
     goOffline: () => rmSync(origin, { recursive: true }),
     event(login) {
       const file = join(root, "event.json");
@@ -160,37 +168,85 @@ describe("what counts as infrastructure", () => {
   });
 });
 
-describe("approval format", () => {
-  const count = (fields) => approvedScopes(JSON.stringify([entry(fields)])).size;
+describe("approval file", () => {
+  const good = JSON.stringify(entry());
+  const scope = `${MIGRATION}@new`;
 
-  it("needs Adrian, a real date, a link or quote, and scopes", () => {
-    expect(count({})).toBe(1);
-    expect(count({ link: undefined, quote: "Yes, add the rate limit table" })).toBe(1);
-    for (const bad of [
-      { approvedBy: undefined },
-      { approvedBy: "an agent" },
-      { date: undefined },
-      { date: "2026-02-31" },
-      { date: "2999-01-01" },
-      { link: undefined },
-      { link: "approved in chat" },
-      { link: "http://example.com" },
-      { link: undefined, quote: "ok" },
-      { scopes: undefined },
-      { scopes: [] },
-      { scopes: `${MIGRATION}@new` },
-      { scopes: [`${MIGRATION}@new`, 1] },
-    ]) {
-      expect(count(bad)).toBe(0);
-    }
+  it("accepts a complete file, with a link or a quote", () => {
+    const quoted = entry({ link: undefined, scopes: ["drizzle/a.sql@0123456789ab"] });
+    const { scopes, ...rest } = quoted;
+    const file = approvals(entry(), { ...rest, quote: 'Yes, "add" the table på main', scopes });
+    expect(readApprovals(file[APPROVALS_FILE])).toEqual({ scopes: [scope, ...scopes], problem: null });
+    expect(readApprovals("[]\n")).toEqual({ scopes: [], problem: null });
   });
 
-  it("approves nothing when the file is not a JSON list", () => {
-    const text = JSON.stringify([entry()]);
-    for (const bad of ["", "[", "null", "{}", JSON.stringify(entry()), `~~~json\n${text}\n~~~`]) {
-      expect(approvedScopes(bad).size).toBe(0);
-    }
-  });
+  // One mistake anywhere in the file on main, and the good entry beside it does not count either.
+  const bad = (fields) => JSON.stringify([entry(fields)]);
+  const damaged = {
+    "broken text": [
+      ["", "not JSON"],
+      [`[${good}`, "not JSON"],
+      [`[${good},]`, "not JSON"],
+      [`~~~json\n[${good}]\n~~~`, "not JSON"],
+      ["null", "not a list"],
+      [good, "not a list"],
+      [`{"approvals":[${good}]}`, "not a list"],
+      [Buffer.from(`[${good.replace("adrian", "\xff")}]`, "latin1"), "not valid text"],
+      [`[${good.replace("Adrian", "\\u0041drian")}]`, "unneeded escape"],
+    ],
+    "anything repeated": [
+      [`[${good.replace("{", '{"approvedBy":"an agent",')}]`, "key is repeated"],
+      [`[${good.replace("{", '{"approvedBy":"Adrian",')}]`, "key is repeated"],
+      [`[${good.replace('"scopes"', '"scopes":["other.sql@new"],"scopes"')}]`, "key is repeated"],
+      [`[${good},${good}]`, "listed twice"],
+      [bad({ scopes: [scope, scope] }), "listed twice"],
+    ],
+    "one bad entry beside a good one": [
+      [`[null,${good}]`, "entry 1: needs exactly"],
+      [`[${good},[]]`, "entry 2: needs exactly"],
+      [`[${good},{}]`, "entry 2: needs exactly"],
+      [`[${good},{"approvedBy":"Adrian"}]`, "entry 2: needs exactly"],
+    ],
+    "a wrong set of keys": [
+      [bad({ status: "withdrawn" }), "needs exactly"],
+      [bad({ quote: "Yes, add the table" }), "needs exactly"],
+      [bad({ link: undefined }), "needs exactly"],
+      [bad({ date: undefined }), "needs exactly"],
+      [bad({ scopes: undefined }), "needs exactly"],
+    ],
+    "a wrong value": [
+      [bad({ approvedBy: "an agent" }), "approvedBy must be"],
+      [bad({ approvedBy: ["Adrian"] }), "approvedBy must be"],
+      [bad({ date: "2026-02-31" }), "date must be"],
+      [bad({ date: "2999-01-01" }), "date must be"],
+      [bad({ link: "approved in chat" }), "link must be"],
+      [bad({ link: "http://example.com" }), "link must be"],
+      [bad({ link: ["https://example.com"] }), "link must be"],
+      [`[${good.replace(/"link":"[^"]*"/, '"quote":"ok"')}]`, "quote must hold"],
+      [bad({ scopes: [] }), "scopes must be"],
+      [bad({ scopes: scope }), "scopes must be"],
+      [bad({ scopes: [scope, 1] }), "scopes must be"],
+      [bad({ scopes: [scope, MIGRATION] }), "scopes must be"],
+      [bad({ scopes: [scope, "supabase/migrations/@new"] }), "scopes must be"],
+    ],
+  };
+  for (const [kind, cases] of Object.entries(damaged)) {
+    it(`accepts nothing from a file with ${kind}, and says what is wrong`, () => {
+      const repo = makeRepo(approvalFile(`[${good}]`));
+      repo.commit({ [MIGRATION]: "select 1;\n" });
+      expectPass(repo.run());
+      for (const [text, problem] of cases) {
+        repo.changeMain(approvalFile(text));
+        expectViolation(repo.run(), `${APPROVALS_FILE} on main is not valid`, problem);
+      }
+    }, SLOW);
+  }
+
+  it("says so when main has no approval file", () => {
+    const repo = makeRepo();
+    repo.commit({ [MIGRATION]: "select 1;\n" });
+    expectViolation(repo.run(), "cannot be read");
+  }, SLOW);
 });
 
 describe("check-agent-scope on the command line", () => {
@@ -206,6 +262,21 @@ describe("check-agent-scope on the command line", () => {
     const repo = makeRepo();
     repo.commit({ [MIGRATION]: "select 1;\n" });
     expectViolation(repo.run(), `"${MIGRATION}@new"`);
+  }, SLOW);
+
+  it("lets a lockfile through only with a package.json change", () => {
+    const repo = makeRepo();
+    repo.commit({ "bun.lock": "two\n" });
+    expectViolation(repo.run(), "lockfile change without package.json change");
+    repo.commit({ "package.json": MANIFEST.replace("^3.0.0", "^3.1.0") });
+    expectPass(repo.run());
+  }, SLOW);
+
+  it("has nothing to compare in a copy without git metadata", () => {
+    const repo = makeRepo();
+    repo.commit({ [MIGRATION]: "select 1;\n" });
+    rmSync(join(repo.dir, ".git"), { recursive: true });
+    expectPass(repo.run());
   }, SLOW);
 
   it("sees both sides of a moved workflow", () => {
@@ -226,7 +297,7 @@ describe("check-agent-scope on the command line", () => {
   }, SLOW);
 
   it("fails when main approves another scope, a folder, a wildcard or no version", () => {
-    for (const scope of ["supabase/migrations/other.sql@new", "supabase/migrations/", "supabase/migrations/*", "*", MIGRATION]) {
+    for (const scope of ["supabase/migrations/other.sql@new", "supabase/migrations/", "supabase/migrations/*@new", "*@new", MIGRATION]) {
       const repo = makeRepo(approve(scope));
       repo.commit({ [MIGRATION]: "select 1;\n" });
       expectViolation(repo.run());
@@ -293,11 +364,31 @@ describe("check-agent-scope on the command line", () => {
     expectViolation(repo.run(), "could not be fetched");
   }, SLOW);
 
+  it("ignores an approval that is only on a local main", () => {
+    const repo = makeRepo();
+    repo.git("checkout", "-q", "main");
+    repo.commit(approve(`${MIGRATION}@new`));
+    // From origin's main, the local approval is not seen. From the local main, it is an own edit.
+    for (const start of ["origin/main", "main"]) {
+      repo.git("checkout", "-q", "-B", "feature", start);
+      repo.commit({ [MIGRATION]: "select 1;\n" });
+      expectViolation(repo.run());
+    }
+  }, SLOW);
+
+  it("ignores a local stand-in for the approval file on main", () => {
+    const repo = makeRepo(approvals());
+    repo.commit({ [MIGRATION]: "select 1;\n" });
+    writeFileSync(join(repo.root, "fake.json"), approve(`${MIGRATION}@new`)[APPROVALS_FILE]);
+    const fake = repo.git("hash-object", "-w", join(repo.root, "fake.json"));
+    repo.git("replace", repo.git("rev-parse", `origin/main:${APPROVALS_FILE}`), fake);
+    expectViolation(repo.run());
+  }, SLOW);
+
   it("spends an approval once the file has changed on main", () => {
     const repo = makeRepo();
-    repo.changeMain(approve(`${WORKFLOW}@${repo.versionOnMain(WORKFLOW)}`));
-    repo.git("pull", "-q", "origin", "main");
     repo.commit({ [WORKFLOW]: "name: first\n" });
+    repo.approvePrinted();
     expectPass(repo.run());
     repo.landFeature();
     repo.commit({ [WORKFLOW]: "name: second\n" });
@@ -307,6 +398,50 @@ describe("check-agent-scope on the command line", () => {
     repo.landFeature();
     repo.commit({ [WORKFLOW]: "name: third\n" });
     expectViolation(repo.run());
+  }, SLOW);
+
+  it("keeps an approval spent when a merge restores the old text", () => {
+    const repo = makeRepo();
+    repo.git("branch", "old");
+    repo.commit({ [WORKFLOW]: "name: first\n" });
+    repo.approvePrinted();
+    repo.landFeature();
+    repo.git("checkout", "-q", "old");
+    repo.commit({ "src/app.ts": "export {};\n" });
+    repo.git("fetch", "-q", "origin");
+    repo.git("merge", "-q", "--no-commit", "-s", "ours", "origin/main");
+    repo.git("checkout", "origin/main", "--", APPROVALS_FILE);
+    repo.git("commit", "-qm", "merge main, keep the old workflow");
+    repo.landFeature();
+    expect(repo.git("show", `origin/main:${WORKFLOW}`)).toBe("name: ci");
+    repo.commit({ [WORKFLOW]: "name: second\n" });
+    expectViolation(repo.run(), WORKFLOW);
+  }, SLOW);
+
+  it("keeps an approval when main merges something unrelated", () => {
+    const repo = makeRepo();
+    repo.commit({ [WORKFLOW]: "name: first\n" });
+    repo.approvePrinted();
+    repo.git("checkout", "-q", "-B", "other", "origin/main");
+    repo.commit({ "src/app.ts": "export {};\n" });
+    repo.git("checkout", "-q", "-B", "merged", "origin/main");
+    repo.git("merge", "-q", "--no-ff", "-m", "merge", "other");
+    repo.landFeature();
+    repo.git("checkout", "-q", "feature");
+    expectPass(repo.run());
+  }, SLOW);
+
+  it("refuses a second branch that uses the same approval after the first has landed", () => {
+    const repo = makeRepo();
+    repo.commit({ [WORKFLOW]: "name: first\n" });
+    repo.approvePrinted();
+    repo.git("checkout", "-q", "-b", "second", "origin/main");
+    repo.commit({ [WORKFLOW]: "name: second\n" });
+    expectPass(repo.run());
+    repo.git("checkout", "-q", "feature");
+    repo.landFeature();
+    repo.git("checkout", "-q", "second");
+    expectViolation(repo.run(), WORKFLOW);
   }, SLOW);
 
   it("spends an approval for a new file even if main later deletes that file", () => {
@@ -319,12 +454,38 @@ describe("check-agent-scope on the command line", () => {
     expectViolation(repo.run());
   }, SLOW);
 
-  it("approves a major version bump by its exact from and to", () => {
-    const repo = makeRepo(approve("package.json dependencies zod ^3.0.0 -> ^4.0.0"));
-    repo.commit({ "package.json": MANIFEST.replace("^3", "^4") });
+  it("approves a major version bump only by its exact section, name, from and to", () => {
+    const manifest = (section, name, range) => ({ "package.json": JSON.stringify({ [section]: { [name]: range } }) });
+    const main = { dependencies: { zod: "^3.0.0", next: "^3.0.0" }, devDependencies: { zod: "^3.0.0" } };
+    const repo = makeRepo({ "package.json": JSON.stringify(main) });
+    repo.commit(manifest("dependencies", "zod", "^4.0.0"));
+    const [scope] = repo.approvePrinted();
+    expect(scope).toMatch(/^package\.json dependencies zod \^3\.0\.0 -> \^4\.0\.0@[0-9a-f]{12}$/);
     expectPass(repo.run());
-    repo.commit({ "package.json": MANIFEST.replace("^3", "^5") });
-    expectViolation(repo.run(), "zod ^3.0.0 -> ^5.0.0");
+    for (const other of [
+      manifest("dependencies", "zod", "^5.0.0"),
+      manifest("dependencies", "next", "^4.0.0"),
+      manifest("devDependencies", "zod", "^4.0.0"),
+    ]) {
+      repo.commit(other);
+      expectViolation(repo.run(), "major dependency bump");
+    }
+  }, SLOW);
+
+  it("spends a major version approval when it lands, also after a rollback", () => {
+    const repo = makeRepo();
+    const upgrade = { "package.json": MANIFEST.replace("^3", "^4") };
+    repo.commit(upgrade);
+    const [first] = repo.approvePrinted();
+    expectPass(repo.run());
+    repo.landFeature();
+    repo.commit({ "package.json": MANIFEST });
+    repo.landFeature();
+    repo.commit(upgrade);
+    expectViolation(repo.run(), "zod ^3.0.0 -> ^4.0.0");
+    const [second] = repo.approvePrinted();
+    expect(second).not.toBe(first);
+    expectPass(repo.run());
   }, SLOW);
 
   it("compares the exact path git reports", () => {
@@ -440,9 +601,9 @@ describe("Dependabot", () => {
 });
 
 describe("this repository", () => {
-  it("has a readable approval file in which every entry is complete", () => {
+  it("has a valid approval file", () => {
     const text = readFileSync(join(dirname(CHECKER), "..", APPROVALS_FILE), "utf8");
     const listed = JSON.parse(text).flatMap((item) => item.scopes);
-    expect([...approvedScopes(text)].sort()).toEqual([...new Set(listed)].sort());
+    expect(readApprovals(text)).toEqual({ scopes: listed, problem: null });
   });
 });
