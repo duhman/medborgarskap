@@ -111,6 +111,15 @@ function isPastDate(value) {
   );
 }
 
+/** A complete https address that a reviewer can open. Judged by its form only, never fetched. */
+function isLink(link) {
+  if (typeof link !== "string" || !/^https:\/\/\S+\.\S+$/.test(link)) return false;
+  // URL repairs extra slashes and backslashes and drops an empty user name. They are mistakes here.
+  if (!/^https:\/\/[^/\\@?#]+([/?#]|$)/.test(link) || !URL.canParse(link)) return false;
+  const { hostname, port } = new URL(link);
+  return /^[^.]+(\.[^.]+)+$/.test(hostname) && port !== "0";
+}
+
 /** What is wrong with one entry of the approval file, or null. */
 function entryProblem(entry) {
   if (!/^approvedBy,date,(link|quote),scopes$/.test(Object.keys(entry ?? {}).join())) {
@@ -119,8 +128,8 @@ function entryProblem(entry) {
   const { approvedBy, date, link, quote, scopes } = entry;
   if (approvedBy !== "Adrian") return 'approvedBy must be "Adrian"';
   if (!isPastDate(date)) return "date must be a real day, not in the future, as YYYY-MM-DD";
-  if ("link" in entry && !(typeof link === "string" && /^https:\/\/\S+\.\S+$/.test(link))) {
-    return "link must be an https address";
+  if ("link" in entry && !isLink(link)) {
+    return "link must be a complete https address, without a user name or password";
   }
   if ("quote" in entry && !(typeof quote === "string" && quote.trim().length >= 10)) {
     return "quote must hold Adrian's words, at least 10 characters";

@@ -15,7 +15,7 @@ Get Adrian's answer first. Then add an entry in a pull request of its own:
 ]
 ```
 
-Each entry has exactly these four keys in this order. `quote`, with Adrian's exact words, may replace `link`. List each scope once in the whole file. After one mistake anywhere, such as a repeated or unknown key, no approval in the file counts. The check then says what is wrong.
+Each entry has exactly these four keys in this order. `quote`, with Adrian's exact words, may replace `link`. List each scope once in the whole file. Write Swedish letters as they are, not as escapes. After one mistake anywhere, such as a repeated or unknown key, no approval in the file counts. The check then says what is wrong.
 
 When the check fails, it prints the exact scopes to use. The part after `@` is a fingerprint of all commits on main that touched the file, or `new` for a file main has never had. For a major upgrade the file is `package.json`. An approval is therefore spent when its change lands, and a later rollback does not bring it back. If main changes the file before that, get the new scope approved.
 
