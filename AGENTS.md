@@ -7,7 +7,7 @@ Public study app using Splice 84 and prerendered SEO routes. Vault SoT for pdfme
 Canonical local gate. `verify` runs the whole chain in `package.json`: typecheck (app and api), the MCP and tutor runtime checks, lint with the agent-scope guard, route meta, the benchmark corpus check, unit tests, the ChatGPT package check, build, then the tutor-client, cascade and og-preview checks. `package-lock.json` is the only tracked lockfile today, and the one Dependabot and `ci.yml` read; `bun.lock` is not tracked.
 
 ```bash
-bun install          # or npm ci in CI
+npm ci
 bun run verify
 ```
 
@@ -37,7 +37,7 @@ bun run verify
 - This repo may receive commits from **Lovable** and coding agents (Claude Code, Codex, Antigravity) on shared branches. Merge `main` into the PR branch before push; never rebase or amend commits already on the remote PR head.
 - Agents change app code via PR; do not edit `supabase/migrations/`, `drizzle/`, lockfiles, or `.github/workflows/` unless the PR has GitHub label `infra-approved` or adds `docs/agent-scope-infra-approved.md` in the same change set.
 - `npm run check:agent-scope` (also in `lint:ci`) fails with `AGENT_SCOPE_VIOLATION` when those paths change without that escape.
-- Lockfile changes pass when the same PR changes the matching `package.json`; Dependabot PRs (identified by PR author `dependabot[bot]`, never by branch name) may change lockfiles and majors (not workflows or migrations). In GitHub Actions the guard re-reads the PR's labels and author from the API, so a re-run sees an `infra-approved` label added after the first run; this needs `GITHUB_TOKEN` in the step env on private repos, otherwise it warns and uses the event payload. Guard tests live in `scripts/__tests__/check-agent-scope.test.mjs` and run with the unit tests. If the PR base cannot be resolved (for example a shallow CI checkout), the guard first fetches the base branch when running in GitHub Actions, and otherwise fails with `AGENT_SCOPE_BASE_UNRESOLVED` instead of passing. Push events to `main` (including Lovable commits) are skipped.
+- Lockfile changes pass when the same PR changes the matching `package.json`; Dependabot PRs (identified by PR author `dependabot[bot]`, never by branch name) may change lockfiles and majors (not workflows or migrations). Guard tests live in `scripts/__tests__/check-agent-scope.test.mjs` and run with the unit tests. If the PR base cannot be resolved, the guard fails with `AGENT_SCOPE_BASE_UNRESOLVED`; fetch `origin/main` (with `--unshallow` in a shallow clone) and run it again.
 
 ## House rules
 
