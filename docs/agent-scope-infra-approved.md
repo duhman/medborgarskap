@@ -1,21 +1,25 @@
 # Infrastructure approvals
 
-Only Adrian can approve an infrastructure change. `npm run check:agent-scope` reads this file from `origin/main`, so an approval counts once it is merged there. A branch that edits this file cannot use any approval in it.
+Only Adrian can approve an infrastructure change. Approvals are kept in [`agent-scope-infra-approved.json`](./agent-scope-infra-approved.json). `npm run check:agent-scope` reads that file from `main` on GitHub, so an approval counts once it is merged there and stops counting when it is removed. A branch that edits, renames or deletes the file cannot use any approval in it.
 
-Get Adrian's answer first. Then add a section like this one in a pull request of its own:
+Get Adrian's answer first. Then add an entry in a pull request of its own:
 
-```md
-## What changes and why
-
-- Approved by: Adrian
-- Date: 2026-12-22
-- Source: an https:// link to where Adrian said it, or "Adrian's exact words in quotes"
-- Scope: `supabase/migrations/20261222100000_example.sql@new`
+```json
+[
+  {
+    "approvedBy": "Adrian",
+    "date": "2026-12-22",
+    "link": "https://example.com/where-adrian-approved-it",
+    "scopes": ["supabase/migrations/20261222100000_example.sql@new"]
+  }
+]
 ```
 
-All four fields are needed. Repeat the `Scope` line for each file. When the check fails it prints the exact scope lines to use. The part after `@` is the file's version on main, or `new` for a file main does not have, so an approval for an existing file is spent when the change lands.
+Every entry needs `approvedBy`, `date`, `scopes` and either `link` or `quote` with Adrian's exact words. When the check fails, it prints the exact scopes to use. The part after `@` is the last commit on main that touched the file, or `new` for a file main has never had. An approval is therefore spent when its change lands.
 
-The check cannot tell who wrote or merged an approval, because agents commit under Adrian's name. Never add one that Adrian did not give. Whoever reviews the approval opens the source and confirms it.
+The check cannot tell who wrote or merged an approval, because agents commit under Adrian's name. Never add one that Adrian did not give. The reviewer opens the link, or finds the quoted words, and checks that Adrian approved this change there.
+
+The script also cannot protect itself. A change to `scripts/check-agent-scope.mjs`, or to how it is run, needs its own review.
 
 ## Older records
 
