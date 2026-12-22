@@ -3,6 +3,7 @@ import { getAllChapters, inledningMp3Url, sverigeIFokusPdfUrl } from '../content
 import { officialLinks } from '../config/status'
 import { ExternalLink } from '../components/ExternalLink'
 import { StudyNumber } from '../components/StudyNumber'
+import { ChapterPrint } from '../components/ChapterPrint'
 import { ProgressMeter } from '../components/ProgressMeter'
 import { useProgressState } from '../lib/progress'
 
@@ -91,6 +92,7 @@ export function KapitelIndex() {
                     </span>
                   </span>
                 </span>
+                <ChapterPrint slug={ch.slug} thumbnail />
                 <span
                   aria-hidden="true"
                   className="text-lg text-ink-3 group-hover:text-ink"

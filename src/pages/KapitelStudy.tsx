@@ -4,6 +4,9 @@ import { Link, useParams } from 'react-router-dom'
 import { useChapter } from '../content/chapters/load'
 import { chapterPageRanges, getAllChapters, pdfPageUrl, SOURCE_PDF_VERSION } from '../content/chapters/meta'
 import { ExternalLink } from '../components/ExternalLink'
+import { chapterPrints } from '../content/chapterPrints'
+import { ChapterPrint } from '../components/ChapterPrint'
+import { SwedenMap } from '../components/SwedenMap'
 import { ChapterAudio } from '../components/ChapterAudio'
 import { StudyNumber } from '../components/StudyNumber'
 import { ListenButton } from '../components/ListenButton'
@@ -26,16 +29,18 @@ export function KapitelStudy() {
   const position = chapters.findIndex((c) => c.slug === chapter.slug)
   const prev = chapters[position - 1]
   const next = chapters[position + 1]
+  const illustrated = chapterPrints.has(slug)
+  const intro = <p className="text-lg leading-relaxed text-ink-2">{chapter.intro}</p>
   const pages = chapterPageRanges[chapter.number]
 
   return (
     <article className="space-y-10">
-      <header className="space-y-3">
-        <p className="s84-meta text-ink-3">
+      <header className={illustrated ? 'mb-5 flex flex-wrap items-center gap-x-6 gap-y-2' : 'space-y-3'}>
+        <p className="s84-meta w-full text-ink-3">
           Kapitel <StudyNumber value={chapter.number} /> av <StudyNumber value={chapters.length} />
         </p>
-        <h1 className="s84-heading">{chapter.title}</h1>
-        <p className="text-lg leading-relaxed text-ink-2">{chapter.intro}</p>
+        <h1 className="s84-heading w-full">{chapter.title}</h1>
+        {illustrated ? <ChapterPrint slug={slug} /> : intro}
         <Link to={`/ovning/${chapter.slug}`} className="s84-button s84-button--secondary w-full sm:w-auto">
           <span>
             Öva direkt (<StudyNumber value={chapter.questions.length} /> frågor)
@@ -65,7 +70,7 @@ export function KapitelStudy() {
         ) : null}
       </header>
 
-      <section aria-labelledby="listen-read" className="space-y-4">
+      <section aria-labelledby="listen-read" className={illustrated ? 'space-y-2' : 'space-y-4'}>
         <h2 id="listen-read" className="mb-section-head">
           Lyssna och läs
         </h2>
@@ -91,6 +96,8 @@ export function KapitelStudy() {
         </ul>
       </section>
 
+      {illustrated && intro}
+
       {chapter.bullets && (
         <section aria-labelledby="key-points" className="space-y-3">
           <h2 id="key-points" className="mb-section-head">
@@ -110,6 +117,7 @@ export function KapitelStudy() {
             Kapitlet på lätt svenska
           </h2>
           <ListenButton id={`${chapter.slug}:latt-svenska`} parts={chapter.summaryEasy} label="Lyssna på texten" />
+          {slug === 'landet-sverige' && <SwedenMap />}
           {chapter.summaryEasy.map((p) => (
             <p key={p} className="text-lg leading-relaxed">
               {p}
