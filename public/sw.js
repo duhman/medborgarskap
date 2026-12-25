@@ -50,26 +50,19 @@ async function store(cacheName, key, response) {
   }
 }
 
+// Pages saved before the prints got hashed names under /assets/ still ask for /chapter-prints/.
 function isAsset(url) {
   return url.pathname.startsWith('/assets/') || url.pathname.startsWith('/chapter-prints/')
 }
 
-async function loadAsset(request, url) {
+async function loadAsset(request) {
   const cached = await caches.match(request)
-  // Print filenames can be reused. Refresh them online, unlike hashed bundles.
-  const print = url.pathname.startsWith('/chapter-prints/')
-  if (cached && !print) return cached
-  try {
-    const response = await fetch(request)
-    const type = response.headers.get('Content-Type') ?? ''
-    // A missing file may return the host's HTML fallback with status 200.
-    if (!response.ok || type.includes('text/html')) return cached ?? response
-    await store(ASSETS, request, response.clone())
-    return response
-  } catch (error) {
-    if (cached) return cached
-    throw error
-  }
+  if (cached) return cached
+  const response = await fetch(request)
+  const type = response.headers.get('Content-Type') ?? ''
+  // A missing file may return the host's HTML fallback with status 200.
+  if (response.ok && !type.includes('text/html')) await store(ASSETS, request, response.clone())
+  return response
 }
 
 const OFFLINE_PAGE = `<!doctype html><html lang="sv"><head><meta charset="utf-8">
@@ -132,7 +125,7 @@ async function saveInitialAssets(assets) {
   await Promise.allSettled([...new Set(assets)].slice(0, MAX_ASSETS).map(async (href) => {
     const url = new URL(href)
     if (url.origin !== self.location.origin || !isAsset(url) || url.search || url.hash) return
-    await loadAsset(new Request(url, { cache: 'force-cache' }), url)
+    await loadAsset(new Request(url, { cache: 'force-cache' }))
   }))
 }
 
@@ -154,6 +147,6 @@ self.addEventListener('fetch', (event) => {
   } else if (url.pathname === '/favicon.svg') {
     event.respondWith(fetch(request).catch(() => caches.match('/favicon.svg')))
   } else if (isAsset(url)) {
-    event.respondWith(loadAsset(request, url))
+    event.respondWith(loadAsset(request))
   }
 })

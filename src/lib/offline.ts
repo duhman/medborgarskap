@@ -11,10 +11,7 @@ export function savePageForOffline(pathname: string): void {
       const assets = firstVisit
         ? performance.getEntriesByType('resource')
             .map(({ name }) => name)
-            .filter((name) =>
-              name.startsWith(`${location.origin}/assets/`) ||
-              name.startsWith(`${location.origin}/chapter-prints/`),
-            )
+            .filter((name) => name.startsWith(`${location.origin}/assets/`))
         : []
       active?.postMessage({ type: 'save-pages', paths: [pathname], assets })
     })
