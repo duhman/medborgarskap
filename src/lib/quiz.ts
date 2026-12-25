@@ -11,26 +11,6 @@ export function scoreQuiz(
   return { score, total: questions.length }
 }
 
-export function formatSource(source: { chapter: number; page?: number }): string {
-  if (source.page != null) {
-    return `Kapitel ${source.chapter}, sida ${source.page} (Sverige i fokus)`
-  }
-  return `Kapitel ${source.chapter} (Sverige i fokus)`
-}
-
-/** Fisher-Yates shuffle of option ids, so the right answer is not always in the same place. */
-export function shuffleOptionIds(
-  ids: QuizOption['id'][],
-  random: () => number = Math.random,
-): QuizOption['id'][] {
-  const out = [...ids]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
-
 /** Small deterministic PRNG (mulberry32) seeded from a string, so server and client agree. */
 export function seededRandom(seed: string): () => number {
   let h = 2166136261
@@ -48,7 +28,7 @@ export function seededRandom(seed: string): () => number {
  * A non-empty salt (for example the attempt number) gives a new, still deterministic order.
  */
 export function displayOptions(q: QuizQuestion, salt = ''): QuizOption[] {
-  const ids = shuffleOptionIds(
+  const ids = shuffled(
     q.options.map((o) => o.id),
     seededRandom(salt ? `${q.id}:${salt}` : q.id),
   )

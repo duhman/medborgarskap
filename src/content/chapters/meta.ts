@@ -169,10 +169,6 @@ export function getAllChapters(): ChapterMeta[] {
   return chapterMetaList
 }
 
-export function getChapterMeta(slug: string): ChapterMeta | undefined {
-  return chapterMetaList.find((c) => c.slug === slug)
-}
-
 /** Antal övningsfrågor i alla kapitel. */
 export const totalQuestionCount = chapterMetaList.reduce((n, c) => n + c.questionCount, 0)
 
