@@ -6,6 +6,19 @@ export type StudyPlanSettings = {
   weeks: number
 }
 
+/** Whether a saved value can be shown as a plan. A bad start or length would crash the plan page. */
+export function isStudyPlan(value: unknown): value is StudyPlanSettings {
+  if (typeof value !== 'object' || value === null) return false
+  const { start, weeks } = value as Partial<StudyPlanSettings>
+  return (
+    typeof start === 'string' &&
+    Number.isFinite(Date.parse(`${start}T00:00:00Z`)) &&
+    typeof weeks === 'number' &&
+    Number.isInteger(weeks) &&
+    weeks > 0
+  )
+}
+
 export type PlanWeek = {
   number: number
   /** Chapters to read and practise this week. Empty in repetition weeks. */

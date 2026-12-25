@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { clearExamData } from './exam'
 import { clearShowEn } from './showEn'
-import type { StudyPlanSettings } from './studyPlan'
+import type { QuizQuestion } from '../content/types'
+import { isStudyPlan, type StudyPlanSettings } from './studyPlan'
 
 const STORAGE_KEY = 'medborgarskap-progress-v1'
 const SESSION_PREFIX = 'medborgarskap-quiz-v1:'
@@ -76,7 +77,6 @@ function readState(): ProgressState {
     const list = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : [])
     const record = <T extends object>(v: T | undefined): T | undefined =>
       typeof v === 'object' && v !== null && !Array.isArray(v) ? v : undefined
-    const plan = record(parsed.plan)
     return {
       visitedChapters: list(parsed.visitedChapters),
       quizResults: list(parsed.quizResults),
@@ -84,7 +84,7 @@ function readState(): ProgressState {
       mistakes: list(parsed.mistakes),
       history: record(parsed.history) ?? {},
       bookmarks: list(parsed.bookmarks),
-      ...(plan ? { plan } : {}),
+      ...(isStudyPlan(parsed.plan) ? { plan: parsed.plan } : {}),
     }
   } catch {
     return defaultState()
@@ -176,10 +176,6 @@ export function toggleBookmark(id: string): void {
 
 export function getMistakeIds(): string[] {
   return readState().mistakes
-}
-
-export function getQuizResult(slug: string): QuizResult | undefined {
-  return readState().quizResults.find((r) => r.slug === slug)
 }
 
 export function savePathwayAnswers(pathway: PathwayAnswers): void {
@@ -305,6 +301,15 @@ export function parseQuizSession(raw: string | null): QuizSession | undefined {
   } catch {
     return undefined
   }
+}
+
+/** The questions of a saved round picked at random, or null when one of them no longer exists. */
+export function sessionQuestions(raw: string, pool: readonly QuizQuestion[]): QuizQuestion[] | null {
+  const ids = parseQuizSession(raw)?.ids
+  if (!ids || ids.length === 0) return null
+  const byId = new Map(pool.map((q) => [q.id, q]))
+  const questions = ids.map((id) => byId.get(id)).filter((q) => q !== undefined)
+  return questions.length === ids.length ? questions : null
 }
 
 export function clearQuizSession(slug: string): void {

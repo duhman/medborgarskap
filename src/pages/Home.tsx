@@ -19,7 +19,8 @@ const practice = [
 function latestExercise() {
   let latest = ''
   let slug = ''
-  for (const chapter of [...chapters, { slug: 'blandat', questionCount: 40 }]) {
+  // Rounds picked at random save their own question ids, so their length is known.
+  for (const chapter of [...chapters, { slug: 'blandat', questionCount: 0 }, { slug: 'smart', questionCount: 0 }]) {
     const session = parseQuizSession(getQuizSessionRaw(chapter.slug))
     if (session && session.index > 0 && session.index < (session.ids?.length ?? chapter.questionCount) && session.savedAt > latest) {
       latest = session.savedAt
@@ -60,7 +61,7 @@ export function Home() {
           </div>
           {started && (
             <div className="study-progress">
-              <p>{resume && <strong>{current?.title ?? 'Blandade frågor'} · </strong>}
+              <p>{resume && <strong>{current?.title ?? (resume === 'smart' ? 'Träna smart' : 'Blandade frågor')} · </strong>}
                 {practised} av {chapters.length} kapitel övade</p>
               <ProgressMeter value={practised} max={chapters.length} />
             </div>
