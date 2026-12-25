@@ -467,7 +467,8 @@ export function QuizRunner({
           </div>
         )}
 
-        {checked && (
+        {/* Opt-in at build time. The flag is read here so that a build without it leaves the tutor out. */}
+        {import.meta.env.VITE_PUBLIC_TUTOR_ENABLED === 'true' && checked && (
           <TutorHelp key={q.id} chapterSlug={slug} questionId={q.id} selectedOptionId={chosen ?? null} />
         )}
 

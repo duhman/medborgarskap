@@ -132,12 +132,12 @@ describe('chapter catalog', () => {
       expect(await loadChapter(ch.slug)).toBe(ch)
     }
     await expect(loadChapter('finns-inte')).rejects.toThrow()
-    await expect(preloadRouteData('/kapitel/finns-inte')).resolves.toBeUndefined()
+    await expect(preloadRouteData('/kapitel/finns-inte')).resolves.toEqual([])
   })
 
   it('does not eagerly load all chapters for saved or mistakes practice', async () => {
-    await expect(preloadRouteData('/ovning/sparade')).resolves.toBeUndefined()
-    await expect(preloadRouteData('/ovning/mina-fel')).resolves.toBeUndefined()
+    await expect(preloadRouteData('/ovning/sparade')).resolves.toEqual([])
+    await expect(preloadRouteData('/ovning/mina-fel')).resolves.toEqual([])
   })
 })
 

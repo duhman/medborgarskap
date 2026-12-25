@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
-import { loadAllChapters } from './content/chapters/load'
+import { loadAllChapters, routeChapters } from './content/chapters/load'
 import { getDocumentDescription } from './lib/documentDescription'
 import { getDocumentTitle } from './lib/documentTitle'
 import { canonicalUrl, robotsDirective, shareTitle } from './lib/routeDocumentMeta'
@@ -12,6 +12,8 @@ import { routeJsonLd } from './seo/jsonLd'
 
 export type PrerenderResult = {
   pageName: string
+  /** Chapters the page loads before it hydrates. */
+  chapters: string[]
   html: string
   title: string
   socialTitle: string
@@ -38,6 +40,7 @@ export function render(pathname: string, lastModified?: string): PrerenderResult
   const title = getDocumentTitle(pathname)
   return {
     pageName: pageName(pathname),
+    chapters: routeChapters(pathname),
     html,
     title,
     socialTitle: shareTitle(pathname, title),

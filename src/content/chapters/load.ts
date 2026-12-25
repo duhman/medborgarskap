@@ -42,7 +42,7 @@ const pending = new Map<string, Promise<ChapterContent>>()
 const RETRY_AFTER_MS = 5_000
 const failed = new Map<string, { promise: Promise<ChapterContent>; at: number }>()
 
-export function isChapterSlug(slug: string): boolean {
+function isChapterSlug(slug: string): boolean {
   return Object.hasOwn(loaders, slug)
 }
 
@@ -105,12 +105,21 @@ export function useAllQuestions(): QuizQuestion[] {
   return chapterMetaList.flatMap((c) => loaded.get(c.slug)!.questions)
 }
 
-/** Laddar de kapitel en sida behöver, innan den förrenderade sidan hydreras. */
-export function preloadRouteData(pathname: string): Promise<unknown> {
+/**
+ * The chapters a page needs before it can hydrate. The prerender writes preload links for the
+ * same list, so the browser does not have to run the main bundle to find them.
+ */
+export function routeChapters(pathname: string): string[] {
   const path = pathname.replace(/\/+$/, '')
   // /ovning/mina-fel loads questions only once it knows there are saved mistakes.
-  if (path === '/ovning/blandat' || path === '/ovning/smart' || path === '/ovning/prov') return loadAllChapters()
+  if (path === '/ovning/blandat' || path === '/ovning/smart' || path === '/ovning/prov') {
+    return chapterMetaList.map((c) => c.slug)
+  }
   const slug = path.match(/^\/(?:kapitel|ovning)\/([^/]+)$/)?.[1]
-  if (slug && isChapterSlug(slug)) return loadChapter(slug)
-  return Promise.resolve()
+  return slug && isChapterSlug(slug) ? [slug] : []
+}
+
+/** Laddar de kapitel en sida behöver, innan den förrenderade sidan hydreras. */
+export function preloadRouteData(pathname: string): Promise<unknown> {
+  return Promise.all(routeChapters(pathname).map(loadChapter))
 }
