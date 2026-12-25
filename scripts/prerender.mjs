@@ -55,7 +55,7 @@ async function main() {
   const manifestPath = join(dist, '.vite', 'manifest.json')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   rmSync(manifestPath)
-  function preloadLinks(name, path) {
+  function preloadLinks(name, chapters) {
     const files = new Set()
     function add(key) {
       const chunk = manifest[key]
@@ -65,10 +65,9 @@ async function main() {
       for (const dep of chunk.imports ?? []) add(dep)
     }
     add(`src/pages/${name}.tsx`)
-    if (name === 'KapitelStudy' || name === 'OvningQuiz') {
-      add(`src/content/chapters/${path.split('/').pop()}.ts`)
-    }
-    return [...files].map((file) => `    <link rel="modulepreload" href="/${file}" crossorigin>\n`).join('')
+    for (const slug of chapters) add(`src/content/chapters/${slug}.ts`)
+    // Vite already links the main bundle's own imports in the template.
+    return [...files].filter((file) => !template.includes(`href="/${file}"`)).map((file) => `    <link rel="modulepreload" href="/${file}" crossorigin>\n`).join('')
   }
   const template = readFileSync(join(dist, 'index.html'), 'utf8')
   if (!template.includes('<div id="root"></div>')) fail('dist/index.html has no empty #root')
@@ -87,7 +86,7 @@ async function main() {
     if (page.html.includes('<!--$!-->')) fail(`${route.path} rendered a Suspense fallback instead of the page`)
     if (route.loc && page.canonical !== route.loc) fail(`${route.path} canonical ${page.canonical} differs from sitemap ${route.loc}`)
     let html = template
-      .replace('  </head>', `${preloadLinks(page.pageName, route.path)}  </head>`)
+      .replace('  </head>', `${preloadLinks(page.pageName, page.chapters)}  </head>`)
       .replace('<div id="root"></div>', `<div id="root">${page.html}</div>`)
       .replace(/<title>[^<]*<\/title>/, `<title>${escText(page.title)}</title>`)
       .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/, `$1${escAttr(page.canonical)}$2`)

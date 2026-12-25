@@ -10,15 +10,10 @@ import type {
 } from '../lib/tutor'
 import { StudyNumber } from './StudyNumber'
 
-/** The tutor is opt-in at build time, so public builds do not expose its controls. */
-export const tutorPilotEnabled = import.meta.env.VITE_PUBLIC_TUTOR_ENABLED === 'true'
-
 type Props = {
   chapterSlug: string
   questionId: string
   selectedOptionId: TutorOptionId | null
-  /** Test-only override. Production callers rely on the public build flag above. */
-  enabled?: boolean
 }
 
 type State = 'closed' | 'checking' | 'ready' | 'requesting' | 'result' | 'unavailable' | 'error'
@@ -91,7 +86,7 @@ function responseErrorMessage(error: unknown): string {
  * A deliberately bounded tutor: it receives only a question id, selected option, language and
  * teaching intent. Lesson text, sources, history and free text never leave this component.
  */
-export function TutorHelp({ chapterSlug, questionId, selectedOptionId, enabled = tutorPilotEnabled }: Props) {
+export function TutorHelp({ chapterSlug, questionId, selectedOptionId }: Props) {
   const [state, setState] = useState<State>('closed')
   const [consent, setConsent] = useState(false)
   const [language, setLanguage] = useState<TutorLanguage>('sv')
@@ -108,7 +103,7 @@ export function TutorHelp({ chapterSlug, questionId, selectedOptionId, enabled =
   const focusResultRef = useRef(false)
   const [previousQuestionId, setPreviousQuestionId] = useState(questionId)
 
-  const visible = enabled && chapterSlug === 'landet-sverige'
+  const visible = chapterSlug === 'landet-sverige'
 
   function cancelRequest() {
     requestNumber.current += 1

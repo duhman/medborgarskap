@@ -29,7 +29,8 @@ function DocumentTitle() {
 
   useEffect(() => {
     applyRouteDocumentMeta(pathname)
-    syncRouteJsonLd(pathname)
+    // Offline or after a deploy the builder can fail to load. The page works without it.
+    syncRouteJsonLd(pathname).catch(() => undefined)
     savePageForOffline(pathname)
   }, [pathname])
 

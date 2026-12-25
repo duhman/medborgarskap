@@ -4,19 +4,11 @@ import { StudyNumber } from '../components/StudyNumber'
 import { QuizRunner } from '../components/QuizRunner'
 import { useAllQuestions } from '../content/chapters/load'
 import type { QuizQuestion } from '../content/types'
-import { clearQuizSession, getQuizSessionRaw, parseQuizSession, subscribeProgress } from '../lib/progress'
+import { clearQuizSession, getQuizSessionRaw, sessionQuestions, subscribeProgress } from '../lib/progress'
 import { pickQuestions } from '../lib/quiz'
 
 const SIZES = [10, 20, 40] as const
 const SLUG = 'blandat'
-
-function questionsFromSession(raw: string, pool: QuizQuestion[]): QuizQuestion[] | null {
-  const ids = parseQuizSession(raw)?.ids
-  if (!ids || ids.length === 0) return null
-  const byId = new Map(pool.map((q) => [q.id, q]))
-  const questions = ids.map((id) => byId.get(id))
-  return questions.every((q) => q !== undefined) ? (questions as QuizQuestion[]) : null
-}
 
 export function OvningBlandat() {
   const pool = useAllQuestions()
@@ -29,7 +21,7 @@ export function OvningBlandat() {
   // hydration, by adjusting state during render rather than in an effect.
   const savedSession = useSyncExternalStore(subscribeProgress, () => getQuizSessionRaw(SLUG), () => null)
   if (set === null && savedSession) {
-    const restored = questionsFromSession(savedSession, pool)
+    const restored = sessionQuestions(savedSession, pool)
     if (restored) setSet({ questions: restored, round: 1 })
   }
 

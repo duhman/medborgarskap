@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -39,7 +40,7 @@ async function render(questionId = 'k1-q1') {
   document.body.append(container)
   root = createRoot(container)
   await act(async () => {
-    root?.render(createElement(TutorHelp, { chapterSlug: 'landet-sverige', questionId, selectedOptionId: 'A', enabled: true }))
+    root?.render(createElement(TutorHelp, { chapterSlug: 'landet-sverige', questionId, selectedOptionId: 'A' }))
   })
   return container
 }
@@ -73,16 +74,6 @@ afterEach(async () => {
 })
 
 describe('TutorHelp', () => {
-  it('is absent when the public pilot is disabled', async () => {
-    container = document.createElement('div')
-    document.body.append(container)
-    root = createRoot(container)
-    await act(async () => {
-      root?.render(createElement(TutorHelp, { chapterSlug: 'landet-sverige', questionId: 'k1-q1', selectedOptionId: 'A', enabled: false }))
-    })
-    expect(container.textContent).toBe('')
-  })
-
   it('does not POST before an explicit, checked disclosure', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(json(availability))
     vi.stubGlobal('fetch', fetchMock)
@@ -212,7 +203,7 @@ describe('TutorHelp', () => {
     await click(host.querySelector('button.s84-button:not(.s84-button--secondary)')!)
     const signal = (fetchMock.mock.calls[1][1] as RequestInit).signal as AbortSignal
     await act(async () => {
-      root?.render(createElement(TutorHelp, { chapterSlug: 'landet-sverige', questionId: 'k1-q2', selectedOptionId: 'B', enabled: true }))
+      root?.render(createElement(TutorHelp, { chapterSlug: 'landet-sverige', questionId: 'k1-q2', selectedOptionId: 'B' }))
     })
     expect(signal.aborted).toBe(true)
     expect(host.querySelector('input[type="checkbox"]')).toBeNull()
@@ -233,7 +224,7 @@ describe('TutorHelp', () => {
     await click(host.querySelector('button.s84-button:not(.s84-button--secondary)')!)
     const next = document.createElement('button')
     next.textContent = 'Nästa fråga'
-    next.onclick = () => root?.render(createElement(TutorHelp, { chapterSlug: 'landet-sverige', questionId: 'k1-q2', selectedOptionId: 'B', enabled: true }))
+    next.onclick = () => root?.render(createElement(TutorHelp, { chapterSlug: 'landet-sverige', questionId: 'k1-q2', selectedOptionId: 'B' }))
     document.body.append(next)
     await click(next)
     expect(host.textContent).toContain('Extra hjälp med frågan')

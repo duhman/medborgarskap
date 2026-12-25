@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   clearAllProgress,
@@ -231,6 +232,17 @@ describe('corrupt saved progress', () => {
     expect(state.bookmarks).toEqual([])
     expect(state.history).toEqual({})
     expect(getMistakeIds()).toEqual([])
+  })
+
+  it('drops a study plan without a real start day and length, which would crash the plan page', () => {
+    const planOf = (plan: unknown) => {
+      localStorage.setItem('medborgarskap-progress-v1', JSON.stringify({ plan }))
+      return getProgressState().plan
+    }
+    for (const plan of [{}, [], 'x', { start: 'i morgon', weeks: 8 }, { start: '2026-12-01', weeks: '8' }, { start: '2026-12-01', weeks: 0 }]) {
+      expect(planOf(plan)).toBeUndefined()
+    }
+    expect(planOf({ start: '2026-12-01', weeks: 8 })).toEqual({ start: '2026-12-01', weeks: 8 })
   })
 })
 

@@ -10,26 +10,22 @@ import {
   clearQuizSession,
   getQuizSessionRaw,
   localDay,
-  parseQuizSession,
+  sessionQuestions,
   subscribeProgress,
   useProgressState,
+  type ProgressState,
 } from '../lib/progress'
-import { chapterNumberOfId, countDue, pickSmartQuestions, readiness } from '../lib/review'
+import { countDue, pickSmartQuestions, readiness } from '../lib/review'
 
 const SIZES = [10, 20, 40] as const
 const SLUG = 'smart'
 
-function questionsFromSession(raw: string, pool: QuizQuestion[]): QuizQuestion[] | null {
-  const ids = parseQuizSession(raw)?.ids
-  if (!ids || ids.length === 0) return null
-  const byId = new Map(pool.map((q) => [q.id, q]))
-  const questions = ids.map((id) => byId.get(id))
-  return questions.every((q) => q !== undefined) ? (questions as QuizQuestion[]) : null
-}
-
 export function OvningSmart() {
   const pool = useAllQuestions()
   const { history } = useProgressState()
+  // History can hold ids a content update removed; counting them would report more than the pool.
+  const poolIds = new Set(pool.map((q) => q.id))
+  const current = Object.fromEntries(Object.entries(history).filter(([id]) => poolIds.has(id)))
   const [set, setSet] = useState<{ questions: QuizQuestion[]; round: number } | null>(null)
   const sizeHeadingRef = useRef<HTMLHeadingElement>(null)
   const returningToPicker = useRef(false)
@@ -37,7 +33,7 @@ export function OvningSmart() {
   // An unfinished smart round comes back with the same questions, as in the mixed quiz.
   const savedSession = useSyncExternalStore(subscribeProgress, () => getQuizSessionRaw(SLUG), () => null)
   if (set === null && savedSession) {
-    const restored = questionsFromSession(savedSession, pool)
+    const restored = sessionQuestions(savedSession, pool)
     if (restored) setSet({ questions: restored, round: 1 })
   }
 
@@ -70,7 +66,7 @@ export function OvningSmart() {
 
       {!set ? (
         <>
-          <Overview pool={pool} />
+          <Overview history={current} total={pool.length} />
           <section aria-labelledby="size-heading" className="space-y-3">
             <h2 id="size-heading" ref={sizeHeadingRef} tabIndex={-1} className="mb-section-head outline-none">
               Hur många frågor?
@@ -89,7 +85,7 @@ export function OvningSmart() {
               ))}
             </div>
           </section>
-          <ChapterReadiness />
+          <ChapterReadiness history={current} />
         </>
       ) : (
         <>
@@ -127,22 +123,13 @@ export function OvningSmart() {
   )
 }
 
-const poolIdCache = new WeakMap<QuizQuestion[], Set<string>>()
-function poolIds(pool: QuizQuestion[]): Set<string> {
-  let ids = poolIdCache.get(pool)
-  if (!ids) poolIdCache.set(pool, (ids = new Set(pool.map((q) => q.id))))
-  return ids
-}
+type History = ProgressState['history']
 
 /** How ready the visitor is over the whole book. Empty in the prerendered page. */
-function Overview({ pool }: { pool: QuizQuestion[] }) {
-  const { history: saved } = useProgressState()
-  // History can hold ids a content update removed; counting them would report more than the pool.
-  const history = Object.fromEntries(Object.entries(saved).filter(([id]) => poolIds(pool).has(id)))
-  const all = readiness(history, null, pool.length)
+function Overview({ history, total }: { history: History; total: number }) {
+  const all = readiness(history, null, total)
   const answered = all.total - all.new
-  const ids = Object.keys(history).filter((id) => chapterNumberOfId(id) !== null)
-  const due = countDue(ids, history, localDay())
+  const due = countDue(Object.keys(history), history, localDay())
 
   return (
     <section aria-labelledby="overview-heading" className="surface-raised space-y-4 p-5 sm:p-6">
@@ -189,8 +176,7 @@ function Overview({ pool }: { pool: QuizQuestion[] }) {
   )
 }
 
-function ChapterReadiness() {
-  const { history } = useProgressState()
+function ChapterReadiness({ history }: { history: History }) {
   const chapters = getAllChapters()
   if (Object.keys(history).length === 0) return null
   return (

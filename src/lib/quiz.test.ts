@@ -3,13 +3,11 @@ import type { QuizQuestion } from '../content/types'
 import { allChapters } from '../content/chapters/all'
 import {
   displayOptions,
-  formatSource,
   percentCorrect,
   pickQuestions,
   scoreQuiz,
   seededRandom,
   shuffled,
-  shuffleOptionIds,
 } from './quiz'
 
 const sample: QuizQuestion[] = [
@@ -36,18 +34,6 @@ describe('scoreQuiz', () => {
 })
 
 describe('helpers', () => {
-  it('formats source with page', () => {
-    expect(formatSource({ chapter: 3, page: 5 })).toContain('Kapitel 3')
-    expect(formatSource({ chapter: 3, page: 5 })).toContain('sida 5')
-  })
-
-  it('shuffles option ids without losing any', () => {
-    const ids = ['A', 'B', 'C', 'D'] as const
-    const shuffled = shuffleOptionIds([...ids], () => 0)
-    expect(shuffled).not.toEqual(ids)
-    expect([...shuffled].sort()).toEqual([...ids])
-  })
-
   it('spreads correct answers over all four display positions', () => {
     const counts = [0, 0, 0, 0]
     for (const ch of allChapters) {

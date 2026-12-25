@@ -31,7 +31,8 @@ export default defineConfig({
   build: { manifest: true },
   plugins: [react(), tailwindcss(), preloadCriticalFonts()],
   test: {
-    environment: 'jsdom',
+    // Tests that touch the page say so with `// @vitest-environment jsdom`; the rest start faster.
+    environment: 'node',
     include: ['src/**/*.test.ts', 'scripts/__tests__/**/*.test.mjs'],
   },
 })

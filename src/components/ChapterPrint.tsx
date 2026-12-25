@@ -18,9 +18,9 @@ export function ChapterPrint({ slug, thumbnail = false }: { slug: string; thumbn
         srcSet={candidates('webp', `${base}-dark`)}
         sizes={sizes}
       />
-      {/* Lossless WebP is smaller than lossless AVIF for these flat inks. */}
+      {/* No AVIF: lossless AVIF is 5 to 6 times larger for these flat inks, and every browser that
+          reads it also reads WebP. */}
       <source type="image/webp" srcSet={candidates('webp')} sizes={sizes} />
-      <source type="image/avif" srcSet={candidates('avif')} sizes={sizes} />
       <img
         className={thumbnail ? 'block size-full' : 'block aspect-[736/300] h-auto w-full object-cover'}
         src={`${base}-${thumbnail ? 72 : 768}.jpg`}
