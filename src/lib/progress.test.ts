@@ -239,7 +239,7 @@ describe('corrupt saved progress', () => {
       localStorage.setItem('medborgarskap-progress-v1', JSON.stringify({ plan }))
       return getProgressState().plan
     }
-    for (const plan of [{}, [], 'x', { start: 'i morgon', weeks: 8 }, { start: '2026-12-01', weeks: '8' }, { start: '2026-12-01', weeks: 0 }]) {
+    for (const plan of [{}, [], 'x', { start: 'i morgon', weeks: 8 }, { start: '2026-12-01', weeks: '8' }, { start: '2026-12-01', weeks: 0 }, { start: '+275760-09-13', weeks: 8 }, { start: '2026-12-01', weeks: 2 ** 32 }]) {
       expect(planOf(plan)).toBeUndefined()
     }
     expect(planOf({ start: '2026-12-01', weeks: 8 })).toEqual({ start: '2026-12-01', weeks: 8 })
