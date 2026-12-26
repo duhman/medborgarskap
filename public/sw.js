@@ -11,6 +11,8 @@ const PAGES = 'pages-v1'
 const ASSETS = 'assets-v2'
 const KEEP = [PAGES, ASSETS]
 const MAX_ASSETS = 120
+/** Print paths from before they got hashed names, with the file each is now. Filled in by scripts/prerender.mjs. */
+const HASHED_PRINTS = new Map([])
 /** On a connection that is up but delivers nothing, show the saved page after this long. */
 const NETWORK_TIMEOUT_MS = 4000
 
@@ -50,7 +52,7 @@ async function store(cacheName, key, response) {
   }
 }
 
-// Pages saved before the prints got hashed names under /assets/ still ask for /chapter-prints/.
+// Pages saved before the prints got hashed names still ask for /chapter-prints/.
 function isAsset(url) {
   return url.pathname.startsWith('/assets/') || url.pathname.startsWith('/chapter-prints/')
 }
@@ -58,6 +60,9 @@ function isAsset(url) {
 async function loadAsset(request) {
   const cached = await caches.match(request)
   if (cached) return cached
+  // An older page can ask for a print it never saved, for example when the theme or window changes.
+  const hashed = HASHED_PRINTS.get(new URL(request.url).pathname)
+  if (hashed) return loadAsset(new Request(new URL(hashed, self.location.origin)))
   const response = await fetch(request)
   const type = response.headers.get('Content-Type') ?? ''
   // A missing file may return the host's HTML fallback with status 200.

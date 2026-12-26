@@ -2,7 +2,8 @@
 /**
  * Build-time prerender. Renders every sitemap route to static HTML so crawlers that do not run
  * JavaScript (OAI-SearchBot, PerplexityBot, Bingbot on first pass) see the real page text,
- * the route's own title, description and canonical, and per-route JSON-LD. Also writes llms.txt.
+ * the route's own title, description and canonical, and per-route JSON-LD. Also writes llms.txt
+ * and gives the service worker the hashed name of each chapter print.
  *
  * Runs after `vite build`. The browser entry hydrates this markup (src/main.tsx), so what a route
  * renders here must match its first client render: read browser-only state (localStorage) through
@@ -42,6 +43,19 @@ export function readSitemap(xml) {
   })
 }
 
+/** Tells the service worker which hashed file replaced each /chapter-prints/ path. */
+export function addHashedPrints(worker, manifest) {
+  const empty = 'const HASHED_PRINTS = new Map([])'
+  if (worker.split(empty).length !== 2) throw new Error(`${ERROR}: sw.js needs one empty HASHED_PRINTS`)
+  const folder = 'src/assets/chapter-prints/'
+  const prints = Object.entries(manifest)
+    .filter(([source]) => source.startsWith(folder))
+    .map(([source, { file }]) => [`/chapter-prints/${source.slice(folder.length)}`, `/${file}`])
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+  if (prints.length === 0) throw new Error(`${ERROR}: the client build has no chapter prints`)
+  return worker.replace(empty, () => `const HASHED_PRINTS = new Map(${JSON.stringify(prints)})`)
+}
+
 async function main() {
   await build({
     root,
@@ -55,6 +69,8 @@ async function main() {
   const manifestPath = join(dist, '.vite', 'manifest.json')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   rmSync(manifestPath)
+  const workerPath = join(dist, 'sw.js')
+  writeFileSync(workerPath, addHashedPrints(readFileSync(workerPath, 'utf8'), manifest))
   function preloadLinks(name, chapters) {
     const files = new Set()
     function add(key) {

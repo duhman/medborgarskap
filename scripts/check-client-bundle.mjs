@@ -45,12 +45,15 @@ for (const path of ['kapitel', ...slugs.map((slug) => `kapitel/${slug}`)]) {
     }
   }
 }
+const replaced = new Map(JSON.parse(read('sw.js').match(/const HASHED_PRINTS = new Map\((.*)\)/)?.[1] ?? '[]'))
+assert.equal(replaced.size, sources.length, 'the service worker must know the hashed name of every print')
 const hashed = sources.map((source) => {
   const [name, extension] = source.split('.')
   const files = built.filter((file) => file.startsWith(`${name}-`) && /^[\w-]{8}\.\w+$/.test(file.slice(name.length + 1)) && file.endsWith(`.${extension}`))
   assert.equal(files.length, 1, `${source} needs one hashed file in assets/, found ${files.join(', ') || 'none'}`)
   const same = readFileSync(new URL(`assets/${files[0]}`, dist)).equals(readFileSync(new URL(`../src/assets/chapter-prints/${source}`, import.meta.url)))
   assert(same, `assets/${files[0]} differs from ${source}`)
+  assert.equal(replaced.get(`/chapter-prints/${source}`), `/assets/${files[0]}`, `the service worker has the wrong file for ${source}`)
   return `/assets/${files[0]}`
 })
 assert.deepEqual([...used].sort(), hashed.sort(), 'the chapter pages must use exactly the hashed prints')
