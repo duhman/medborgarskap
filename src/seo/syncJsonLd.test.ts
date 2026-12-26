@@ -28,3 +28,8 @@ it('keeps only the last page when the visitor moves on before the builder has lo
   await Promise.all([first, syncRouteJsonLd('/villkor')])
   expect(blocks().map((b) => JSON.parse(b.textContent!))).toEqual(routeJsonLd('/villkor'))
 })
+
+it('adds the data once when the visitor leaves and returns before the builder has loaded', async () => {
+  await Promise.all(['/vanliga-fragor', '/villkor', '/vanliga-fragor'].map(syncRouteJsonLd))
+  expect(blocks().map((b) => JSON.parse(b.textContent!))).toEqual(routeJsonLd('/vanliga-fragor'))
+})

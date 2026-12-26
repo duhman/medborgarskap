@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chapterMetaList } from '../content/chapters/meta'
-import { addDays, buildPlan, currentWeek, planEnded, reviewWeeks, weeksUntil } from './studyPlan'
+import { addDays, buildPlan, currentWeek, isStudyPlan, MAX_PLAN_WEEKS, planEnded, reviewWeeks, weeksUntil } from './studyPlan'
 
 describe('study plan', () => {
   it.each([1, 2, 3, 4, 8, 12, 16, 22, 30])('covers every chapter once, in order, in %i weeks', (weeks) => {
@@ -37,5 +37,24 @@ describe('study plan', () => {
     expect(planEnded(s, '2026-11-22')).toBe(false)
     expect(planEnded(s, '2026-11-23')).toBe(true)
     expect(planEnded(s, '2027-01-01')).toBe(true)
+  })
+
+  it('accepts a saved plan only with a real YYYY-MM-DD start and a length the page can show', () => {
+    expect(isStudyPlan({ start: '2026-12-01', weeks: 8 })).toBe(true)
+    expect(isStudyPlan({ start: '2028-02-29', weeks: MAX_PLAN_WEEKS })).toBe(true)
+    for (const start of ['+275760-09-13', '-000001-01-01', '2026-12', '2026-12-1', '2026-12-01\n', ' 2026-12-01', '2026-02-31', '2026-13-01', '']) {
+      expect(isStudyPlan({ start, weeks: 8 }), JSON.stringify(start)).toBe(false)
+    }
+    for (const weeks of [MAX_PLAN_WEEKS + 1, 2 ** 32, Number.MAX_SAFE_INTEGER, Infinity, NaN, 1.5, 0, -1]) {
+      expect(isStudyPlan({ start: '2026-12-01', weeks }), String(weeks)).toBe(false)
+    }
+  })
+
+  it('accepts a late start only when every day the page shows can be written YYYY-MM-DD', () => {
+    expect(isStudyPlan({ start: '9999-12-31', weeks: 1 })).toBe(false)
+    const last = { start: '9999-12-24', weeks: 1 }
+    expect(isStudyPlan(last)).toBe(true)
+    expect(addDays(last.start, 6)).toBe('9999-12-30')
+    expect(planEnded(last, '2026-12-26')).toBe(false)
   })
 })

@@ -6,16 +6,27 @@ export type StudyPlanSettings = {
   weeks: number
 }
 
+/** Ten years. The page offers a few months at most; a damaged value could ask for millions of rows. */
+export const MAX_PLAN_WEEKS = 520
+
+/** Whether this is a calendar day written YYYY-MM-DD. Date.parse alone moves 31 February into March. */
+function isDay(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`)) && addDays(value, 0) === value
+}
+
 /** Whether a saved value can be shown as a plan. A bad start or length would crash the plan page. */
 export function isStudyPlan(value: unknown): value is StudyPlanSettings {
   if (typeof value !== 'object' || value === null) return false
   const { start, weeks } = value as Partial<StudyPlanSettings>
   return (
     typeof start === 'string' &&
-    Number.isFinite(Date.parse(`${start}T00:00:00Z`)) &&
+    isDay(start) &&
     typeof weeks === 'number' &&
     Number.isInteger(weeks) &&
-    weeks > 0
+    weeks > 0 &&
+    weeks <= MAX_PLAN_WEEKS &&
+    // Days after year 9999 are written differently, so the page could not count on from them.
+    isDay(addDays(start, weeks * 7))
   )
 }
 

@@ -24,3 +24,13 @@ describe('vercel host redirects', () => {
     }
   }
 })
+
+// Scripts, fonts and chapter prints get hashed names there (check:client-bundle checks the prints).
+it('lets browsers keep hashed files for a year without asking again', () => {
+  const cacheRules = config.headers.filter(({ source, headers }) =>
+    headers.some(({ key }) => key === 'Cache-Control') && new RegExp(`^${source}$`).test('/assets/malmtag-dark-768-BGbDklLe.webp'),
+  )
+  expect(cacheRules).toEqual([
+    { source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+  ])
+})
