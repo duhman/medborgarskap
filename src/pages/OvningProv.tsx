@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { StudyNumber } from '../components/StudyNumber'
 import { SourceCitation } from '../components/SourceCitation'
-import { uhrStatus } from '../config/status'
 import { useAllQuestions } from '../content/chapters/load'
 import { chapterMetaList, totalQuestionCount } from '../content/chapters/meta'
 import type { QuizQuestion } from '../content/types'
@@ -82,10 +81,8 @@ export function OvningProv() {
         <p className="s84-meta text-ink-3">Övning</p>
         <h1 className="s84-heading">Gratis övningsprov inför medborgarskapsprovet</h1>
         <p className="text-ink-2">
-          Öva utan konto med frågor från alla 13 kapitel, i bokens ordning, utan facit förrän du lämnar in.
-          Välj 20, 40 eller 60 frågor, gå fram och tillbaka och ändra dina svar. Det här är en övning,
-          inte en kopia av provet:{' '}
-          {uhrStatus.notes}
+          Öva utan konto med frågor från alla {chapterMetaList.length} kapitel i bokens ordning. Välj 20, 40 eller 60
+          frågor. Du kan ändra dina svar innan du lämnar in. Då får du facit och ser vilka kapitel du kan repetera.
         </p>
         <p lang="en" className="text-sm text-ink-3">
           Free practice without an account. Choose 20, 40 or 60 questions from all 13 chapters.
@@ -156,12 +153,12 @@ function Picker({ onStart, brokenSession }: { onStart: (count: number, timed: bo
           ))}
         </div>
         <p className="text-sm text-ink-3">
-          Välj bland {totalQuestionCount} egna övningsfrågor från 13 kapitel. Med klocka tar 20 frågor 30 minuter,
-          40 frågor 60 minuter eller 60 frågor 90 minuter. Stäng av klockan om du vill öva i lugn takt.
+          Frågorna hämtas från {totalQuestionCount} egna övningsfrågor från {chapterMetaList.length} kapitel.
+          Avmarkera ”Med klocka” för att öva utan tidsgräns.
         </p>
         <p className="text-sm text-ink-3">
-          UHR har inte publicerat antal frågor, provtid eller godkäntgräns för nästa prov, så vi
-          visar ingen gräns för godkänt. Resultatet visar hur du ligger till per kapitel.
+          Tider och antal frågor gäller den här övningen. Vi visar ingen godkäntgräns.
+          <Link to="/vanliga-fragor" className="mb-link-quiet"> Läs vad UHR har meddelat om provet</Link>
         </p>
       </section>
 

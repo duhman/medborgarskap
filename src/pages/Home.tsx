@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
+import { ChatGptStudyLink } from '../components/ChatGptStudyLink'
 import { ExternalLink } from '../components/ExternalLink'
 import { ProgressMeter } from '../components/ProgressMeter'
 import { SampleQuestion } from '../components/SampleQuestion'
@@ -10,7 +11,7 @@ import { getQuizSessionRaw, parseQuizSession, subscribeProgress, useProgressStat
 const practice = [
   ['/ovning/smart', 'Träna smart', 'Repetera det du har svårt för.'],
   ['/ovning/blandat', 'Blandade frågor', 'Välj 10, 20 eller 40 frågor från hela boken.'],
-  ['/ovning/prov', 'Provsimulering', 'Se resultatet först efter sista frågan.'],
+  ['/ovning/prov', 'Gratis övningsprov', 'Välj 20, 40 eller 60 frågor utan konto.'],
   ['/ovning/mina-fel', 'Öva dina fel', 'Försök igen med frågor du har missat.'],
   ['/ovning/sparade', 'Sparade frågor', 'Gå tillbaka till dina bokmärken.'],
 ] as const
@@ -112,9 +113,6 @@ export function Home() {
             ))}
           </ul>
           <Link to="/provfragor" className="mb-link-quiet study-more">Se UHR:s fem exempelfrågor</Link>
-            <Link to="/ovning/prov" className="mb-link-quiet study-more">
-              Gör ett gratis övningsprov utan konto
-            </Link>
         </section>
       </div>
 
@@ -131,15 +129,8 @@ export function Home() {
           </Link>
         </p>
         <p>
-          <a
-            href="https://chatgpt.com/plugins/plugin_asdk_app_6ade10efb1c081918b034537ecffb334"
-            className="mb-link-quiet study-more"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Hitta källhjälp för studierna i ChatGPT <span aria-hidden="true">↗</span>
-            <span className="sr-only"> (öppnas i ny flik)</span>
-          </a>
+          Fråga till exempel ”Vilka är UHR:s fem exempelfrågor och var kan jag öva gratis?”{' '}
+          <ChatGptStudyLink />
         </p>
       </section>
     </article>

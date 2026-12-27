@@ -2,10 +2,8 @@ import { Link } from 'react-router-dom'
 import { officialLinks, uhrStatus } from '../config/status'
 import { SOURCE_PDF_VERSION, totalQuestionCount } from '../content/chapters/meta'
 import { StudyNumber } from '../components/StudyNumber'
-import { countChatGptPluginDirectoryOpen } from '../lib/analyticsClient'
+import { ChatGptStudyLink } from '../components/ChatGptStudyLink'
 import { CONTACT_EMAIL, REPO_URL } from '../lib/report'
-
-const chatGptPluginUrl = 'https://chatgpt.com/plugins/plugin_asdk_app_6ade10efb1c081918b034537ecffb334'
 
 const sources = [
   { label: 'Sverige i fokus (PDF)', url: officialLinks.pdf },
@@ -101,17 +99,7 @@ export function Om() {
           hitta de publika kapitlen, vanliga frågor och den daterade UHR-statusen med källänkar.
           Den kan inte läsa dina svar, din studieplan eller avgöra din personliga behörighet.
         </p>
-        <a
-          href={chatGptPluginUrl}
-          onClick={countChatGptPluginDirectoryOpen}
-          className="mb-link-quiet inline-flex min-h-11 items-center"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Öppna Prova medborgarskap i ChatGPT
-          <span aria-hidden="true"> ↗</span>
-          <span className="sr-only"> (öppnas i ny flik)</span>
-        </a>
+        <ChatGptStudyLink />
       </section>
 
       <section className="space-y-3 text-sm text-ink" aria-labelledby="hur-vi-gor">
