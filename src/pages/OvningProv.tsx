@@ -4,7 +4,7 @@ import { StudyNumber } from '../components/StudyNumber'
 import { SourceCitation } from '../components/SourceCitation'
 import { uhrStatus } from '../config/status'
 import { useAllQuestions } from '../content/chapters/load'
-import { chapterMetaList } from '../content/chapters/meta'
+import { chapterMetaList, totalQuestionCount } from '../content/chapters/meta'
 import type { QuizQuestion } from '../content/types'
 import {
   addExamResult,
@@ -87,6 +87,14 @@ export function OvningProv() {
           inte en kopia av provet:{' '}
           {uhrStatus.notes}
         </p>
+        <p lang="en" className="text-sm text-ink-3">
+          Free practice without an account. Choose 20, 40 or 60 questions from all 13 chapters.
+          This is independent study help, not the official UHR test.
+        </p>
+        <nav aria-label="Fler sätt att studera" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link to="/provfragor" className="mb-link-quiet">Se UHR:s fem exempelfrågor</Link>
+          <Link to="/studieplan" className="mb-link-quiet">Gör en studieplan för 13 kapitel</Link>
+        </nav>
       </header>
 
       {finished ? (
@@ -147,6 +155,10 @@ function Picker({ onStart, brokenSession }: { onStart: (count: number, timed: bo
             </button>
           ))}
         </div>
+        <p className="text-sm text-ink-3">
+          Välj bland {totalQuestionCount} egna övningsfrågor från 13 kapitel. Med klocka tar 20 frågor 30 minuter,
+          40 frågor 60 minuter eller 60 frågor 90 minuter. Stäng av klockan om du vill öva i lugn takt.
+        </p>
         <p className="text-sm text-ink-3">
           UHR har inte publicerat antal frågor, provtid eller godkäntgräns för nästa prov, så vi
           visar ingen gräns för godkänt. Resultatet visar hur du ligger till per kapitel.

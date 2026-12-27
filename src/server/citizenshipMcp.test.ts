@@ -216,6 +216,13 @@ describe('Prova medborgarskap public MCP', () => {
     ])
   })
 
+  it('handles direct and indirect account-free practice requests without claiming account access', () => {
+    expect(searchPublicDocuments('free practice without an account').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('Var kan jag öva gratis utan konto?').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('I want to login and see my score').results).toEqual([])
+    expect(searchPublicDocuments('How long is the official exam?').results[0]?.id).toBe('status:uhr')
+  })
+
   it('keeps the dated UHR status separate from chapter and FAQ source dates', async () => {
     const chapter = await handleCitizenshipMcp(
       rpcRequest('tools/call', { name: 'fetch', arguments: { id: 'chapter:landet-sverige' } }),

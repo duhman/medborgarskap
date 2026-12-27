@@ -112,8 +112,8 @@ export const searchInputSchema = z.object({
     .trim()
     .min(1)
     .max(MAX_QUERY_LENGTH)
-    .describe('A Swedish or English topic, for example "mänskliga rättigheter" or "next citizenship test".')
-    .meta({ examples: ['mänskliga rättigheter', 'next citizenship test', 'citizenship exam registration'] }),
+    .describe('A Swedish or English topic, including free practice without an account, UHR sample questions or the next citizenship test.')
+    .meta({ examples: ['mänskliga rättigheter', 'free practice without an account', 'next citizenship test'] }),
 }).strict()
 export const fetchInputSchema = z
   .object({
@@ -191,14 +191,17 @@ const stopWords = new Set([
  * arbitrary sentences or sending a user query to a third party.
  */
 const englishSearchAliases = new Map<string, readonly string[]>([
+  ['account', ['konto']],
   ['chapter', ['kapitel']],
   ['citizenship', ['medborgarskapsprov']],
   ['democracy', ['demokratiska']],
   ['exam', ['medborgarskapsprov']],
+  ['free', ['gratis']],
   ['government', ['regeringen']],
   ['governed', ['styrs']],
   ['human', ['manskliga']],
   ['next', ['nasta']],
+  ['practice', ['ovning']],
   ['register', ['anmalan']],
   ['registration', ['anmalan']],
   ['rights', ['rattigheter']],
