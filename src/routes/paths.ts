@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { matchRoutes } from 'react-router-dom'
+import { chapterMetaList } from '../content/chapters/meta'
 
 // Page IDs also name the module and its named export. The browser, prerender and
 // per-route preload links all use this table, including the specialised exercises.
@@ -28,4 +29,12 @@ export type Pages = Record<PageName, ComponentType>
 
 export function pageName(pathname: string): PageName {
   return matchRoutes([...routes], pathname)?.[0].route.id ?? 'NotFound'
+}
+
+/** A missing exercise hydrates from the same 404 document as every other unknown address. */
+export function isPracticePage(pathname: string): boolean {
+  if (!pathname.startsWith('/ovning/')) return false
+  const match = matchRoutes([...routes], pathname)?.[0]
+  if (!match || match.route.id === 'NotFound') return false
+  return match.route.id !== 'OvningQuiz' || chapterMetaList.some((chapter) => chapter.slug === match.params.slug)
 }

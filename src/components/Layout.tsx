@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { isPracticePage } from '../routes/paths'
 import { ConsentBanner } from './ConsentBanner'
 import { Disclaimer } from './Disclaimer'
 import { Nav } from './Nav'
@@ -23,7 +24,7 @@ const siteLinks = [
 
 export function Layout() {
   const { pathname } = useLocation()
-  const practicePage = pathname.startsWith('/ovning/')
+  const practicePage = isPracticePage(pathname)
 
   return (
     <div className="flex min-h-dvh flex-col">
