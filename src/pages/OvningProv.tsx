@@ -80,10 +80,11 @@ export function OvningProv() {
     <article className="space-y-8">
       <header className="space-y-3">
         <p className="s84-meta text-ink-3">Övning</p>
-        <h1 className="s84-heading">Övningsprov inför medborgarskapsprovet</h1>
+        <h1 className="s84-heading">Gratis övningsprov inför medborgarskapsprovet</h1>
         <p className="text-ink-2">
-          Frågor från alla 13 kapitel, i bokens ordning, utan facit förrän du lämnar in. Du kan gå
-          fram och tillbaka och ändra dina svar. Det här är en övning, inte en kopia av provet:{' '}
+          Öva utan konto med frågor från alla 13 kapitel, i bokens ordning, utan facit förrän du lämnar in.
+          Välj 20, 40 eller 60 frågor, gå fram och tillbaka och ändra dina svar. Det här är en övning,
+          inte en kopia av provet:{' '}
           {uhrStatus.notes}
         </p>
       </header>

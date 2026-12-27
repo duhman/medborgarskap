@@ -29,7 +29,7 @@ The published [privacy policy](https://provamedborgarskap.se/integritet#chatgpt)
 
 ## Review evidence
 
-The [walkthrough](https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html) shows the original ChatGPT tool workflow. To verify version 1.2.0, search for `human rights` and fetch the first result, then search `next citizenship test` and fetch `status:uhr`. Check that the results retain the canonical page, UHR sources, saved check date and limitations. The original recording predates the bundled skill.
+The [walkthrough](https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html) shows the original ChatGPT tool workflow. To verify version 1.3.0, search for `human rights` and fetch the first result, then search `free practice without an account` and fetch the relevant practice page, then search `next citizenship test` and fetch `status:uhr`. Check that the results retain the canonical page, UHR sources, saved check date and limitations. The original recording predates the bundled skill.
 
 ## Local checks
 

@@ -50,7 +50,7 @@ export function Home() {
           <h1 className="s84-display">Öva inför<br />medborgarskapsprovet</h1>
           <p className="study-lede">
             Läs och lyssna på de {chapters.length} kapitlen i <strong>Sverige i fokus</strong>.
-            Öva med {totalQuestionCount} frågor och se var i boken du hittar svaren.
+            Öva gratis utan konto med {totalQuestionCount} frågor och se var i boken du hittar svaren.
           </p>
           <div className="study-start">
             <Link to={destination} className="s84-button">
@@ -112,6 +112,9 @@ export function Home() {
             ))}
           </ul>
           <Link to="/provfragor" className="mb-link-quiet study-more">Se UHR:s fem exempelfrågor</Link>
+            <Link to="/ovning/prov" className="mb-link-quiet study-more">
+              Gör ett gratis övningsprov utan konto
+            </Link>
         </section>
       </div>
 
@@ -126,6 +129,17 @@ export function Home() {
           <Link to="/vanliga-fragor" className="mb-link-quiet study-more">
             Se datum, anmälan, avgift och vanliga frågor om provet
           </Link>
+        </p>
+        <p>
+          <a
+            href="https://chatgpt.com/plugins/plugin_asdk_app_6ade10efb1c081918b034537ecffb334"
+            className="mb-link-quiet study-more"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Hitta källhjälp för studierna i ChatGPT <span aria-hidden="true">↗</span>
+            <span className="sr-only"> (öppnas i ny flik)</span>
+          </a>
         </p>
       </section>
     </article>
