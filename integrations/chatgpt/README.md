@@ -2,6 +2,10 @@
 
 This is the portable Agent Plugins package for Prova medborgarskap's public, read-only study-material service. It is separate from the MCP implementation so the submitted archive contains no repository code, credentials or user data.
 
+## Guided setup
+
+Adds a choice of study, practice or exam status. Filters unrelated search hits and distinguishes practice-question review dates from agency checks. The listing uses English base text and a Swedish translation in the package. Check setup in a new conversation and with an existing question. The latter should go straight to the requested task. The hosted tools and their access permissions are unchanged.
+
 ## Included files
 
 - `plugin.json` is the portable plugin manifest and OpenAI presentation metadata.
@@ -25,7 +29,7 @@ The published [privacy policy](https://provamedborgarskap.se/integritet#chatgpt)
 
 ## Review evidence
 
-The [walkthrough](https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html) shows the original ChatGPT tool workflow. To verify version 1.1.0, search for `human rights` and fetch the first result, then search `next citizenship test` and fetch `status:uhr`. Check that the results retain the canonical page, UHR sources, saved check date and limitations. The original recording predates the bundled skill.
+The [walkthrough](https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html) shows the original ChatGPT tool workflow. To verify version 1.2.0, search for `human rights` and fetch the first result, then search `next citizenship test` and fetch `status:uhr`. Check that the results retain the canonical page, UHR sources, saved check date and limitations. The original recording predates the bundled skill.
 
 ## Local checks
 
