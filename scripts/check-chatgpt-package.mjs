@@ -85,10 +85,15 @@ assert(Array.isArray(ui.capabilities) && ui.capabilities.length === 2, 'expected
 for (const url of [ui.websiteURL, ui.supportURL, ui.privacyPolicyURL, ui.termsOfServiceURL]) httpsUrl(url, 'publisher URL')
 assert(Array.isArray(ui.defaultPrompt) && ui.defaultPrompt.length >= 1 && ui.defaultPrompt.length <= 3, 'use one to three starter prompts')
 for (const prompt of ui.defaultPrompt) text(prompt, 'starter prompt', 128)
+const starterTopics = ['next swedish citizenship test', 'practice question', 'chapter link']
+assert.equal(ui.defaultPrompt.length, starterTopics.length)
+assert.equal(new Set(ui.defaultPrompt.map((p) => p.trim().toLowerCase())).size, starterTopics.length)
+for (const topic of starterTopics) {
+  assert(ui.defaultPrompt.some((p) => p.toLowerCase().includes(topic)), `Missing English starter topic: ${topic}`)
+}
 assert.match(text(ui.brandColor, 'brandColor', 7), /^#[0-9a-fA-F]{6}$/)
 assert.equal(ui.composerIcon, './assets/icon.png')
 assert.equal(ui.logo, './assets/icon.png')
-assert(ui.defaultPrompt.some((prompt) => /next Swedish citizenship test/i.test(prompt)), 'starter prompts must show English retrieval')
 
 assert(icon.length <= 5 * 1024 * 1024, 'icon must be 5 MiB or smaller')
 assert(icon.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), 'icon must be PNG')

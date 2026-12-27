@@ -27,7 +27,7 @@
         "category": "Education & Research",
         "capabilities": [
           "Find public study chapters and exam notices",
-          "Practise one question at a time with source links"
+          "Practice one question at a time with source links"
         ],
         "websiteURL": "https://provamedborgarskap.se/",
         "supportURL": "https://provamedborgarskap.se/om",
@@ -35,8 +35,8 @@
         "termsOfServiceURL": "https://provamedborgarskap.se/villkor",
         "defaultPrompt": [
           "When is the next Swedish citizenship test? Cite UHR and say when the status was checked.",
-          "Ställ en övningsfråga om mänskliga rättigheter och vänta på mitt svar.",
-          "Hur styrs Sverige? Förklara kort med ett kapitel och en länk till UHR:s material."
+          "Ask me one practice question about human rights and wait for my answer.",
+          "How is Sweden governed? Give a short explanation with a chapter link and the UHR source."
         ],
         "brandColor": "#2D4A3E",
         "composerIcon": "./assets/icon.png",
