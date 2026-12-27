@@ -174,7 +174,7 @@ const cardFields = (function withTwitterCard(readFields) {
 
 // prettier-ignore
 async function checkOutput(root, routes, hash, staticDir) {
-  const { existsSync, readdirSync, readFileSync, realpathSync, statSync } = await import("node:fs");
+  const { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } = await import("node:fs");
   const { basename, dirname, isAbsolute, join, relative, resolve, sep } = await import("node:path");
   const { pathToFileURL } = await import("node:url");
   root = resolve(root);
@@ -189,9 +189,9 @@ async function checkOutput(root, routes, hash, staticDir) {
     return file;
   }
 
-  function report(file) {
+  function report(file, base = root) {
     if (!existsSync(file)) return;
-    const text = readFileSync(within(root, file), "utf8");
+    const text = readFileSync(within(base, file), "utf8");
     let data;
     try { data = JSON.parse(text); }
     catch (error) { throw new Error(file + ": invalid JSON (" + error.message + ")"); }
@@ -212,12 +212,19 @@ async function checkOutput(root, routes, hash, staticDir) {
       .filter((entry) => entry.isDirectory() && !ignored.has(entry.name))
       .map((entry) => join(root, entry.name)));
     if (existsSync(vercel)) dirs.add(within(root, vercel));
-    const pointer = join(root, "node_modules/.nitro/last-build.json");
-    const last = report(pointer);
+    // node_modules may be a link to a cache outside the project, as in
+    // Lovable's build container. The report must not leave node_modules.
+    const modules = join(root, "node_modules");
+    const pointer = join(modules, ".nitro/last-build.json");
+    const last = report(pointer, modules);
     let active;
     if (last) {
-      // Nitro writes outputDir relative to the pointer file itself.
-      active = within(root, resolve(pointer, field(last, "outputDir", pointer)));
+      // Nitro writes outputDir relative to the pointer file itself. Through a
+      // linked node_modules it may have spelled that from the file's real path.
+      const outputDir = field(last, "outputDir", pointer);
+      const [spelled, physical] = [pointer, realpathSync(pointer)].map((from) => resolve(from, outputDir));
+      const reported = (dir) => existsSync(join(dir, "nitro.json"));
+      active = within(root, !reported(spelled) && reported(physical) ? physical : spelled);
       if (!existsSync(join(active, "nitro.json"))) throw new Error(pointer + ": missing nitro.json in " + active);
       dirs.add(active);
     }
@@ -236,7 +243,17 @@ async function checkOutput(root, routes, hash, staticDir) {
       throw new Error(file + ": conflicting serverDir and serverEntry");
     }
     // Use the Request handler, never the platform wrapper or a preview command.
-    return { dir: media, media, handler: within(dir, join(server, "_ssr")) };
+    const ssrDir = within(dir, join(server, "_ssr"));
+    // Lovable's lovable-fetch-bundle reports the default preset and puts the
+    // handler in the server entry. Other presets' entries may start a server.
+    if (nitro.preset === "default" && nitro.serverEntry !== undefined &&
+        !lstatSync(ssrDir, { throwIfNoEntry: false })) {
+      const entry = path("serverEntry");
+      if (entry.endsWith(".mjs") && statSync(entry, { throwIfNoEntry: false })?.isFile()) {
+        return { dir: media, media, entry };
+      }
+    }
+    return { dir: media, media, ssrDir };
   }
 
   function vercelOutput() {
@@ -267,8 +284,8 @@ async function checkOutput(root, routes, hash, staticDir) {
         // A Vercel function can also be the entry in the Nitro report.
         const { config, media, handlers } = vercelOutput();
         for (const handler of handlers) {
-          if (nitro && handler === nitro.handler && media === nitro.media) continue;
-          if (config) outputs.push({ dir: media, media, handler });
+          if (nitro && handler === nitro.ssrDir && media === nitro.media) continue;
+          if (config) outputs.push({ dir: media, media, ssrDir: handler });
           else unclaimed.push(handler);
         }
       }
@@ -302,23 +319,27 @@ async function checkOutput(root, routes, hash, staticDir) {
     }
     // A second export is evidence of ambiguity, never a reason to choose
     // whichever directory happened to be listed first.
-    const found = [...outputs.map((item) => item.handler ?? item.dir), ...unclaimed];
+    const found = [...outputs.map((item) => item.ssrDir ?? item.entry ?? item.dir), ...unclaimed];
     if (found.length > 1) {
       throw new Error("multiple build outputs. Remove obsolete artifacts and rebuild: " + found.sort().join(", "));
     }
     const [output] = outputs;
-    if (output && (!output.handler || existsSync(output.handler))) return output;
+    if (output && (!output.ssrDir || statSync(output.ssrDir, { throwIfNoEntry: false })?.isDirectory())) return output;
     if (unclaimed[0] === join(root, "dist")) return { dir: unclaimed[0], media: unclaimed[0] };
     throw new Error("cannot find the built home page or Nitro SSR handler");
   }
 
   const output = staticDir ? { dir: staticDir, media: staticDir } : findOutput();
   let render;
-  if (output.handler) {
-    const entries = readdirSync(output.handler).filter((file) => /^server-[\w-]+\.mjs$/.test(file));
-    if (entries.length !== 1) throw new Error("expected one built SSR entry in " + output.handler);
-    const entry = within(output.handler, join(output.handler, entries[0]));
+  if (output.ssrDir || output.entry) {
+    let { entry } = output;
+    if (!entry) {
+      const entries = readdirSync(output.ssrDir).filter((file) => /^server-[\w-]+\.mjs$/.test(file));
+      if (entries.length !== 1) throw new Error("expected one built SSR entry in " + output.ssrDir);
+      entry = within(output.ssrDir, join(output.ssrDir, entries[0]));
+    }
     const handler = (await import(pathToFileURL(entry).href)).default;
+    if (typeof handler?.fetch !== "function") throw new Error("expected a default export with fetch(Request) in " + entry);
     render = async (url) => {
       const result = await handler.fetch(new Request(url, { headers: { accept: "text/html" } }));
       if (result.status !== 200) throw new Error("SSR returned " + result.status);
@@ -327,13 +348,91 @@ async function checkOutput(root, routes, hash, staticDir) {
   } else {
     render = (url) => {
       const path = new URL(url).pathname.replace(/\/$/, "");
-      const pages = (output.roots ?? [output.dir]).flatMap((base) => path
-        ? [join(base, path, "index.html"), join(base, path + ".html")]
-        : [join(base, "index.html")]).filter(existsSync);
+      const next = output.roots && nextRoute(url, path || "/");
+      const forms = (route) => (output.roots ?? [output.dir]).flatMap((base) => route && route !== "/"
+        ? [join(base, route, "index.html"), join(base, route + ".html")]
+        : [join(base, "index.html")]);
+      const own = forms(next ? next.key : path);
+      // Count every built file before judging one, so a second copy stays ambiguous.
+      let pages = [...new Set([...forms(path), ...own])].map((file) => ({ file }));
+      // A deployment adapter (Vercel) writes prerendered pages here instead.
+      pages.push(...(next?.sources ?? []).map((source) => ({
+        file: join(output.dir, "server/route-cache", next.kind, hash(source), "$", next.name + ".html"),
+        cached: true,
+      })));
+      pages = pages.filter(({ file }) => existsSync(file));
       if (!pages.length) throw new Error("no built page for " + url);
       if (pages.length > 1) throw new Error("multiple built pages for " + url);
-      return readFileSync(within(output.dir, pages[0]), "utf8");
+      const [{ file, cached }] = pages;
+      if (next) {
+        // A file under the path without its default locale is left over. So is
+        // an unlisted route's file, unless the pages manifest names it.
+        const listed = next.route || next.listed === relative(join(output.dir, "server"), file).split(sep).join("/");
+        if (!listed || (!cached && !own.includes(file))) throw new Error("no built page for " + url);
+        checkNextPage(next, within(output.dir, file), cached);
+      }
+      return readFileSync(within(output.dir, file), "utf8");
     };
+  }
+
+  // What the current Next manifests say about one public path.
+  function nextRoute(url, path) {
+    const manifest = (name) => report(join(output.dir, name));
+    const prerender = manifest("prerender-manifest.json");
+    if (!prerender) throw new Error("missing " + join(output.dir, "prerender-manifest.json"));
+    const { routes, notFoundRoutes = [] } = prerender;
+    const i18n = manifest("routes-manifest.json")?.i18n;
+    const locales = i18n?.locales ?? [];
+    const localized = (route) => locales.includes(route.split("/")[1]);
+    let key = path;
+    if (i18n && !Object.hasOwn(routes, path) && !localized(path)) {
+      const domain = i18n.domains?.find((item) => item.domain === new URL(url).hostname);
+      key = "/" + (domain ?? i18n).defaultLocale + (path === "/" ? "" : path);
+    }
+    if (notFoundRoutes.includes(key)) throw new Error("built page returned 404");
+    const name = key === "/" ? "index" : /^\/index(\/|$)/.test(key) ? "index" + key : key.slice(1);
+    const route = Object.hasOwn(routes, key) ? routes[key] : undefined;
+    if (!route) return { key, name, sources: [], listed: manifest("server/pages-manifest.json")?.[key] };
+    const kind = route.dataRoute?.endsWith(".rsc") ? "APP_PAGE" :
+      route.dataRoute?.endsWith(".json") ? "PAGES" : undefined;
+    // Route handlers have no data route, and no HTML file is theirs.
+    if (!kind) throw new Error("not a prerendered HTML page");
+    let sources;
+    if (kind === "APP_PAGE") {
+      // Several app pages can share a path. Next takes the page outside a
+      // parallel slot, then the last by name (its compareAppPaths).
+      const slot = (page) => page.includes("/@");
+      sources = Object.entries(manifest("app-path-routes-manifest.json") ?? {})
+        .filter(([page, served]) => page.endsWith("/page") &&
+          served.replace(/%5F/g, "_") === (route.srcRoute ?? key))
+        .map(([page]) => page)
+        .sort((a, b) => slot(a) === slot(b) ? a.localeCompare(b) : slot(a) ? -1 : 1)
+        .slice(-1);
+    } else {
+      sources = [route.srcRoute ?? (localized(key) ? key.slice(key.split("/")[1].length + 1) || "/" : key)];
+    }
+    return { key, name, route, kind, sources };
+  }
+
+  // The page and its sidecar must belong to this route and have returned 200.
+  function checkNextPage({ name, route, kind, sources }, file, cached) {
+    const inRouter = (router) => !relative(join(output.dir, "server", router), file).startsWith("..");
+    if ((kind === "APP_PAGE" && inRouter("pages")) || (kind === "PAGES" && inRouter("app"))) {
+      throw new Error("built page belongs to another route: " + file);
+    }
+    const sidecar = within(output.dir, file.replace(/\.html$/, ".meta"));
+    const meta = report(sidecar);
+    const record = meta?.routeCache;
+    if (cached && !record) throw new Error("no owner record in " + sidecar);
+    if (record !== undefined) {
+      const source = record?.owner?.sourceRoute;
+      if (!sources.includes(source) || record.owner.kind !== kind ||
+          record.key !== "/route-cache/" + kind + "/" + hash(source) + "/$/" + name) {
+        throw new Error("built page belongs to another route: " + sidecar);
+      }
+    }
+    const status = [route?.initialStatus, meta?.status].find((code) => code !== undefined && code !== 200);
+    if (status !== undefined) throw new Error("built page returned " + status);
   }
 
   for (const route of routes) {
