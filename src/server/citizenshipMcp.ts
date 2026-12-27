@@ -172,8 +172,10 @@ const stopWords = new Set([
   'when',
   'where',
   'with',
+  'without',
   'from',
   'and',
+  'an',
   'are',
   'can',
   'how',
@@ -201,7 +203,7 @@ const englishSearchAliases = new Map<string, readonly string[]>([
   ['governed', ['styrs']],
   ['human', ['manskliga']],
   ['next', ['nasta']],
-  ['practice', ['ovning']],
+  ['practice', ['ova', 'ovningsfragor', 'ovningsprov', 'ovningarna']],
   ['register', ['anmalan']],
   ['registration', ['anmalan']],
   ['rights', ['rattigheter']],
@@ -229,6 +231,7 @@ function searchTokens(query: string) {
 export function searchPublicDocuments(query: string) {
   const tokens = searchTokens(query)
   if (tokens.length === 0) return { results: [] }
+  const practiceIntent = tokens.some((token) => ['ova', 'ovningsfragor', 'ovningsprov', 'ovningarna'].includes(token))
   const results = publicDocuments
     .map((document) => {
       const title = new Set(normalizedTokens(document.title))
@@ -237,7 +240,7 @@ export function searchPublicDocuments(query: string) {
       const score = tokens.reduce(
         (total, token) => total + (title.has(token) ? 8 : 0) + (description.has(token) ? 4 : 0) + (text.has(token) ? 1 : 0),
         0,
-      )
+      ) + (practiceIntent && document.id === 'faq:exempelfragor' ? 12 : 0)
       return { document, score }
     })
     .filter(({ score }) => score > 0)

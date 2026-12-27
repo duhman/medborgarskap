@@ -217,6 +217,11 @@ describe('Prova medborgarskap public MCP', () => {
   })
 
   it('handles direct and indirect account-free practice requests without claiming account access', () => {
+    expect(searchPublicDocuments('practice').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice questions').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice test').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice without an account').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice without an account').results.map((result) => result.id)).not.toContain('chapter:landet-sverige')
     expect(searchPublicDocuments('free practice without an account').results[0]?.id).toBe('faq:exempelfragor')
     expect(searchPublicDocuments('Var kan jag öva gratis utan konto?').results[0]?.id).toBe('faq:exempelfragor')
     expect(searchPublicDocuments('I want to login and see my score').results).toEqual([])
