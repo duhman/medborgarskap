@@ -190,6 +190,10 @@ describe('Prova medborgarskap public MCP', () => {
     ['Hur fungerar Träna smart och vyn över mina framsteg?', 'faq:trana-smart'],
     ['öva ordkort', 'faq:ordkort'],
     ['practice exam', 'faq:exempelfragor'],
+    ['practice citizenship exam', 'faq:exempelfragor'],
+    ['practice Swedish citizenship test', 'faq:exempelfragor'],
+    ['Swedish citizenship test practice questions', 'faq:exempelfragor'],
+    ['Can I practice for the Swedish citizenship exam without an account?', 'faq:exempelfragor'],
     ['öva mänskliga rättigheter', 'chapter:manskliga-rattigheter'],
   ])('prefers the requested public study feature for %s', (query, expected) => {
     expect(searchPublicDocuments(query).results[0]?.id).toBe(expected)

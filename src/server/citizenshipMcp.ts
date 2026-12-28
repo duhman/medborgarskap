@@ -241,11 +241,10 @@ export function searchPublicDocuments(query: string) {
     )
     return { results: faq ? [{ id: faq.id, title: faq.title, url: faq.url }] : [] }
   }
-  // In "practice test" and "practice exam", practice already expands to övningsprov.
-  // Expanding the second word to medborgarskapsprov would favour the official status page.
-  const tokens = expandSearchTokens(words.filter((word, i) =>
-    words[i - 1] !== 'practice' || (word !== 'test' && word !== 'exam'),
-  ))
+  // Practice already maps to övningsprov. Expanding qualifiers like "citizenship
+  // exam" to medborgarskapsprov as well would favour the official status page.
+  const tokens = expandSearchTokens(words)
+    .filter((token) => token !== 'medborgarskapsprov' || !words.includes('practice') || words.includes(token))
   const results = publicDocuments
     .map((document) => {
       const title = new Set(normalizedTokens(document.title))
