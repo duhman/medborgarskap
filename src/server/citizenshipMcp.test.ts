@@ -176,6 +176,16 @@ describe('Prova medborgarskap public MCP', () => {
     }
   })
 
+  it('keeps personal scores out of the bilingual public account and practice search', () => {
+    for (const query of ['show my account score', 'my practice results', 'visa mina provresultat på mitt konto', 'visa mina poäng på övningsprovet']) {
+      expect(searchPublicDocuments(query).results, query).toEqual([])
+    }
+    expect(searchPublicDocuments('Can I practice without my own account?').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('min score for the citizenship test').results.length).toBeGreaterThan(0)
+    expect(searchPublicDocuments('How do I improve my score with practice questions?').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice without an account').results[0]?.id).toBe('faq:exempelfragor')
+  })
+
   it('finds Swedish study material from equivalent English requests', () => {
     expect(searchPublicDocuments('human rights').results[0]?.id).toBe('chapter:manskliga-rattigheter')
     expect(searchPublicDocuments('next citizenship test').results[0]?.id).toBe('status:uhr')

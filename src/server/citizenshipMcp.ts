@@ -223,14 +223,19 @@ function normalizedTokens(value: string) {
     .filter((token) => token.length > 1 && !stopWords.has(token))
 }
 
-function searchTokens(query: string) {
-  const tokens = normalizedTokens(query)
+function expandSearchTokens(tokens: string[]) {
   return [...new Set(tokens.flatMap((token) => [token, ...(englishSearchAliases.get(token) ?? [])]))]
 }
 
 export function searchPublicDocuments(query: string) {
-  const tokens = searchTokens(query)
-  if (tokens.length === 0) return { results: [] }
+  const words = normalizedTokens(query)
+  if (words.length === 0) return { results: [] }
+  // A personal result cannot be answered by the public practice or account FAQs.
+  const terms = words.join(' ')
+  const personalResult = /\bmy (?:(?:account|practice|quiz|exam|test|citizenship|latest|last) ){0,3}(?:scores?|results?|progress)\b/.test(terms)
+    || /\b(?:min|mitt|mina) (?:(?:senaste|egna|sparade) )?(?:poang|resultat|provresultat|ovningsresultat|framsteg)\b/.test(terms)
+  if (personalResult && !words.includes('improve') && !words.includes('forbattra')) return { results: [] }
+  const tokens = expandSearchTokens(words)
   const practiceIntent = tokens.some((token) => ['ova', 'ovningsfragor', 'ovningsprov', 'ovningarna'].includes(token))
   const results = publicDocuments
     .map((document) => {
