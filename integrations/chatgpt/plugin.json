@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prova-medborgarskap",
-  "version": "1.2.0",
-  "description": "Find source-linked Swedish citizenship-test study material and dated UHR exam status in Swedish or English.",
+  "version": "1.3.0",
+  "description": "Find source-linked Swedish citizenship-test study material, free practice without an account and dated UHR exam status in Swedish or English.",
   "author": {
     "name": "Adrian Martén",
     "url": "https://provamedborgarskap.se/om"
@@ -22,11 +22,11 @@
       "interface": {
         "displayName": "Prova medborgarskap",
         "shortDescription": "Swedish citizenship test prep",
-        "longDescription": "Study a topic from Sweden’s citizenship test in Swedish or English. Read a short explanation, try one practice question at a time or check the last saved UHR exam and registration notice. Answers link to the public study page and relevant official sources. This independent study aid cannot register you, decide eligibility or read private answers and progress.",
+        "longDescription": "Study a topic from Sweden’s citizenship test in Swedish or English. Find free practice without an account, read a short explanation, try one practice question at a time or check the last saved UHR exam and registration notice. Answers link to the public study page and relevant official sources. This independent study aid cannot register you, decide eligibility or read private answers and progress.",
         "developerName": "Adrian Martén",
         "category": "Education & Research",
         "capabilities": [
-          "Find public study chapters and exam notices",
+          "Find public study chapters, free practice without an account and exam notices",
           "Practice one question at a time with source links"
         ],
         "websiteURL": "https://provamedborgarskap.se/",
@@ -99,11 +99,11 @@
         "demo_recording_url": "https://provamedborgarskap.se/integrations/chatgpt/review-1.0.0.html"
       },
       "publication": {
-        "release_notes": "1.2.0 Adds a choice of study, practice or exam status. Filters unrelated search hits and distinguishes practice-question review dates from agency checks.",
+          "release_notes": "1.3.0 Makes free practice without an account easier to discover and keeps study material, practice and UHR status clearly separated.",
         "translations": {
           "sv-SE": {
             "subtitle": "Öva på medborgarskapsprovet",
-            "description": "Välj ett ämne, få en kort förklaring eller öva på en fråga i taget på svenska eller engelska. Se när uppgifter om prov och anmälan senast kontrollerades mot UHR. Svaren länkar till öppna studiesidor och relevanta myndighetskällor. Studiehjälpen är fristående. Den kan inte anmäla dig, avgöra om du uppfyller kraven eller läsa dina privata svar och framsteg."
+            "description": "Hitta gratis övning utan konto, välj ett ämne eller öva på en fråga i taget på svenska eller engelska. Se när uppgifter om prov och anmälan senast kontrollerades mot UHR. Svaren länkar till öppna studiesidor och relevanta myndighetskällor. Studiehjälpen är fristående. Den kan inte anmäla dig, avgöra om du uppfyller kraven eller läsa dina privata svar och framsteg."
           }
         }
       },

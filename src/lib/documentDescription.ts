@@ -19,7 +19,7 @@ const staticPageDescriptions: Record<string, string> = {
   '/ovning/smart':
     'Träna smart inför medborgarskapsprovet: dina fel och frågor att repetera kommer först, och du ser hur redo du är per kapitel.',
   '/ovning/prov':
-    'Gratis provsimulering inför medborgarskapsprovet: frågor från alla 13 kapitel utan facit förrän du lämnar in, med valfri klocka och resultat per kapitel.',
+    'Gratis övningsprov utan konto inför medborgarskapsprovet: välj 20, 40 eller 60 frågor från alla 13 kapitel, med valfri klocka och resultat per kapitel.',
   '/ovning/sparade': 'Frågor du har sparat under övningarna, samlade för att öva igen. Sparas bara i din webbläsare.',
   '/vanliga-fragor':
     'Svar om medborgarskapsprovet: datum, anmälan och avgift, exempelfrågor och krav. Uppgifter om provet är länkade till UHR och Migrationsverket.',

@@ -112,8 +112,8 @@ export const searchInputSchema = z.object({
     .trim()
     .min(1)
     .max(MAX_QUERY_LENGTH)
-    .describe('A Swedish or English topic, for example "mänskliga rättigheter" or "next citizenship test".')
-    .meta({ examples: ['mänskliga rättigheter', 'next citizenship test', 'citizenship exam registration'] }),
+    .describe('A Swedish or English topic, including free practice without an account, UHR sample questions or the next citizenship test.')
+    .meta({ examples: ['mänskliga rättigheter', 'free practice without an account', 'next citizenship test'] }),
 }).strict()
 export const fetchInputSchema = z
   .object({
@@ -172,8 +172,10 @@ const stopWords = new Set([
   'when',
   'where',
   'with',
+  'without',
   'from',
   'and',
+  'an',
   'are',
   'can',
   'how',
@@ -191,14 +193,17 @@ const stopWords = new Set([
  * arbitrary sentences or sending a user query to a third party.
  */
 const englishSearchAliases = new Map<string, readonly string[]>([
+  ['account', ['konto']],
   ['chapter', ['kapitel']],
   ['citizenship', ['medborgarskapsprov']],
   ['democracy', ['demokratiska']],
   ['exam', ['medborgarskapsprov']],
+  ['free', ['gratis']],
   ['government', ['regeringen']],
   ['governed', ['styrs']],
   ['human', ['manskliga']],
   ['next', ['nasta']],
+  ['practice', ['ova', 'ovningsfragor', 'ovningsprov', 'ovningarna']],
   ['register', ['anmalan']],
   ['registration', ['anmalan']],
   ['rights', ['rattigheter']],
@@ -218,14 +223,28 @@ function normalizedTokens(value: string) {
     .filter((token) => token.length > 1 && !stopWords.has(token))
 }
 
-function searchTokens(query: string) {
-  const tokens = normalizedTokens(query)
+function expandSearchTokens(tokens: string[]) {
   return [...new Set(tokens.flatMap((token) => [token, ...(englishSearchAliases.get(token) ?? [])]))]
 }
 
 export function searchPublicDocuments(query: string) {
-  const tokens = searchTokens(query)
-  if (tokens.length === 0) return { results: [] }
+  const words = normalizedTokens(query)
+  if (words.length === 0) return { results: [] }
+  // A personal result cannot be answered by the public practice or account FAQs.
+  const terms = words.join(' ')
+  const personalResult = /\bmy (?:(?:account|practice|quiz|exam|test|citizenship|latest|last) ){0,3}(?:scores?|results?|progress)\b/.test(terms)
+    || /\b(?:min|mitt|mina) (?:(?:senaste|egna|sparade) )?(?:poang|resultat|provresultat|ovningsresultat|framsteg)\b/.test(terms)
+  if (personalResult && !words.includes('improve') && !words.includes('forbattra')) {
+    // The title of the public progress FAQ includes "mina framsteg".
+    const faq = publicDocuments.find((doc) =>
+      doc.id.startsWith('faq:') && normalizedTokens(doc.title).join(' ') === terms,
+    )
+    return { results: faq ? [{ id: faq.id, title: faq.title, url: faq.url }] : [] }
+  }
+  // Practice already maps to övningsprov. Expanding qualifiers like "citizenship
+  // exam" to medborgarskapsprov as well would favour the official status page.
+  const tokens = expandSearchTokens(words)
+    .filter((token) => token !== 'medborgarskapsprov' || !words.includes('practice') || words.includes(token))
   const results = publicDocuments
     .map((document) => {
       const title = new Set(normalizedTokens(document.title))

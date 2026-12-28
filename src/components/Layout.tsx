@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { isPracticePage } from '../routes/paths'
 import { ConsentBanner } from './ConsentBanner'
 import { Disclaimer } from './Disclaimer'
 import { Nav } from './Nav'
@@ -23,6 +24,7 @@ const siteLinks = [
 
 export function Layout() {
   const { pathname } = useLocation()
+  const practicePage = isPracticePage(pathname)
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -30,7 +32,7 @@ export function Layout() {
         Hoppa till innehåll
       </a>
       <Nav />
-      <StatusStrip />
+      {!practicePage && <StatusStrip />}
       <main
         id="main-content"
         tabIndex={-1}
@@ -44,6 +46,7 @@ export function Layout() {
           </Suspense>
         </PageErrorBoundary>
       </main>
+      {practicePage && <StatusStrip />}
       <ConsentBanner />
       <footer role="contentinfo" className="border-t border-line-strong bg-paper-muted">
         <div className="site-width space-y-6 py-8">

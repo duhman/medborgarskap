@@ -2,9 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { StudyNumber } from '../components/StudyNumber'
 import { SourceCitation } from '../components/SourceCitation'
-import { uhrStatus } from '../config/status'
 import { useAllQuestions } from '../content/chapters/load'
-import { chapterMetaList } from '../content/chapters/meta'
+import { chapterMetaList, totalQuestionCount } from '../content/chapters/meta'
 import type { QuizQuestion } from '../content/types'
 import {
   addExamResult,
@@ -80,12 +79,19 @@ export function OvningProv() {
     <article className="space-y-8">
       <header className="space-y-3">
         <p className="s84-meta text-ink-3">Övning</p>
-        <h1 className="s84-heading">Övningsprov inför medborgarskapsprovet</h1>
+        <h1 className="s84-heading">Gratis övningsprov inför medborgarskapsprovet</h1>
         <p className="text-ink-2">
-          Frågor från alla 13 kapitel, i bokens ordning, utan facit förrän du lämnar in. Du kan gå
-          fram och tillbaka och ändra dina svar. Det här är en övning, inte en kopia av provet:{' '}
-          {uhrStatus.notes}
+          Öva utan konto med frågor från alla {chapterMetaList.length} kapitel i bokens ordning. Välj 20, 40 eller 60
+          frågor. Du kan ändra dina svar innan du lämnar in. Då får du facit och ser vilka kapitel du kan repetera.
         </p>
+        <p lang="en" className="text-sm text-ink-3">
+          Free practice without an account. Choose 20, 40 or 60 questions from all 13 chapters.
+          This is independent study help, not the official UHR test.
+        </p>
+        <nav aria-label="Fler sätt att studera" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link to="/provfragor" className="mb-link-quiet">Se UHR:s fem exempelfrågor</Link>
+          <Link to="/studieplan" className="mb-link-quiet">Gör en studieplan för 13 kapitel</Link>
+        </nav>
       </header>
 
       {finished ? (
@@ -147,8 +153,12 @@ function Picker({ onStart, brokenSession }: { onStart: (count: number, timed: bo
           ))}
         </div>
         <p className="text-sm text-ink-3">
-          UHR har inte publicerat antal frågor, provtid eller godkäntgräns för nästa prov, så vi
-          visar ingen gräns för godkänt. Resultatet visar hur du ligger till per kapitel.
+          Frågorna hämtas från {totalQuestionCount} egna övningsfrågor från {chapterMetaList.length} kapitel.
+          Avmarkera ”Med klocka” för att öva utan tidsgräns.
+        </p>
+        <p className="text-sm text-ink-3">
+          Tider och antal frågor gäller den här övningen. Vi visar ingen godkäntgräns.
+          <Link to="/vanliga-fragor" className="mb-link-quiet"> Läs vad UHR har meddelat om provet</Link>
         </p>
       </section>
 

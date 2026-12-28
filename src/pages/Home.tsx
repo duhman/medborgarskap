@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
+import { ChatGptStudyLink } from '../components/ChatGptStudyLink'
 import { ExternalLink } from '../components/ExternalLink'
 import { ProgressMeter } from '../components/ProgressMeter'
 import { SampleQuestion } from '../components/SampleQuestion'
@@ -10,7 +11,7 @@ import { getQuizSessionRaw, parseQuizSession, subscribeProgress, useProgressStat
 const practice = [
   ['/ovning/smart', 'Träna smart', 'Repetera det du har svårt för.'],
   ['/ovning/blandat', 'Blandade frågor', 'Välj 10, 20 eller 40 frågor från hela boken.'],
-  ['/ovning/prov', 'Provsimulering', 'Se resultatet först efter sista frågan.'],
+  ['/ovning/prov', 'Gratis övningsprov', 'Välj 20, 40 eller 60 frågor utan konto.'],
   ['/ovning/mina-fel', 'Öva dina fel', 'Försök igen med frågor du har missat.'],
   ['/ovning/sparade', 'Sparade frågor', 'Gå tillbaka till dina bokmärken.'],
 ] as const
@@ -50,7 +51,7 @@ export function Home() {
           <h1 className="s84-display">Öva inför<br />medborgarskapsprovet</h1>
           <p className="study-lede">
             Läs och lyssna på de {chapters.length} kapitlen i <strong>Sverige i fokus</strong>.
-            Öva med {totalQuestionCount} frågor och se var i boken du hittar svaren.
+            Öva gratis utan konto med {totalQuestionCount} frågor och se var i boken du hittar svaren.
           </p>
           <div className="study-start">
             <Link to={destination} className="s84-button">
@@ -126,6 +127,10 @@ export function Home() {
           <Link to="/vanliga-fragor" className="mb-link-quiet study-more">
             Se datum, anmälan, avgift och vanliga frågor om provet
           </Link>
+        </p>
+        <p>
+          Fråga till exempel ”Vilka är UHR:s fem exempelfrågor och var kan jag öva gratis?”{' '}
+          <ChatGptStudyLink />
         </p>
       </section>
     </article>

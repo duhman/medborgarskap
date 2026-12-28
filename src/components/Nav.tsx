@@ -1,8 +1,9 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { isPracticePage } from '../routes/paths'
 
 export function Nav() {
   const { pathname, hash } = useLocation()
-  const inPractice = pathname.startsWith('/ovning/') || (pathname === '/' && hash === '#ovningar')
+  const inPractice = isPracticePage(pathname) || (pathname === '/' && hash === '#ovningar')
 
   return (
     <header className="masthead">

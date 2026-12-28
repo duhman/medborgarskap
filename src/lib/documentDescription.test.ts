@@ -28,6 +28,11 @@ describe('getDocumentDescription', () => {
     expect(getDocumentDescription('/integritet')).toContain('Integritetspolicy')
   })
 
+  it('makes the free mock exam discoverable from its route description', () => {
+    expect(getDocumentDescription('/ovning/prov')).toContain('utan konto')
+    expect(getDocumentDescription('/ovning/prov')).toContain('20, 40 eller 60 frågor')
+  })
+
   it('uses chapter intro for study pages', () => {
     const description = getDocumentDescription('/kapitel/landet-sverige')
     expect(description).toContain('Sverige ligger i Norden')

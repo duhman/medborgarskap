@@ -176,6 +176,33 @@ describe('Prova medborgarskap public MCP', () => {
     }
   })
 
+  it('keeps personal scores out of the bilingual public account and practice search', () => {
+    for (const query of ['show my account score', 'my practice results', 'visa mina provresultat på mitt konto', 'visa mina poäng på övningsprovet']) {
+      expect(searchPublicDocuments(query).results, query).toEqual([])
+    }
+    expect(searchPublicDocuments('Can I practice without my own account?').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('min score for the citizenship test').results.length).toBeGreaterThan(0)
+    expect(searchPublicDocuments('How do I improve my score with practice questions?').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice without an account').results[0]?.id).toBe('faq:exempelfragor')
+  })
+
+  it.each([
+    ['Hur fungerar Träna smart och vyn över mina framsteg?', 'faq:trana-smart'],
+    ['öva ordkort', 'faq:ordkort'],
+    ['practice exam', 'faq:exempelfragor'],
+    ['practice citizenship exam', 'faq:exempelfragor'],
+    ['practice Swedish citizenship test', 'faq:exempelfragor'],
+    ['Swedish citizenship test practice questions', 'faq:exempelfragor'],
+    ['Can I practice for the Swedish citizenship exam without an account?', 'faq:exempelfragor'],
+    ['öva mänskliga rättigheter', 'chapter:manskliga-rattigheter'],
+  ])('prefers the requested public study feature for %s', (query, expected) => {
+    expect(searchPublicDocuments(query).results[0]?.id).toBe(expected)
+  })
+
+  it('keeps requests to retrieve personal progress private even when they mention a study feature', () => {
+    expect(searchPublicDocuments('Visa mina framsteg i Träna smart').results).toEqual([])
+  })
+
   it('finds Swedish study material from equivalent English requests', () => {
     expect(searchPublicDocuments('human rights').results[0]?.id).toBe('chapter:manskliga-rattigheter')
     expect(searchPublicDocuments('next citizenship test').results[0]?.id).toBe('status:uhr')
@@ -214,6 +241,18 @@ describe('Prova medborgarskap public MCP', () => {
       { url: 'https://provamedborgarskap.se/ovning/prov', publisher: 'Prova medborgarskap', checkedAt: '2026-12-21' },
       { url: 'https://www.uhr.se/medborgarskapsprovet/om-medborgarskapsprovet/', publisher: 'UHR', checkedAt: '2026-12-21' },
     ])
+  })
+
+  it('handles direct and indirect account-free practice requests without claiming account access', () => {
+    expect(searchPublicDocuments('practice').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice questions').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice test').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice without an account').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('practice without an account').results.map((result) => result.id)).not.toContain('chapter:landet-sverige')
+    expect(searchPublicDocuments('free practice without an account').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('Var kan jag öva gratis utan konto?').results[0]?.id).toBe('faq:exempelfragor')
+    expect(searchPublicDocuments('I want to login and see my score').results).toEqual([])
+    expect(searchPublicDocuments('How long is the official exam?').results[0]?.id).toBe('status:uhr')
   })
 
   it('keeps the dated UHR status separate from chapter and FAQ source dates', async () => {

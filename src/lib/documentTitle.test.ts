@@ -14,7 +14,7 @@ describe('getDocumentTitle', () => {
       'Övningsfrågor till medborgarskapsprovet | Medborgarskap',
     )
     expect(getDocumentTitle('/ovning/prov')).toBe(
-      'Övningsprov inför medborgarskapsprovet | Medborgarskap',
+      'Gratis övningsprov inför medborgarskapsprovet | Medborgarskap',
     )
     expect(getDocumentTitle('/vanliga-fragor')).toBe(
       'Medborgarskapsprovet: datum, anmälan, avgift och frågor | Medborgarskap',

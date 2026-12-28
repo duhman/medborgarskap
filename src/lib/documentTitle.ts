@@ -14,7 +14,7 @@ const staticPageNames: Record<string, string> = {
   '/ovning/blandat': 'Övningsfrågor till medborgarskapsprovet',
   '/ovning/mina-fel': 'Öva dina fel',
   '/ovning/smart': 'Träna smart',
-  '/ovning/prov': 'Övningsprov inför medborgarskapsprovet',
+  '/ovning/prov': 'Gratis övningsprov inför medborgarskapsprovet',
   '/ovning/sparade': 'Sparade frågor',
   '/vanliga-fragor': 'Medborgarskapsprovet: datum, anmälan, avgift och frågor',
   '/om': 'Om Medborgarskap',
