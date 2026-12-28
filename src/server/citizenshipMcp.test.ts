@@ -186,6 +186,19 @@ describe('Prova medborgarskap public MCP', () => {
     expect(searchPublicDocuments('practice without an account').results[0]?.id).toBe('faq:exempelfragor')
   })
 
+  it.each([
+    ['Hur fungerar Träna smart och vyn över mina framsteg?', 'faq:trana-smart'],
+    ['öva ordkort', 'faq:ordkort'],
+    ['practice exam', 'faq:exempelfragor'],
+    ['öva mänskliga rättigheter', 'chapter:manskliga-rattigheter'],
+  ])('prefers the requested public study feature for %s', (query, expected) => {
+    expect(searchPublicDocuments(query).results[0]?.id).toBe(expected)
+  })
+
+  it('keeps requests to retrieve personal progress private even when they mention a study feature', () => {
+    expect(searchPublicDocuments('Visa mina framsteg i Träna smart').results).toEqual([])
+  })
+
   it('finds Swedish study material from equivalent English requests', () => {
     expect(searchPublicDocuments('human rights').results[0]?.id).toBe('chapter:manskliga-rattigheter')
     expect(searchPublicDocuments('next citizenship test').results[0]?.id).toBe('status:uhr')

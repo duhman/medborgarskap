@@ -18,3 +18,13 @@ it('puts the exam notice after the exercise on public and personal practice rout
     expect(page.html, path).toContain('aria-current="location"')
   }
 })
+
+it.each(['/OVNING/prov', '/%6fvning/prov', '/OVNING/landet-sverige'])(
+  'uses the router match for the practice layout at %s',
+  (path) => {
+    const page = render(path)
+    expect(page.html).toContain('aria-label="Provstatus"')
+    expect(page.html.indexOf('aria-label="Provstatus"')).toBeGreaterThan(page.html.indexOf('</main>'))
+    expect(page.html).toContain('aria-current="location"')
+  },
+)

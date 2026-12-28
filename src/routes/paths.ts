@@ -33,8 +33,7 @@ export function pageName(pathname: string): PageName {
 
 /** A missing exercise hydrates from the same 404 document as every other unknown address. */
 export function isPracticePage(pathname: string): boolean {
-  if (!pathname.startsWith('/ovning/')) return false
   const match = matchRoutes([...routes], pathname)?.[0]
-  if (!match || match.route.id === 'NotFound') return false
+  if (!match?.route.id.startsWith('Ovning')) return false
   return match.route.id !== 'OvningQuiz' || chapterMetaList.some((chapter) => chapter.slug === match.params.slug)
 }

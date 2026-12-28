@@ -234,9 +234,18 @@ export function searchPublicDocuments(query: string) {
   const terms = words.join(' ')
   const personalResult = /\bmy (?:(?:account|practice|quiz|exam|test|citizenship|latest|last) ){0,3}(?:scores?|results?|progress)\b/.test(terms)
     || /\b(?:min|mitt|mina) (?:(?:senaste|egna|sparade) )?(?:poang|resultat|provresultat|ovningsresultat|framsteg)\b/.test(terms)
-  if (personalResult && !words.includes('improve') && !words.includes('forbattra')) return { results: [] }
-  const tokens = expandSearchTokens(words)
-  const practiceIntent = tokens.some((token) => ['ova', 'ovningsfragor', 'ovningsprov', 'ovningarna'].includes(token))
+  if (personalResult && !words.includes('improve') && !words.includes('forbattra')) {
+    // The title of the public progress FAQ includes "mina framsteg".
+    const faq = publicDocuments.find((doc) =>
+      doc.id.startsWith('faq:') && normalizedTokens(doc.title).join(' ') === terms,
+    )
+    return { results: faq ? [{ id: faq.id, title: faq.title, url: faq.url }] : [] }
+  }
+  // In "practice test" and "practice exam", practice already expands to övningsprov.
+  // Expanding the second word to medborgarskapsprov would favour the official status page.
+  const tokens = expandSearchTokens(words.filter((word, i) =>
+    words[i - 1] !== 'practice' || (word !== 'test' && word !== 'exam'),
+  ))
   const results = publicDocuments
     .map((document) => {
       const title = new Set(normalizedTokens(document.title))
@@ -245,7 +254,7 @@ export function searchPublicDocuments(query: string) {
       const score = tokens.reduce(
         (total, token) => total + (title.has(token) ? 8 : 0) + (description.has(token) ? 4 : 0) + (text.has(token) ? 1 : 0),
         0,
-      ) + (practiceIntent && document.id === 'faq:exempelfragor' ? 12 : 0)
+      )
       return { document, score }
     })
     .filter(({ score }) => score > 0)
