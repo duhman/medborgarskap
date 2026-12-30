@@ -8,7 +8,6 @@ import { PageErrorBoundary } from './PageErrorBoundary'
 import { StatusStrip } from './StatusStrip'
 
 const siteLinks = [
-  { to: '/vanliga-fragor', label: 'Vanliga frågor' },
   { to: '/om', label: 'Om' },
   { to: '/integritet', label: 'Integritet' },
   { to: '/villkor', label: 'Villkor' },
@@ -41,11 +40,10 @@ export function Layout() {
       {practicePage && <StatusStrip />}
       <ConsentBanner />
       <footer role="contentinfo" className="border-t border-line-strong bg-paper-muted">
-        <div className="site-width space-y-6 py-8">
+        <div className="site-width space-y-4 py-6">
           <Disclaimer compact />
-          <div className="space-y-2">
-            <p className="mb-section-head">Medborgarskap</p>
-            <nav aria-label="Medborgarskap">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+            <nav aria-label="Sidfot">
               <ul className="flex flex-wrap gap-x-5 text-base">
                 {siteLinks.map((l) => (
                   <li key={l.to}>
@@ -56,19 +54,16 @@ export function Layout() {
                 ))}
               </ul>
             </nav>
-          </div>
-          <p className="text-sm text-ink-3">
             <a
               href="https://adrianmarten.net"
-              className="mb-link-quiet"
+              className="mb-link-quiet inline-flex min-h-11 items-center text-sm"
               target="_blank"
               rel="noopener noreferrer"
             >
               Adrian Martén
               <span className="sr-only"> (öppnas i ny flik)</span>
-            </a>{' '}
-            · © <span className="s84-num">2026</span> Medborgarskap
-          </p>
+            </a>
+          </div>
         </div>
       </footer>
     </div>
