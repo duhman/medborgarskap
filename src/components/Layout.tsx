@@ -7,14 +7,6 @@ import { Nav } from './Nav'
 import { PageErrorBoundary } from './PageErrorBoundary'
 import { StatusStrip } from './StatusStrip'
 
-const siblingSites = [
-  { label: 'Maktkartan', href: 'https://maktkartan.se' },
-  { label: 'Beredskapguide', href: 'https://www.beredskapguide.se' },
-  { label: 'SprintSix', href: 'https://sprint6.app' },
-  { label: 'BRF-Rapporten', href: 'https://brfrapporten.se' },
-  { label: 'StockholmPuls', href: 'https://stockholm.adrianmarten.net' },
-] as const
-
 const siteLinks = [
   { to: '/vanliga-fragor', label: 'Vanliga frågor' },
   { to: '/om', label: 'Om' },
@@ -51,41 +43,19 @@ export function Layout() {
       <footer role="contentinfo" className="border-t border-line-strong bg-paper-muted">
         <div className="site-width space-y-6 py-8">
           <Disclaimer compact />
-          <div className="grid gap-8 sm:grid-cols-2">
-            <div className="space-y-2">
-              <p className="mb-section-head">Medborgarskap</p>
-              <nav aria-label="Medborgarskap">
-                <ul className="flex flex-wrap gap-x-5 text-base">
-                  {siteLinks.map((l) => (
-                    <li key={l.to}>
-                      <Link to={l.to} className="mb-link-quiet inline-flex min-h-11 items-center">
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
-            <div className="space-y-2">
-              <p className="mb-section-head">Fler projekt</p>
-              <nav aria-label="Fler projekt">
-                <ul className="flex flex-wrap gap-x-5 text-base">
-                  {siblingSites.map((site) => (
-                    <li key={site.href}>
-                      <a
-                        href={site.href}
-                        className="mb-link-quiet inline-flex min-h-11 items-center"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {site.label}
-                        <span className="sr-only"> (öppnas i ny flik)</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
+          <div className="space-y-2">
+            <p className="mb-section-head">Medborgarskap</p>
+            <nav aria-label="Medborgarskap">
+              <ul className="flex flex-wrap gap-x-5 text-base">
+                {siteLinks.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="mb-link-quiet inline-flex min-h-11 items-center">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
           <p className="text-sm text-ink-3">
             <a
@@ -94,7 +64,7 @@ export function Layout() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Av Adrian Martén
+              Adrian Martén
               <span className="sr-only"> (öppnas i ny flik)</span>
             </a>{' '}
             · © <span className="s84-num">2026</span> Medborgarskap
