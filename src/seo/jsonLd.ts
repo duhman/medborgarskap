@@ -8,9 +8,9 @@ type JsonLd = Record<string, unknown>
 
 const AUTHOR = {
   '@type': 'Person',
-  '@id': 'https://adrianmarten.net/#person',
+  '@id': 'https://adrianmarten.com/#person',
   name: 'Adrian Martén',
-  url: 'https://adrianmarten.net',
+  url: 'https://adrianmarten.com',
 } as const
 
 const SOURCE = {

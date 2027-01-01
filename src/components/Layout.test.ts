@@ -70,7 +70,7 @@ describe('Layout footer', () => {
     const allFooterLinks = [...footer!.querySelectorAll('a')]
     expect(allFooterLinks).toHaveLength(4)
 
-    const attribution = allFooterLinks.find((a) => a.getAttribute('href') === 'https://adrianmarten.net')
+    const attribution = allFooterLinks.find((a) => a.getAttribute('href') === 'https://adrianmarten.com')
     expect(attribution).toBeDefined()
     expect(visibleText(attribution!)).toBe('Adrian Martén')
     expect(attribution!.textContent).not.toContain('Av ')

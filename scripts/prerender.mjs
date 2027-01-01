@@ -167,7 +167,7 @@ function llmsTxt(pages) {
     '',
     section('Kapitel', (p) => p.path.startsWith('/kapitel/')),
     section('Övningar', (p) => p.path.startsWith('/ovning/')),
-    'Skapad av Adrian Martén, https://adrianmarten.net',
+    'Skapad av Adrian Martén, https://adrianmarten.com',
     '',
   ].join('\n')
 }
