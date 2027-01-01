@@ -55,7 +55,7 @@ export function Layout() {
               </ul>
             </nav>
             <a
-              href="https://adrianmarten.net"
+              href="https://adrianmarten.com"
               className="mb-link-quiet inline-flex min-h-11 items-center text-sm"
               target="_blank"
               rel="noopener noreferrer"
